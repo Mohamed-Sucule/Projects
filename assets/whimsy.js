@@ -91,7 +91,7 @@ export function chartPlace(above, below, vh, vw) {
 
 /** Builds the chart layer for the scenes and returns what night.js calls: measure
     when the page changes height, draw when it scrolls. */
-export function startConstellations(scenes) {
+export function startConstellations(scenes, { onDrawn } = {}) {
   const NS = 'http://www.w3.org/2000/svg';
   const host = document.createElement('div');
   host.className = 'sky-chart';
@@ -124,7 +124,7 @@ export function startConstellations(scenes) {
     label.className = 'name';
     label.innerHTML = `<b>${shape.name}</b><span>${scenes[i].dataset.hour} · ${scenes[i].dataset.name}</span>`;
     host.append(label);
-    charts.push({ i, g, label, lines: [...g.querySelectorAll('polyline')], on: false });
+    charts.push({ i, g, label, lines: [...g.querySelectorAll('polyline')], on: false, drawn: false, at: null, stars: stars(shape).length });
   }
 
   /* Where each scene's content begins and ends on the page, kept so scrolling
@@ -145,10 +145,13 @@ export function startConstellations(scenes) {
     const vh = innerHeight, vw = innerWidth, y = scrollY;
     for (const c of charts) {
       const at = chartPlace(spans[c.i - 1].bottom - y, spans[c.i].top - y, vh, vw);
+      c.at = at && { ...at, above: spans[c.i - 1].bottom - y, below: spans[c.i].top - y };
       if (!at) {
         if (c.on) { c.on = false; c.g.style.display = c.label.style.display = 'none'; }
         continue;
       }
+      /* Once a constellation has been drawn in full, it is told, once. */
+      if (at.lines >= 1 && !c.drawn) { c.drawn = true; onDrawn?.(scenes[c.i].id, c.stars, charts.every((k) => k.drawn)); }
       if (!c.on) { c.on = true; c.g.style.display = c.label.style.display = ''; }
       c.g.setAttribute('transform', `translate(${(at.x - at.size / 2).toFixed(1)} ${(at.y - at.size / 2).toFixed(1)}) scale(${(at.size / 100).toFixed(4)})`);
       c.g.style.opacity = at.stars.toFixed(3);
@@ -160,5 +163,7 @@ export function startConstellations(scenes) {
   };
 
   for (const c of charts) c.g.style.display = c.label.style.display = 'none';
-  return { measure, draw };
+  /** Where each constellation on the screen is, and the gap it is in (for the workshop). */
+  const placed = () => charts.filter((c) => c.on && c.at).map((c) => c.at);
+  return { measure, draw, placed, count: charts.length };
 }

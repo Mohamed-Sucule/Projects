@@ -52,7 +52,7 @@ test('invert finds where a rising curve reaches a value', () => {
 });
 
 test('letting go most of the way down lets the sun set, at Ember', () => {
-  assert.ok(/\(scrollY - anchors\[0\]\) \/ span > 0\.6\) scrollTo\(\{ top: anchors\[1\]/.test(night), 'the sun does not finish setting on release');
+  assert.ok(/const down = span > 0 \? \(scrollY - anchors\[0\]\) \/ span : 0;/.test(night) && /if \(down > 0\.6\) \{[^}]*scrollTo\(\{ top: anchors\[1\]/.test(night), 'the sun does not finish setting on release');
   assert.ok(/behavior: moving \? 'smooth' : 'auto'/.test(night), 'the sun glides down with motion off');
 });
 

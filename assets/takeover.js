@@ -99,6 +99,8 @@ export function startTakeovers({ moving }) {
 
     /* Ember: the dark, with a hole where the flame is. */
     front.style.opacity = flame.style.opacity = (pe ** 1.4).toFixed(3);
+    /* While the dark is down, the pointer is the flame, so the firefly goes out (firefly.js). */
+    document.documentElement.classList.toggle('ember-dark', pe > 0.25);
     if (pe > 0) {
       const clip = ember.querySelector('.screen')?.getBoundingClientRect() ?? re;
       if (!pointed || touch.matches) {

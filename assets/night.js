@@ -23,11 +23,24 @@
 
    And two small pleasures (whimsy.js): the sun can be pulled down, and the
    night falls under your hand; and in the empty sky between projects the stars
-   join into the next one's emblem. */
+   join into the next one's emblem.
+
+   The night can be played. The starlings startle when poked, a shooting star
+   can be caught, the moon turns, a storm flashes and rumbles, the wire is an
+   instrument, and a cord under the top bar puts the lights out. Each of these
+   is written in the night watch's log (watch.js) as it is found, with how it
+   works; three found opens the workshop, where the page is marked up in red
+   pencil while it runs (xray.js). There is sound, made as it plays and off
+   until asked for (sound.js); each project is entered through a door of its
+   own (doors.js); and with a mouse, a firefly keeps you company (firefly.js). */
 
 import { createFlock, createMessenger, PERCH_SHAPE } from './flock.js';
 import { startTakeovers } from './takeover.js';
 import { sunTop, pullTo, startConstellations } from './whimsy.js';
+import { startWatch } from './watch.js';
+import { startLights } from './lights.js';
+import { startDoors } from './doors.js';
+import { startFirefly } from './firefly.js';
 
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -110,7 +123,10 @@ let lightLow = null;
 let chartLight = null;
 let night = 0; // how far into the night the scroll bar is, in minutes
 
+let paintCost = 0;
+let moonShown = 0;
 function paint() {
+  const began = performance.now();
   const y = scrollY;
   let i = 0;
   while (i < anchors.length - 2 && y >= anchors[i + 1]) i++;
@@ -130,7 +146,8 @@ function paint() {
   root.classList.toggle('sun-up', pulling || (i === 0 && sun > 0.04));
   root.classList.toggle('at-dusk', y < 40);
   root.style.setProperty('--sun-o', Math.min(1, sun * 2.2).toFixed(3));
-  root.style.setProperty('--moon-o', mix(a.moon, b.moon, t).toFixed(3));
+  moonShown = mix(a.moon, b.moon, t);
+  root.style.setProperty('--moon-o', moonShown.toFixed(3));
   state.stars = mix(a.stars, b.stars, t);
   state.rain = mix(a.rain, b.rain, t);
 
@@ -140,6 +157,7 @@ function paint() {
     lightTop = light;
     root.style.setProperty('--top-ink', light ? '#1c1a22' : '#f7f2ea');
     root.style.setProperty('--top-glass', light ? 'rgba(251, 247, 240, .74)' : 'rgba(10, 11, 30, .62)');
+    root.classList.toggle('daylight', light);
   }
   themeColour.setAttribute('content', hex(top));
   /* The constellations hang in the middle of the sky, so they go by that. */
@@ -166,6 +184,9 @@ function paint() {
     shownMinute = minute;
     const m = (17 * 60 + 30 + minute) % (24 * 60);
     clock.textContent = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    sound?.setNight(night, state.rain);
+    /* Sat up all night: the morning is in the log. */
+    if (night >= LAST - 1) watch?.find('morning');
   }
   /* The scene on stage is the last one whose hour has come. */
   let on = 0;
@@ -180,6 +201,7 @@ function paint() {
   }
   chart?.draw();
   if (!moving) { flock?.snap(); drawSky(performance.now()); }
+  paintCost += (performance.now() - began - paintCost) * 0.1;
 }
 
 /* ── stars and rain ───────────────────────────────────────────────────── */
@@ -192,6 +214,9 @@ let stars = [];
 let drops = [];
 let shooting = null;
 let nextShooting = 0;
+let bolt = null; //   lightning, in the storm
+let nextBolt = 0;
+let sparks = []; //   a caught star coming apart
 
 function size() {
   const dpr = Math.min(2, devicePixelRatio || 1);
@@ -235,10 +260,11 @@ function drawSky(now) {
       }
     }
     if (shooting) {
-      shooting.t += dt / 0.9;
+      /* Slow enough to be caught, by someone quick. */
+      shooting.t += dt / 1.5;
       const k = shooting.t;
-      const x = shooting.x + k * 260;
-      const y = shooting.y + k * 110;
+      const x = shooting.x + k * 300;
+      const y = shooting.y + k * 125;
       const g = ctx.createLinearGradient(x - 120, y - 50, x, y);
       g.addColorStop(0, 'rgba(255,250,240,0)');
       g.addColorStop(1, 'rgba(255,250,240,0.9)');
@@ -249,8 +275,54 @@ function drawSky(now) {
       ctx.moveTo(x - 120, y - 50);
       ctx.lineTo(x, y);
       ctx.stroke();
+      shooting.hx = x; shooting.hy = y;
       if (k >= 1) shooting = null;
     }
+  }
+  /* A caught star comes apart into sparks that fall and fade. */
+  if (sparks.length) {
+    ctx.fillStyle = '#fff3d6';
+    for (const p of sparks) {
+      p.vy += 160 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      ctx.globalAlpha = Math.max(0, p.life / 0.9);
+      ctx.fillRect(p.x - 1, p.y - 1, 2, 2);
+    }
+    sparks = sparks.filter((p) => p.life > 0);
+  }
+  /* In the storm, now and then, lightning: a fork and a flash or two, and the
+     thunder a moment later, later the further away it struck. Never more than
+     two flashes at a time, and never with motion off. */
+  if (moving && state.rain > 0.75) {
+    if (!bolt && now > nextBolt) {
+      const km = 0.3 + Math.random() * 3.2;
+      const path = [[W * (0.15 + Math.random() * 0.7), 0]];
+      while (path[path.length - 1][1] < H * (0.35 + Math.random() * 0.2)) {
+        const [px0, py0] = path[path.length - 1];
+        path.push([px0 + (Math.random() - 0.5) * 60, py0 + 18 + Math.random() * 34]);
+      }
+      bolt = { t: 0, path, near: km < 1.2 };
+      nextBolt = now + 7000 + Math.random() * 9000;
+      heard()?.cue('thunder', { delay: km * 2.9 });
+    }
+  } else if (bolt && !moving) bolt = null;
+  if (bolt) {
+    bolt.t += dt;
+    const k = bolt.t;
+    const flash = k < 0.07 ? 1 : k < 0.13 ? 0.15 : k < 0.2 ? 0.7 : Math.max(0, 0.7 * (1 - (k - 0.2) / 0.35));
+    ctx.globalAlpha = flash * (bolt.near ? 0.2 : 0.12) * state.rain;
+    ctx.fillStyle = '#dfe6ff';
+    ctx.fillRect(0, 0, W, H);
+    if (k < 0.22) {
+      for (const [width, alpha] of [[5, 0.12], [1.4, 0.85]]) {
+        ctx.globalAlpha = alpha * state.rain;
+        ctx.strokeStyle = '#eef2ff';
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        bolt.path.forEach(([bx, by], n) => (n ? ctx.lineTo(bx, by) : ctx.moveTo(bx, by)));
+        ctx.stroke();
+      }
+    }
+    if (k > 0.6) bolt = null;
   }
   if (state.rain > 0.01 && moving) {
     ctx.globalAlpha = 0.32 * state.rain;
@@ -371,10 +443,21 @@ function name(a) {
   label.style.setProperty('--px', `${Math.min(W - half - 12, Math.max(half + 12, x)).toFixed(1)}px`);
 }
 const unname = () => label.classList.remove('on');
+/* The wire is an instrument too: each hour is a note, and a run along six or
+   more of them in a couple of seconds is in the log. */
+const strum = [];
+function pluck(a) {
+  const k = [...links.values()].indexOf(a);
+  heard()?.cue('note', { index: k });
+  const now = performance.now();
+  strum.push([now, k]);
+  while (strum.length && now - strum[0][0] > 2500) strum.shift();
+  if (new Set(strum.map(([, n]) => n)).size >= 6) watch.find('wire');
+}
 for (const a of links.values()) {
-  a.addEventListener('pointerenter', () => name(a));
+  a.addEventListener('pointerenter', () => { pluck(a); name(a); });
   a.addEventListener('pointerleave', () => { if (!a.matches(':focus-visible')) unname(); });
-  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) name(a); });
+  a.addEventListener('focus', () => { if (a.matches(':focus-visible')) { pluck(a); name(a); } });
   a.addEventListener('blur', unname);
 }
 
@@ -466,7 +549,9 @@ const letGo = () => {
   pulling = null;
   root.classList.remove('pulling');
   const span = anchors[1] - anchors[0];
-  if (span > 0 && (scrollY - anchors[0]) / span > 0.6) scrollTo({ top: anchors[1], behavior: moving ? 'smooth' : 'auto' });
+  const down = span > 0 ? (scrollY - anchors[0]) / span : 0;
+  if (down > 0.25) watch.find('sun');
+  if (down > 0.6) { heard()?.cue('set'); scrollTo({ top: anchors[1], behavior: moving ? 'smooth' : 'auto' }); }
 };
 grip.addEventListener('pointerup', letGo);
 grip.addEventListener('pointercancel', letGo);
@@ -474,7 +559,131 @@ grip.addEventListener('lostpointercapture', letGo);
 
 /* ── the constellations between projects (whimsy.js) ─────────────────── */
 
-const chart = startConstellations(scenes);
+const chart = startConstellations(scenes, {
+  /* Each constellation chimes once as its last line joins, and naming them all is in the log. */
+  onDrawn: (id, n, all) => { heard()?.cue('chart', { n }); if (all) watch.find('charts'); },
+});
+
+/* ── sound (sound.js, fetched when first turned on) ───────────────────── */
+
+/* Off until asked for. The audio context is made in the click itself, which is
+   what browsers ask for before they let a page make a sound; the instrument is
+   fetched after it. A visitor who left it on last time hears it again from the
+   first thing they press. */
+let sound = null;
+let audio = null;
+let hearing = false;
+const soundButtons = [...document.querySelectorAll('.sound, .sound-all')];
+async function setSound(on, remember) {
+  hearing = on;
+  for (const b of soundButtons) b.setAttribute('aria-pressed', String(on));
+  if (remember) try { localStorage.setItem('night:sound', on ? 'on' : 'off'); } catch { /* not kept */ }
+  if (!on) { sound?.off(); return; }
+  audio ??= new (window.AudioContext || window.webkitAudioContext)();
+  audio.resume();
+  if (!sound) {
+    const { createSound } = await import('./sound.js');
+    sound ??= createSound(audio);
+  }
+  if (!hearing) return;
+  sound.setNight(night, state.rain);
+  sound.on();
+}
+const heard = () => (hearing ? sound : null);
+for (const b of soundButtons) b.addEventListener('click', () => setSound(!hearing, true));
+try {
+  if (localStorage.getItem('night:sound') === 'on') {
+    for (const b of soundButtons) b.setAttribute('aria-pressed', 'true');
+    const first = (e) => {
+      removeEventListener('pointerdown', first, true); removeEventListener('keydown', first, true);
+      if (!e.target.closest?.('.sound, .sound-all')) setSound(true, false); else hearing = true;
+    };
+    addEventListener('pointerdown', first, true); addEventListener('keydown', first, true);
+  }
+} catch { /* no storage: sound stays off */ }
+
+/* ── the night watch (watch.js) and the workshop (xray.js) ────────────── */
+
+let workshop = null;
+async function openWorkshop(on = true) {
+  if (!workshop) {
+    const { startXray } = await import('./xray.js');
+    workshop ??= startXray({
+      flock: () => flock, anchors: () => anchors, scenes, keys: KEYS, night: () => night,
+      charts: () => chart.placed(), cost: () => paintCost,
+    });
+  }
+  workshop.set(on);
+}
+const watch = startWatch({ clock: () => clock.textContent, sound: heard, openWorkshop });
+/* X opens the workshop once it is open to you; before then, it opens the log, which says how to get in. */
+addEventListener('keydown', (e) => {
+  if (e.key.toLowerCase() !== 'x' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  const at = e.composedPath()[0];
+  if (at?.closest?.('input, textarea, select, [contenteditable="true"], dialog') || at?.matches?.('[data-navigator]')) return;
+  if (watch.open.workshop) openWorkshop(!workshop?.on);
+  else document.querySelector('.watch')?.click();
+});
+
+/* ── things in the sky that can be touched ────────────────────────────── */
+
+/* The sky is behind the page, so a press anywhere that is not on something of
+   the page's own (a link, a button, the bars) is a press on the sky: on a
+   shooting star, the moon, or the starlings. */
+const OWN = 'a, button, input, textarea, select, summary, label, video, dialog, .top, .rail, .sun-grip, .xray-bar, [data-navigator]';
+const moonEl = document.querySelector('.sky .moon');
+/* The moon is fixed to the screen, so where it is only changes with the screen's size. */
+let moonAt = null;
+addEventListener('resize', () => { moonAt = null; });
+function skyThing(x, y, target) {
+  if (target?.closest?.(OWN)) return '';
+  if (shooting?.hx !== undefined) {
+    /* Anywhere along the streak, generously. */
+    const ax = shooting.hx - 120, ay = shooting.hy - 50, bx = shooting.hx, by = shooting.hy;
+    const k = Math.max(0, Math.min(1, ((x - ax) * (bx - ax) + (y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2)));
+    if (Math.hypot(x - (ax + k * (bx - ax)), y - (ay + k * (by - ay))) < 48) return 'catch';
+  }
+  if (moonShown > 0.35) {
+    if (!moonAt) { const r = moonEl.getBoundingClientRect(); moonAt = { x: r.left + r.width / 2, y: r.top + r.height / 2, r: r.width * 0.75 }; }
+    if (Math.hypot(x - moonAt.x, y - moonAt.y) < moonAt.r) return 'turn';
+  }
+  if (moving && flock?.near(x, y, 44)) return 'shoo';
+  return '';
+}
+let phase = 0;
+addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const what = skyThing(e.clientX, e.clientY, e.target);
+  if (what === 'catch') {
+    for (let n = 0; n < 26; n++) {
+      const a = Math.random() * Math.PI * 2, v = 40 + Math.random() * 140;
+      sparks.push({ x: shooting.hx, y: shooting.hy, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, life: 0.5 + Math.random() * 0.5 });
+    }
+    shooting = null;
+    heard()?.cue('star');
+    watch.find('star');
+  } else if (what === 'turn') {
+    phase = (phase + 1) % 5;
+    moonEl.dataset.phase = String(phase);
+    heard()?.cue('moon');
+    watch.find('moon');
+  } else if (what === 'shoo') {
+    /* A fright where you pressed: the flock folds away from it, as from a falcon. */
+    flock.setHawk({ x: e.clientX, y: e.clientY, r: 200 });
+    setTimeout(() => flock?.setHawk(null), 650);
+    heard()?.cue('startle');
+    watch.find('flock');
+  }
+});
+
+/* ── the lights, the doors and the firefly ───────────────────────────── */
+
+startLights({ moving: () => moving, onChange: (out) => { heard()?.cue('switch'); if (out) watch.find('lights'); } });
+startDoors({ moving: () => moving, sound: heard });
+startFirefly({ moving: () => moving, sky: (x, y, target) => ({ catch: 'catch it!', turn: 'turn', shoo: 'shoo' })[skyThing(x, y, target)] ?? '' });
+
+/* For whoever opens the console. */
+console.log('%cThe night has secrets.%c\nThe log in the top bar keeps count of what you find; three found opens the workshop (X), where this page shows its working.', 'font: italic 20px Georgia, serif; color: #d9822b', 'font: 12px ui-monospace, monospace; color: inherit');
 
 /* ── motion, on and off ───────────────────────────────────────────────── */
 
@@ -507,6 +716,7 @@ reduce.addEventListener('change', () => { if (saved === null) setMotion(!reduce.
 
 /* Search lives in the top bar on this page (and in the index on a phone), not in
    a pill floating over the work: both send the navigator its event. */
+document.querySelector('.watch-all')?.addEventListener('click', () => { rail.classList.remove('open'); document.querySelector('.index').setAttribute('aria-expanded', 'false'); });
 for (const b of document.querySelectorAll('.find, .find-all')) {
   b.addEventListener('click', () => { rail.classList.remove('open'); document.querySelector('.index').setAttribute('aria-expanded', 'false'); dispatchEvent(new Event('navigator:open')); });
 }
