@@ -42,6 +42,25 @@ the margin beside the work, the things I would say if I were sitting next to you
 in the empty sky between one project and the next, the stars join into the next one's emblem and are named like a
 star chart: the Pin before Your Place, the Lighthouse before The Lamplighter, the Bell before Front Desk.
 
+**The night can be played.** The starlings startle when you poke them, a shooting star can be caught, the moon
+turns through its phases, the storm at half past nine flashes and the thunder comes as late as the strike is far,
+the wire is an instrument with a note for every hour, and a cord hanging under the top bar puts the lights out so
+the page is read by the light of your pointer. None of it is needed to read the work. Each thing found is written
+in **the night watch**, a log in the top bar ([`assets/watch.js`](assets/watch.js)), with the time on the clock
+when you found it and how it works, because how it works is the part worth finding. Three found opens
+**the workshop** ([`assets/xray.js`](assets/xray.js), or press X): the live page marked up in red pencil while it
+runs. It shows each starling joined to the seven it is watching, the sky's twelve keyframes and where you are in
+them, the scroll bar as a timeline, the grid, bleed and type of the scene in front of you, each constellation's
+square and gap, and what a frame costs. Five found, and there is a letter.
+
+There is **sound** ([`assets/sound.js`](assets/sound.js)), off until asked for and fetched only then, and like
+Ember's score none of it is a recording: air and starlings at dusk, wind and rain and thunder in the storm,
+crickets after midnight, a dawn chorus towards eight, and small sounds for the things you do. Each project is
+entered through **a door** of its own ([`assets/doors.js`](assets/doors.js)): it opens from where you clicked, in
+the project's colour and pattern, with its name across it. And with a mouse, **a firefly** keeps you company
+([`assets/firefly.js`](assets/firefly.js)), saying in pencil what the thing under it does: *pull*, *shoo*,
+*turn*, *catch it!*
+
 A flock of starlings keeps the same hours ([`assets/flock.js`](assets/flock.js)). When you land it is swirling
 over the sunset, each bird keeping to its seven nearest neighbours, the way real murmurations are thought to hold
 together. As you scroll into the night it pours down, some of it onto a wire strung along the bottom of the
@@ -51,7 +70,8 @@ scene's clock while the page catches up. On a phone the index opens from the top
 
 The clips, the stars, the rain, the birds and the three takeovers all stop when the motion button is pressed or the system asks for
 reduced motion. The sky, the flock and the constellations still follow the scroll bar, standing still, and the sun
-can still be pulled down, since that is only the scroll bar in another shape.
+can still be pulled down, since that is only the scroll bar in another shape. With motion off there is no
+lightning, no firefly and no door: a project link goes straight to the project.
 
 ## Creative work
 
@@ -259,6 +279,12 @@ assets/flock.js           the starlings: the murmuration, the night on the wire,
 assets/takeover.js        three projects taking over the night: Ember's dark, the streets in gold, the beam
 assets/streets.mjs        writes assets/streets.svg, the streets that draw across the sky at Your Place
 assets/whimsy.js          the sun you can pull down, and the constellations between projects
+assets/watch.js           the night watch: the log of what you find, and how each thing works
+assets/xray.js            the workshop: the page marked up in red pencil while it runs (fetched when opened)
+assets/sound.js           the night's sound, made as it plays (fetched when turned on)
+assets/doors.js           the doors into the projects
+assets/lights.js          the cord under the top bar, and the dark it brings
+assets/firefly.js         the firefly that keeps a mouse company
 assets/media/record.mjs   records the front page's clips from the real apps
 shared/atlas.js           the catalogue: every page in the repo, and the fifteen the site shows
 shared/navigator.js       ⌘K on every page: BM25 search over the lineup (search.js)

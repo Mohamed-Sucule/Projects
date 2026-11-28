@@ -118,6 +118,12 @@ export function createFlock({ count, seed = 1830 } = {}) {
   const fx = new Float32Array(N), fy = new Float32Array(N), fz = new Float32Array(N);
   const nearD = new Float32Array(NEIGHBOURS);
   const nearJ = new Int32Array(NEIGHBOURS);
+  /* Who each bird was watching on the last step, kept only while the workshop
+     is drawing them (xray.js). */
+  let tracing = false;
+  const linkN = new Uint8Array(N);
+  const linkJ = new Int32Array(N * NEIGHBOURS);
+  let threatNow = null;
 
   /* The middle of the murmuration, which wanders over the sunset. */
   function centre(t) {
@@ -274,6 +280,7 @@ export function createFlock({ count, seed = 1830 } = {}) {
       if (raider) { raider.t += dt / 1.8; if (raider.t >= 1) raider = null; }
     } else raider = null;
     const threat = hawk ?? (raider && { x: raider.x0 + (raider.x1 - raider.x0) * raider.t, y: raider.y0 + (raider.y1 - raider.y0) * raider.t, r: 110 });
+    threatNow = threat;
 
     if (nf) {
       /* The middle of everyone still flying: a murmuration is one flock, so a
@@ -309,6 +316,7 @@ export function createFlock({ count, seed = 1830 } = {}) {
             }
           }
         }
+        if (tracing) { linkN[i] = found; for (let n = 0; n < found; n++) linkJ[i * NEIGHBOURS + n] = nearJ[n]; }
         let ax = 0, ay = 0, az = 0;
         if (found) {
           let mx = 0, my = 0, mz = 0, ux = 0, uy = 0, uz = 0;
@@ -489,6 +497,19 @@ export function createFlock({ count, seed = 1830 } = {}) {
     census,
     seen,
     setHawk(point) { hawk = point; },
+    /** Whether a flying bird is within r pixels of a point on the screen. */
+    near(x, y, r) {
+      for (let i = 0; i < N; i++) {
+        if (mode[i] !== FLY) continue;
+        const p = seen(i);
+        if ((p.x - x) ** 2 + (p.y - y) ** 2 < r * r) return true;
+      }
+      return false;
+    },
+    /** For the workshop: who is watching whom, where each bird is seen, and the falcon. */
+    trace(on) { tracing = on; if (!on) linkN.fill(0); },
+    links() { return { n: linkN, j: linkJ, per: NEIGHBOURS, flying: (i) => mode[i] === FLY, at: seen }; },
+    get falcon() { return threatNow; },
     bird: (i) => ({ x: px[i], y: py[i], z: pz[i], vx: vx[i], vy: vy[i], vz: vz[i], mode: mode[i], slot: slot[i] }),
     get still() { const c = census(); return c.fly + c.drop + c.land + c.leave === 0; },
   };

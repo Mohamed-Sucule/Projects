@@ -28,7 +28,7 @@
   "@context": "https://schema.org",
   "@type": "Person",
   "name": "Mohamed Sucule",
-  "jobTitle": "Frontend Engineer",
+  "jobTitle": "Design Engineer",
   "description": "Designs and builds interfaces: games, interactive stories, product UI and tools, all in the browser.",
   "url": "https://mohamed-sucule.github.io/Projects/",
   "email": "mailto:mohamedsucule@gmail.com",
@@ -63,14 +63,22 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path class="on" fill="currentColor" d="M8 5.5v13l10-6.5-10-6.5Z"/><path class="off" fill="currentColor" d="M7 5h3.5v14H7V5Zm6.5 0H17v14h-3.5V5Z"/></svg>
       <span class="word">Motion</span>
     </button>
+    <button class="sound" type="button" aria-pressed="false" aria-label="Sound" title="Sound: the night, made as it plays">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3.5 9.2h3.6L11.8 5v14l-4.7-4.2H3.5V9.2Z"/><path class="waves" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M15.2 9.1a4.2 4.2 0 0 1 0 5.8M17.9 6.6a7.8 7.8 0 0 1 0 10.8"/><path class="mute" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="m15.4 9.6 4.8 4.8m0-4.8-4.8 4.8"/></svg>
+    </button>
     <button class="index" type="button" aria-expanded="false" aria-controls="night" aria-label="The night"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10"/></svg><span class="word">The night</span></button>
     <button class="find" type="button" aria-label="Find anything" title="Find anything (⌘K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button class="watch" type="button" aria-haspopup="dialog" aria-label="The night watch: 0/8 found" title="The night watch: a log of what you find"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6 3.5h11.5v17H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8.5 8h6M8.5 11.5h6M8.5 15h3.5"/></svg><span class="n">0/8</span></button>
     <a class="cv" href="cv/">CV</a>
   </div>
+  <!-- A cord hanging under the bar. Pull it. -->
+  <button class="lights" type="button" aria-pressed="false" aria-label="Lights out" title="Lights"><span aria-hidden="true"></span></button>
 </header>
 
 <nav class="rail" id="night" aria-label="The night, hour by hour">
   <button class="find-all" type="button">Find anything…</button>
+  <button class="sound-all" type="button" aria-pressed="false">Sound</button>
+  <button class="watch-all" type="button" aria-haspopup="dialog" aria-label="The night watch: 0/8 found">The night watch <span class="n">0/8</span></button>
   <svg class="wire" aria-hidden="true" focusable="false"><path class="line" d="" /><path class="lit" d="" pathLength="1" /></svg>
   <ol>
     <li><a href="#dusk"><time>17:30</time><span>Golden hour</span></a></li>
@@ -464,6 +472,31 @@
     </div>
   </section>
 </main>
+
+<!-- The night watch's log (watch.js): what you have found, and how it works. -->
+<dialog class="log" id="log" aria-labelledby="log-title">
+  <div class="sheet">
+    <header>
+      <p class="station">The night watch</p>
+      <h2 id="log-title">Log of things found</h2>
+      <p class="tally">0 of 8</p>
+      <button class="shut" type="button" aria-label="Close the log"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    </header>
+    <p class="lede">The night has a few secrets. None of them is needed to read the page; each is written here when you find it, with how it works.</p>
+    <ol></ol>
+    <div class="after">
+      <button class="to-workshop go" type="button" disabled>Find 3 more to open the workshop</button>
+      <p class="sealed">A letter is sealed in the back of this log. Find <span>5</span> more to open it.</p>
+      <section class="letter" hidden aria-label="A letter">
+        <p>You found five. Plenty of people will scroll past every one of them, and that is fine: the work is the point. But if you are the kind of person who pokes the starlings and turns the moon, I think we would get on.</p>
+        <p>I care about the parts nobody asks for, and I like to build them properly: the secrets here were made with the same care as the rest, tested, quick, and never in the way of the work. If your team works like that, write to me.</p>
+        <p class="sign">Mohamed · <a href="mailto:mohamedsucule@gmail.com">mohamedsucule@gmail.com</a></p>
+      </section>
+    </div>
+  </div>
+</dialog>
+<div class="logged" aria-hidden="true"><small>logged</small><b></b><span></span></div>
+<p class="sr-only" id="watch-status" role="status" aria-live="polite"></p>
 
 <footer>
   <p>© 2026 Mohamed Sucule · Birmingham, UK · Designed by me and built with Claude as my pair programmer, the sky and the starlings included.</p>
