@@ -147,8 +147,9 @@ test('the first screen puts the words on the sky: no card, no pills', () => {
   const go = rule('.hero .go, .hero .ghost');
   assert.ok(/border-radius: 0/.test(go) && /background: none/.test(go), 'the ways in are pills again');
   assert.ok(/min-height: 46px/.test(rule('.go, .ghost')), 'the ways in are too small to tap');
-  /* The clouds have room to cross before the first project. */
+  /* One screen, and the work straight after it: no stretch of empty sky before Flurdle. */
   const tall = Number(rule('.hero').match(/min-height: (\d+)vh/)[1]);
-  assert.ok(tall >= 120, `the first screen is ${tall}vh, too short to watch the clouds cross`);
+  assert.equal(tall, 100, `the first screen is ${tall}vh tall`);
+  assert.ok(/\.scene\.lead \{ align-items: start; padding-top: clamp\(40px/.test(css), 'Flurdle sits in the middle of a screen of its own, leaving a gap above it');
   assert.ok(/overflow-x: clip/.test(rule('.hero')), 'the pool under the words can widen a phone');
 });
