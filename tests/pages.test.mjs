@@ -18,8 +18,8 @@ import { test, assert } from './harness.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const pages = ['index.html', 'cv/index.html', '404.html'];
-for (const dir of ['apps', 'play', 'projects', 'writing']) {
+const pages = ['index.html', 'cv/index.html', '404.html', 'lab/index.html'];
+for (const dir of ['apps', 'play', 'projects', 'writing', 'work']) {
   for (const name of readdirSync(join(root, dir)).sort()) {
     const href = `${dir}/${name}/index.html`;
     if (existsSync(join(root, href))) pages.push(href);
@@ -30,7 +30,7 @@ const read = (href) => readFileSync(join(root, href), 'utf8');
 const titleOf = (html) => (html.match(/<title>([^<]*)<\/title>/) ?? [, ''])[1];
 
 test('there are pages to check', () => {
-  assert.ok(pages.length > 25, `only found ${pages.length} pages`);
+  assert.ok(pages.length > 20, `only found ${pages.length} pages`);
 });
 
 for (const href of pages) {
@@ -72,11 +72,13 @@ test('every title carries a descriptor, not just a name', () => {
   }
 });
 
-test('every page carries the navigator', () => {
-  /* The whole point of it is that it is everywhere. One page without it is the
-     one page somebody gets stuck on. */
+test('every page has a way out', () => {
+  /* One page with no way back is the page somebody gets stuck on. The
+     portfolio's own pages (the front page, the case studies, the lab) carry the
+     site's bar along the top; every project carries the navigator. */
   for (const href of pages) {
-    assert.ok(read(href).includes('shared/navigator.js'), `${href} has no way out`);
+    const html = read(href);
+    assert.ok(html.includes('shared/navigator.js') || /<header class="bar">[\s\S]*?<nav aria-label="Site">/.test(html), `${href} has no way out`);
   }
 });
 

@@ -41,13 +41,6 @@ const base = `http://127.0.0.1:${server.address().port}`;
 /* What to do before the picture is taken. Anything not listed is shot as it opens. */
 const SETUP = {
   frontdesk: async (p) => { await p.click('#fast'); await p.click('#playBtn'); await p.waitForTimeout(9000); },
-  callcoach: async (p) => { await p.click('#fast'); await p.click('#playBtn'); await p.waitForTimeout(16000); },
-  claims: async (p) => {
-    await p.click('#readBtn');
-    await p.waitForFunction(() => document.getElementById('readBtn').textContent.includes('Read and checked'), null, { timeout: 90000 });
-    await p.click('.tabs button[data-id="form"]');
-    await p.waitForTimeout(400);
-  },
   /* An autopilot plays a real game until the first boss is on screen. */
   ember: async (p) => {
     await p.evaluate(async () => {

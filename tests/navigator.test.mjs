@@ -59,9 +59,9 @@ test('ids are unique', () => {
   assert.equal(new Set(EVERYTHING.map((e) => e.id)).size, EVERYTHING.length);
 });
 
-test('the lineup is fifteen real projects, each shown once', () => {
+test('the lineup is fourteen real projects, each shown once', () => {
   const ids = SECTIONS.flatMap((s) => s.ids);
-  assert.equal(ids.length, 15);
+  assert.equal(ids.length, 14);
   assert.equal(new Set(ids).size, ids.length, 'a project is in two sections');
   for (const id of ids) assert.ok(EVERYTHING.some((e) => e.id === id), `the lineup lists "${id}", which is not in the catalogue`);
   assert.deep(ATLAS.map((e) => e.id), ids, 'the lineup is not in section order');
@@ -122,9 +122,11 @@ test('links resolve correctly however the site is served', () => {
 test('a page knows which entry it is', () => {
   assert.equal(currentEntry('/apps/covers/index.html')?.id, 'covers');
   assert.equal(currentEntry('/play/ember/')?.id, 'ember');
-  assert.equal(currentEntry('/Projects/projects/regex-lab/index.html')?.id, 'regex-lab');
+  assert.equal(currentEntry('/Projects/projects/oklch-studio/index.html')?.id, 'oklch-studio');
+  /* A case study is its project too. */
+  assert.equal(currentEntry('/Projects/work/flurdle/')?.id, 'flurdle');
   assert.equal(currentEntry('/index.html'), null);
-  /* A page left off the site is nobody's neighbour. */
+  /* An address the lineup does not know is nobody's neighbour. */
   assert.equal(currentEntry('/apps/tokens/index.html'), null);
 });
 
@@ -165,7 +167,7 @@ test('a rare word beats a common one', () => {
   /* Each of these appears in one document; a substring filter would treat
      them like any other word. */
   assert.equal(top('oklch'), 'oklch-studio');
-  assert.equal(top('myers'), 'diff-forge');
+  assert.equal(top('wcag'), 'oklch-studio');
   assert.equal(top('harkness'), 'room');
   assert.equal(top('sequencer'), 'beats');
 });
@@ -180,7 +182,7 @@ test('a typo still finds the page', () => {
   assert.equal(top('spredsheet'), 'cells');
   assert.equal(top('lighthose'), 'lamplighter');
   assert.equal(top('reciptionist'), 'frontdesk');
-  assert.equal(top('regexp'), 'regex-lab');
+  assert.equal(top('mystry'), 'room');
 });
 
 test('a short word is not "corrected" into a different one', () => {
@@ -283,9 +285,8 @@ const EXPECTED = [
   ['drum machine', ['beats']],
   ['restaurant', ['covers', 'frontdesk']],
   ['phone receptionist', ['frontdesk']],
-  ['merge conflict', ['diff-forge']],
   ['colour palette', ['oklch-studio']],
-  ['regular expression', ['regex-lab']],
+  ['wildfire puzzle', ['flurdle']],
   ['map of my home town', ['your-place']],
   ['spreadsheet', ['cells']],
   ['like excel in the browser', ['cells']],

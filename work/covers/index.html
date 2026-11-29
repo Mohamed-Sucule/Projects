@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Covers and Front Desk, a case study — Mohamed Sucule</title>
+<meta name="description" content="How I designed Covers, a restaurant floor plan and booking system that opens mid-service and turns every no into a way forward, and Front Desk, a receptionist that books against it." />
+<link rel="icon" href="../../favicon.svg" />
+<meta name="theme-color" content="#121c34" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Covers and Front Desk, a case study — Mohamed Sucule" />
+<meta property="og:description" content="A booking system that opens at 19:42 on a Saturday, where every refusal says why and what to do instead." />
+<meta property="og:url" content="https://mohamed-sucule.github.io/Projects/work/covers/" />
+<meta property="og:image" content="https://mohamed-sucule.github.io/Projects/assets/og-card.png" />
+<link rel="canonical" href="https://mohamed-sucule.github.io/Projects/work/covers/" />
+<link rel="preload" href="../../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../assets/site.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to the case study</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="Mohamed Sucule, home"><span>Mohamed Sucule</span></a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="../../#work" aria-current="page">Work</a></li>
+        <li><a href="../../lab/">Lab</a></li>
+        <li><a href="../../#about">About</a></li>
+        <li><a href="../../cv/">CV</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="case-top">
+    <div class="wrap">
+      <a class="link back" href="../../#work"><span class="arrow" aria-hidden="true">←</span> All work</a>
+      <p class="label"><span class="no">03</span> / Case study · Product concept</p>
+      <h1>Covers</h1>
+      <p class="say">A restaurant’s floor plan and bookings, opened at the busiest moment of the week, with a receptionist that books against the same plan.</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Design and build</dd></div>
+        <div><dt>Type</dt><dd>A working concept, not a client project</dd></div>
+        <div><dt>Platform</dt><dd>Web app</dd></div>
+        <div><dt>Includes</dt><dd>Front Desk, a receptionist you can talk to</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="wrap case-hero">
+    <figure class="shot">
+      <video muted loop playsinline preload="metadata" width="1280" height="800" poster="../../assets/media/covers.webp" aria-label="Covers running a Saturday service on its own: parties arrive, are seated and leave"><source src="../../assets/media/covers.mp4" type="video/mp4" /></video>
+      <figcaption class="label">Recorded in the app: Saturday service running on its own</figcaption>
+    </figure>
+  </div>
+
+  <section class="chapter" aria-labelledby="c-brief">
+    <div class="wrap"><div class="grid">
+      <p class="label">The brief</p>
+      <div class="body">
+        <h2 id="c-brief">An empty restaurant tells you nothing</h2>
+        <p class="say">Every table-management demo opens on an empty grid and an “Add your first booking” button. Nobody can tell from that whether the system is any good.</p>
+        <p>So Covers opens at <strong>19:42 on a Saturday</strong>. Thirty-one bookings are in the book and eleven parties are eating. Four are due in the next twenty minutes, one is twenty-five minutes late and not answering, three groups are waiting at the bar, and there is a double booking on table 2 to sort out before half past eight. Everything else follows from that one decision.</p>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-decisions">
+    <div class="wrap"><div class="grid">
+      <p class="label">Decisions</p>
+      <div class="body">
+        <h2 id="c-decisions">What I chose, and what I chose it over</h2>
+        <ol class="decisions">
+          <li>
+            <h3>A night written by hand</h3>
+            <p class="over">Over: generated sample data</p>
+            <p>Generated data gives you “Customer 14, party of 3”. It never gives you “Food writer. Do not comp anything, do not fuss”, or “Wheelchair: needs the wide approach, not past the pass”. Real texture is what shows whether the screen holds up.</p>
+          </li>
+          <li>
+            <h3>The refusal is the product</h3>
+            <p class="over">Over: “Cannot seat”</p>
+            <p>Drag a party onto the wrong table and it says why, in a sentence a head waiter could say out loud, with the way forward: “Table 1 seats 2. This is a party of 6. → 30 is free at 20:30.” Another table at the same time if there is one, a different time if there is not. A test walks every refusal the night can produce and fails if any is a bare code, or offers something that doesn’t work.</p>
+          </li>
+          <li>
+            <h3>The rules live apart from the screen</h3>
+            <p class="over">Over: checks scattered through the interface</p>
+            <p>Turn times, turnaround, joined tables and closing time live in one module with no interface code in it. Every question goes through it, and the screen never has an opinion of its own about the room. That is also what let a second product use the same rules.</p>
+          </li>
+          <li>
+            <h3>Re-seat freely, never re-time without asking</h3>
+            <p class="over">Over: applying every drag the moment it ends</p>
+            <p>Moving a party to another table at the same time applies when you let go. A move that changes their time does not, because a guest who was promised eight o’clock has to be asked first.</p>
+          </li>
+        </ol>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-desk">
+    <div class="wrap"><div class="grid">
+      <p class="label">Front Desk</p>
+      <div class="body">
+        <h2 id="c-desk">A receptionist that answers, so the staff can keep serving</h2>
+        <p class="say">The brief, as a restaurant owner might put it: we miss calls during service, and when we pick up, it is someone who should be serving. We want something that answers, books properly, never double-books, and puts anything awkward through to a manager.</p>
+        <p>Front Desk takes a booking typed or spoken. It works out what the caller wants, checks the real plan in Covers, offers the nearest free times when theirs has gone, takes allergies and occasions, and reads everything back before booking.</p>
+        <ol class="decisions">
+          <li>
+            <h3>A parser first, AI second</h3>
+            <p class="over">Over: handing the whole call to a large language model</p>
+            <p>For one narrow job, a purpose-built parser is fast, costs nothing to run, cannot invent a booking, and can be tested phrase by phrase. A small model running on the caller’s own device is asked only when the parser finds nothing at all, and even then it only suggests what the caller wants. The party size, time and name always come from tested code.</p>
+          </li>
+          <li>
+            <h3>Check the floor again at the moment of writing</h3>
+            <p class="over">Over: trusting the answer from a minute ago</p>
+            <p>The host may have sat a walk-in on that table between “I can do eight” and “yes please”. There is a test for exactly that.</p>
+          </li>
+          <li>
+            <h3>Know when to hand over</h3>
+            <p class="over">Over: trying to handle everything</p>
+            <p>More than ten guests, a complaint, a name it cannot find twice, or three misunderstandings in a row go straight to a person.</p>
+          </li>
+        </ol>
+      </div>
+      <figure class="shot wide">
+        <video muted loop playsinline preload="none" width="1280" height="800" poster="../../assets/media/frontdesk.webp" aria-label="Front Desk in the app: a caller booking a table"><source src="../../assets/media/frontdesk.mp4" type="video/mp4" /></video>
+        <figcaption class="label">Recorded in the app: a caller booking a table</figcaption>
+      </figure>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-results">
+    <div class="wrap"><div class="grid">
+      <p class="label">Checked</p>
+      <div class="body">
+        <h2 id="c-results">Held to numbers, not impressions</h2>
+        <ul class="results">
+          <li><b>75 / 82</b><span>held-out phrasings understood the first time they were run, written after the parser was finished</span></li>
+          <li><b>261</b><span>labelled phrasings, scored again every time the page loads</span></li>
+          <li><b>400</b><span>random callers in a test: no double booking, nothing after closing, nothing the floor can’t seat</span></li>
+        </ul>
+        <p>The seven held-out misses were real bugs (“8 tonight” was losing the “tonight”). They are fixed, and the tests fail if the score ever drops below its first run.</p>
+        <p><a class="link" href="../../apps/covers/index.html">Open Covers <span class="arrow" aria-hidden="true">↗</span></a> &nbsp; <a class="link" href="../../apps/frontdesk/index.html">Call Front Desk <span class="arrow" aria-hidden="true">↗</span></a></p>
+      </div>
+    </div></div>
+  </section>
+
+  <nav class="next wrap" aria-label="Next case study">
+    <a href="../ember/"><span class="label">Next case study · 04</span><span class="name">Ember</span></a>
+  </nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="label">Mohamed Sucule · Design engineer · Birmingham, UK</p>
+    <ul>
+      <li><a href="mailto:mohamedsucule@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/mohamed-sucule-bb8747439">LinkedIn</a></li>
+      <li><a href="https://github.com/Mohamed-Sucule/Projects">GitHub</a></li>
+      <li><a href="../../cv/">CV</a></li>
+    </ul>
+  </div>
+</footer>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>
