@@ -43,7 +43,8 @@
   .back:hover, .sound:hover { opacity: 1; color: #fff; }
 
   /* ── the HUD ── */
-  #hud { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 100px; z-index: 10; display: flex; align-items: center; gap: 14px; pointer-events: none; }
+  /* clear of the portfolio link, which ends about 123px in */
+  #hud { position: fixed; top: max(14px, env(safe-area-inset-top)); left: 138px; z-index: 10; display: flex; align-items: center; gap: 14px; pointer-events: none; }
   .ember { display: flex; align-items: center; gap: 8px; }
   .flame { width: 14px; height: 20px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: radial-gradient(circle at 50% 70%, #fff3c9 0 18%, var(--fire) 45%, rgba(255,90,20,.0) 72%); filter: drop-shadow(0 0 6px rgba(255,140,60,.8)); animation: flick 1.3s infinite ease-in-out; }
   @keyframes flick { 0%,100% { transform: scale(1,1); } 40% { transform: scale(.92,1.08); } 70% { transform: scale(1.05,.95); } }
@@ -153,7 +154,8 @@
 
   @media (max-width: 700px) {
     .opts { grid-template-columns: minmax(0, 360px); }
-    #hud { left: 94px; gap: 10px; }
+    .back .word { display: none; }
+    #hud { left: 62px; gap: 10px; }
     #ashes { display: none; }
     .bar { width: clamp(64px, 20vw, 130px); }
     body.touch #emberNum { display: none; }
@@ -167,7 +169,7 @@
 </head>
 <body>
 
-<a class="back" href="../../index.html">&larr; PORTFOLIO</a>
+<a class="back" href="../../index.html" aria-label="Back to the portfolio">&larr;<span class="word"> PORTFOLIO</span></a>
 <button class="sound" id="sound" type="button" aria-label="Mute">&#128266;</button>
 <canvas id="c"></canvas>
 

@@ -279,8 +279,8 @@ p { text-wrap: pretty; }
 .scene.feature .copy, .scene.feature .frame figcaption { position: relative; z-index: 4; }
 @media (max-width: 900px) { .scene.feature .copy { display: block; margin-top: 28px; } }
 
-/* Your Place: the app, and the print it made */
-.duo { padding-bottom: 8%; }
+/* Your Place: the app, and the print it made, standing over its corner */
+.duo .pair { position: relative; padding-bottom: 8%; }
 .duo .screen { width: 90%; }
 .work.flip .duo .print { right: 2%; }
 .duo .print {
@@ -680,8 +680,6 @@ html:has(.rail.open) .lights { visibility: hidden; }
   .clock time { font-size: 22px; }
   .hero h1 { margin-bottom: 26px; }
   .duo .print { width: 38%; }
-  /* The print stands over the corner of the screen; the caption keeps to the left of it. */
-  .duo figcaption { margin-right: 41%; }
   footer { flex-direction: column; }
 }
 /* On the narrowest phones the clock gives way, so the CV stays on the screen. */
@@ -874,4 +872,19 @@ footer a { color: var(--ink); }
 @media (max-width: 900px) {
   .hero { min-height: 0; padding-bottom: 48px; }
   .scene.lead { padding-top: 32px; }
+}
+
+/* The other projects on a phone, as Flurdle is: a row of screens under the main picture,
+   kept inside the page's margin while the picture above runs off the edge. */
+.strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 18px); width: min(560px, 72%); margin-top: clamp(18px, 2.4vw, 30px); text-align: left; }
+.work .frame .strip .screen { border-radius: 16px; box-shadow: 0 0 0 1px rgba(243, 238, 228, .14), 0 40px 70px -36px rgba(0, 0, 0, .95); }
+.work .frame .strip .screen img { aspect-ratio: 390 / 844; object-fit: cover; object-position: top; }
+.work .frame .strip .screen:nth-child(2) { transform: translateY(14px); }
+.work .frame .strip .screen:nth-child(3) { transform: translateY(28px); }
+.work.flip .strip { margin-left: var(--bleed); }
+.scene.feature .strip { display: inline-grid; margin-right: var(--bleed); }
+.work .frame .strip + figcaption { margin-top: 42px; }
+@media (max-width: 900px) {
+  .strip, .work.flip .strip, .scene.feature .strip { width: auto; margin-inline: 20px; }
+  .work .frame .strip .screen { border-radius: 12px; }
 }
