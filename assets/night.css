@@ -2,9 +2,10 @@
 
    The page sits in front of a fixed sky. night.js sets the sky's three colours,
    the sun, the moon and the stars from the scroll position, so the evening goes
-   by as you read. Everything you read sits on its own surface, a dark glass at
-   night and paper in the morning, so the text keeps its contrast whatever the
-   sky is doing behind it. */
+   by as you read, and clouds.js paints the clouds across it. There are no
+   cards: the words sit on the sky with a pool of shade under them at night and
+   paper in the morning, so they keep their contrast whatever the sky is doing
+   behind them. */
 
 @font-face { font-family: 'Instrument Serif'; src: url(fonts/instrument-serif.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: 'Instrument Serif'; src: url(fonts/instrument-serif-italic.woff2) format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
@@ -16,7 +17,6 @@
   /* the sky at 17:30; night.js takes over from here */
   --sky-top: #2f3b78; --sky-mid: #b56c8e; --sky-low: #ffb978;
   --ink: #f7f2ea; --soft: #ddd5e4; --mute: #bdb5cb;
-  --glass: rgba(10, 11, 30, .64); --glass-edge: rgba(255, 255, 255, .14);
   --gold: #ffcf8a; --gold-ink: #22160a;
   --paper: #fbf7f0; --paper-ink: #1c1a22; --paper-soft: #4a4754; --paper-rule: #e4dccf; --paper-accent: #9b3d1c;
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
@@ -31,7 +31,7 @@
   --wire-ink: #1c1527;
   color-scheme: dark;
 }
-/* The morning is paper in a light room and stays dark glass in a dark one. */
+/* The morning is paper in a light room and stays dark in a dark one. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --paper: #17161d; --paper-ink: #f3eee6; --paper-soft: #c9c2d2; --paper-rule: #2f2d38; --paper-accent: #ffb48a;
@@ -59,12 +59,19 @@ p { text-wrap: pretty; }
   background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 62%, var(--sky-low) 100%);
 }
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The clouds (clouds.js) come in over the painted sky once they are drawn, and
+   draw the sun themselves, veiled by whatever cloud is in front of it. If they
+   cannot be drawn, the painted sky and this sun are all there is. */
+.sky .clouds { opacity: 0; transition: opacity 1.6s ease-out; }
+.sky.clouded .clouds { opacity: 1; }
+.sky.clouded .sun { filter: opacity(0); }
 .sun {
   position: absolute; left: 84%; top: 0; width: var(--sun-size); aspect-ratio: 1; margin-left: -10vmin; border-radius: 50%;
   background: radial-gradient(circle, #fff8e4 0 30%, #ffd79a 44%, rgba(255, 176, 104, .45) 58%, rgba(255, 150, 90, 0) 72%);
   transform: translateY(var(--sun-y, 30vh)); opacity: var(--sun-o, 1);
-  will-change: transform, opacity;
+  will-change: transform, opacity; transition: filter 1.6s ease-out;
 }
+@media (prefers-reduced-motion: reduce) { .sky .clouds, .sun { transition: none; } }
 .moon {
   position: absolute; right: 14%; top: 13vh; width: clamp(46px, 7vmin, 78px); aspect-ratio: 1; border-radius: 50%;
   box-shadow: inset -14px 6px 0 0 #f2ecdc; filter: drop-shadow(0 0 22px rgba(242, 236, 220, .35));
@@ -166,11 +173,6 @@ p { text-wrap: pretty; }
 .scene.flip > .wrap { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
 .scene.flip .copy { order: 2; }
 
-.glass {
-  background: var(--glass); border: 1px solid var(--glass-edge); border-radius: 24px; padding: clamp(24px, 3vw, 40px);
-  -webkit-backdrop-filter: blur(16px) saturate(1.25); backdrop-filter: blur(16px) saturate(1.25);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, .06) inset, 0 40px 90px -50px rgba(0, 0, 0, .8);
-}
 .hour { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; }
 .hour time { font: italic 400 clamp(40px, 5vw, 60px)/1 var(--serif); color: var(--gold); font-variant-numeric: tabular-nums; }
 .hour span { font: 400 12.5px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
@@ -295,18 +297,41 @@ p { text-wrap: pretty; }
 
 /* ── 17:30 ────────────────────────────────────────────────────────────── */
 
+/* The words sit on the sky itself, with a pool of dusk under them. Below them
+   the sky is left open, so the sun can be watched going down, and the clouds
+   catching fire, before Ember's dark closes in. */
+.hero { min-height: 165vh; min-height: 165svh; align-items: start; overflow-x: clip; }
 .hero > .wrap { display: block; padding-top: 4vh; }
-.hero h1 { font: 400 clamp(64px, 12.5vw, 188px)/.86 var(--serif); letter-spacing: -.025em; margin: 8px 0 22px; color: #fff6ea; text-shadow: 0 2px 40px rgba(30, 20, 60, .35); }
+.hero h1 { font: 400 clamp(64px, 12.5vw, 188px)/.86 var(--serif); letter-spacing: -.025em; margin: 8px 0 22px; color: #fff6ea; text-shadow: 0 2px 60px rgba(30, 14, 50, .45); }
 .hero h1 em { font-style: italic; color: var(--gold); }
-.hero .glass { max-width: 640px; }
+.hero .intro { position: relative; z-index: 1; max-width: 600px; --dusk-pool: rgba(30, 16, 50, .5); }
+.hero .intro::before {
+  content: ''; position: absolute; inset: -16% -24% -26%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--dusk-pool) 0%, color-mix(in srgb, var(--dusk-pool) 75%, transparent) 60%, transparent 100%);
+}
+.hero .intro p, .hero .role, .hero .hour { text-shadow: 0 1px 2px rgba(25, 12, 40, .4), 0 2px 24px rgba(25, 12, 40, .6); }
 .hero .lede { font: italic 400 clamp(26px, 2.8vw, 34px)/1.2 var(--serif); margin: 0 0 12px; color: var(--ink); }
-.hero .glass > p:not(.lede) { margin: 0 0 22px; color: var(--soft); }
-.hero .role { display: inline-block; margin: 0 0 26px; padding: 7px 14px; border-radius: 999px; background: rgba(10, 11, 30, .5); font: 400 13px/1.4 var(--mono); letter-spacing: .04em; color: #f1ebf3; }
+.hero .intro > p:not(.lede) { margin: 0 0 22px; color: #f3ecf4; }
+.hero .role { display: block; margin: 0 0 26px; padding: 0; border: 0; font: 400 13px/1.5 var(--mono); letter-spacing: .04em; color: #f6eef6; }
+/* The ways in are words, not buttons: underlined, the first one in the hand of the headline. */
+.hero .ctas { align-items: center; gap: 4px 30px; }
+.hero .go, .hero .ghost { padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 7px; text-shadow: 0 1px 2px rgba(25, 12, 40, .4), 0 2px 20px rgba(25, 12, 40, .6); }
+.hero .go { font: italic 400 clamp(25px, 2.3vw, 30px)/1 var(--serif); color: var(--gold); text-decoration-color: color-mix(in srgb, var(--gold) 50%, transparent); }
+.hero .go:hover { transform: none; box-shadow: none; text-decoration-color: var(--gold); }
+.hero .go span { display: inline-block; transition: transform .25s; }
+.hero .go:hover span { transform: translateY(4px); }
+.hero .ghost { font: 500 15.5px/1 var(--sans); color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); }
+.hero .ghost:hover { background: none; text-decoration-color: var(--ink); }
 
 /* ── 04:00 ────────────────────────────────────────────────────────────── */
 
+.sketches { overflow-x: clip; }
 .sketches > .wrap { display: block; }
-.sketches .head { max-width: 620px; margin: 0 auto 56px; text-align: center; }
+.sketches .head { position: relative; z-index: 1; max-width: 620px; margin: 0 auto 56px; text-align: center; }
+.sketches .head::before {
+  content: ''; position: absolute; inset: -30% -20%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, var(--pool) 0%, color-mix(in srgb, var(--pool) 70%, transparent) 55%, transparent 100%);
+}
 .sketches .head .hour { justify-content: center; }
 .sketches .head p:not(.hour) { color: var(--soft); margin: 0; }
 .polaroids { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(20px, 3vw, 44px); }
@@ -693,9 +718,10 @@ html:has(.rail.open) .lights { visibility: hidden; }
   .top { gap: 8px; padding-left: 16px; }
   .clock time { font-size: 22px; }
   .hero h1 { margin-bottom: 26px; }
-  .glass { border-radius: 20px; }
   .duo .print { width: 38%; }
   /* The print stands over the corner of the screen; the caption keeps to the left of it. */
   .duo figcaption { margin-right: 41%; }
   footer { flex-direction: column; }
 }
+/* On the narrowest phones the clock gives way, so the CV stays on the screen. */
+@media (max-width: 360px) { .clock { display: none; } }

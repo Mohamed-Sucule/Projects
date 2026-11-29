@@ -6,6 +6,10 @@
    rain are set from that time. The clock in the corner says what time it is,
    and the index marks where you are.
 
+   Clouds cross the sky (clouds.js), painted on the graphics card in the sky's
+   own colours and lit by its sun: gilt at golden hour, on fire just after
+   sunset, orange from the city's lights at night, white in the morning.
+
    A flock of starlings keeps the same hours (flock.js): it swirls over the
    sunset, comes down as the evening goes on, some of it onto the wire along
    the bottom of the screen, and leaves at first light. The index is that
@@ -41,6 +45,7 @@ import { startWatch } from './watch.js';
 import { startLights } from './lights.js';
 import { startDoors } from './doors.js';
 import { startFirefly } from './firefly.js';
+import { startClouds } from './clouds.js';
 
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -136,9 +141,11 @@ function paint() {
   const b = KEYS[i + 1];
 
   const top = labToRgb(mixLab(LAB[i].top, LAB[i + 1].top, t));
+  const middle = labToRgb(mixLab(LAB[i].mid, LAB[i + 1].mid, t));
+  const bottom = labToRgb(mixLab(LAB[i].low, LAB[i + 1].low, t));
   root.style.setProperty('--sky-top', hex(top));
-  root.style.setProperty('--sky-mid', hex(labToRgb(mixLab(LAB[i].mid, LAB[i + 1].mid, t))));
-  root.style.setProperty('--sky-low', hex(labToRgb(mixLab(LAB[i].low, LAB[i + 1].low, t))));
+  root.style.setProperty('--sky-mid', hex(middle));
+  root.style.setProperty('--sky-low', hex(bottom));
 
   const sun = mix(a.sun, b.sun, t);
   root.style.setProperty('--sun-y', `${sunTop(sun).toFixed(2)}vh`);
@@ -161,14 +168,15 @@ function paint() {
   }
   themeColour.setAttribute('content', hex(top));
   /* The constellations hang in the middle of the sky, so they go by that. */
-  const lightMid = luminance(labToRgb(mixLab(LAB[i].mid, LAB[i + 1].mid, t))) > 0.25;
+  const midLuminance = luminance(middle);
+  const lightMid = midLuminance > 0.25;
   if (lightMid !== chartLight) {
     chartLight = lightMid;
     root.style.setProperty('--chart-ink', lightMid ? '#2a2633' : '#fff6e6');
     root.style.setProperty('--chart-name', lightMid ? '#8a4a12' : '#ffe2b0');
   }
   /* The wire hangs against the bottom of the sky, so it goes by that. */
-  const low = luminance(labToRgb(mixLab(LAB[i].low, LAB[i + 1].low, t))) > 0.17;
+  const low = luminance(bottom) > 0.17;
   if (low !== lightLow) {
     lightLow = low;
     wireInk = low ? '#1c1527' : '#efe9df';
@@ -178,6 +186,7 @@ function paint() {
   /* The clock: 17:30 plus however far into the night the scroll bar is. */
   night = mix(a.at, b.at, t);
   flock?.setMinute(night);
+  clouds?.set({ top, mid: middle, low: bottom, sun, moon: moonShown, minute: night, rain: state.rain, midLuminance, topLuminance: luminance(top) });
   if (wire.on) rail.style.setProperty('--lit', (1 - (wire.x0 + (night / LAST) * (wire.x1 - wire.x0)) / W).toFixed(4));
   const minute = Math.round(night);
   if (minute !== shownMinute) {
@@ -377,10 +386,15 @@ const fctx = front.getContext('2d');
 const PERCH_SHAPE_2D = new Path2D(PERCH_SHAPE);
 let wireInk = '#1c1527';
 let flock = null;
+/* The clouds (clouds.js), painted on the graphics card once the page is up. */
+let clouds = null;
 
 /* Started once the page has been drawn: the flock spends a moment finding its
    shape first, and the sky should not wait for that. */
 function hatch() {
+  /* A browser that trips over the clouds keeps the painted sky, and its starlings. */
+  try { clouds = startClouds({ sky: document.querySelector('.sky'), moving: () => moving }); } catch { clouds = null; }
+  if (clouds) paint();
   flock = createFlock({ count: Math.max(160, Math.min(760, Math.round((W * H) / 1700))) });
   flock.resize(W, H, wire.slots);
   flock.setMinute(night);
@@ -610,7 +624,7 @@ async function openWorkshop(on = true) {
     const { startXray } = await import('./xray.js');
     workshop ??= startXray({
       flock: () => flock, anchors: () => anchors, scenes, keys: KEYS, night: () => night,
-      charts: () => chart.placed(), cost: () => paintCost,
+      charts: () => chart.placed(), cost: () => paintCost, clouds: () => clouds?.info(),
     });
   }
   workshop.set(on);
@@ -708,6 +722,7 @@ function setMotion(on, remember) {
   }
   videos.forEach(syncVideo);
   takeovers?.wake();
+  clouds?.wake();
 }
 button.addEventListener('click', () => setMotion(!moving, true));
 reduce.addEventListener('change', () => { if (saved === null) setMotion(!reduce.matches, false); });
