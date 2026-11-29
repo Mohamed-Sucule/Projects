@@ -44,9 +44,9 @@ stage, flies to the next on a curve, and roosts on the wire in between. It blink
 its head right round when poked, hunches in the storm, is only eyes in Ember's dark, and gets sleepy at five.
 
 **The night can be played**, and none of it is needed to read the page: the projects take over the sky as you
-reach them (Ember's dark, Your Place's streets in gold, a lighthouse beam over the lab), the stars join into
-each project's emblem, a shooting star can be caught, the moon turns, a cord puts the lights out, and the night
-watch logs each thing found with how it works. Three found opens the workshop (X), where the page is marked up
+reach them (Ember's dark, Your Place's streets in gold, a lighthouse beam over the lab), a shooting star can be
+caught, the moon turns, a cord puts the lights out, and the night watch logs each thing found with how it
+works. Three found opens the workshop (X), where the page is marked up
 in red pencil while it runs. There is sound, made as it plays and off until asked for. All of it stops with the
 Motion button, and none of it starts for someone who has asked for less motion.
 
@@ -62,9 +62,9 @@ over, the result, and the way to the live thing.
   Flurdle's numbers match its case study; and the line under the name stays a title, with the employers left
   to the CV.
 - [`tests/owl.test.mjs`](tests/owl.test.mjs), [`tests/clouds.test.mjs`](tests/clouds.test.mjs),
-  [`tests/takeover.test.mjs`](tests/takeover.test.mjs), [`tests/whimsy.test.mjs`](tests/whimsy.test.mjs) and
+  [`tests/takeover.test.mjs`](tests/takeover.test.mjs), [`tests/margin.test.mjs`](tests/margin.test.mjs) and
   [`tests/play.test.mjs`](tests/play.test.mjs): the owl's perches and flights, the clouds' hours and pixel
-  budget, the takeovers, the constellations, the sound, the log and the doors, and that each is decoration
+  budget, the takeovers, the notes in the margin, the sound, the log and the doors, and that each is decoration
   that keeps still with motion off.
 - [`tests/site.test.mjs`](tests/site.test.mjs): every case study is whole and leads to the next, nothing is
   published that the site does not show, and every text colour on the reading pages is at least 4.5:1.
@@ -95,7 +95,6 @@ assets/night.js           the sky, the clock and the wire, all following the scr
 assets/clouds.js          the clouds, painted on the graphics card and edged by the moon
 assets/owl.js             the owl who works nights
 assets/takeover.js        Ember's dark, the streets in gold, the lighthouse beam
-assets/whimsy.js          the constellations between projects
 assets/watch.js           the night watch: the log of what you find, and how each thing works
 assets/xray.js            the workshop: the page marked up in red pencil while it runs (fetched when opened)
 assets/sound.js           the night's sound, made as it plays (fetched when turned on)
