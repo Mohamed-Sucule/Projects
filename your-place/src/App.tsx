@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { Downloads } from './components/Downloads';
+import { Checkout } from './components/Checkout';
 import { OrderPrint } from './components/OrderPrint';
 import { OrderStatus } from './components/OrderStatus';
 import { SizeFields, WordsFields } from './components/Fields';
@@ -22,7 +23,13 @@ import {
   type Poster,
 } from './state/poster';
 import { fromSearch, toSearch } from './state/url';
-import { loadCatalogue, orderFromSearch, type Catalogue, type OrderRef } from './shop/shop';
+import {
+  loadCatalogue,
+  orderFromSearch,
+  type Catalogue,
+  type CheckoutSession,
+  type OrderRef,
+} from './shop/shop';
 
 const reducer = withHistory(reducePoster);
 
@@ -41,14 +48,19 @@ export function App() {
   const [settled, setSettled] = useState(true);
   const client = mapClient();
   const poster = history.present;
-  /* The shop: shown only when there is one, and it is open. */
+  /* The print shop, a concept that runs in the browser: shown once it has said what it sells. */
   const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
   useEffect(() => {
-    const stop = new AbortController();
-    void loadCatalogue(stop.signal).then(setCatalogue);
-    return () => stop.abort();
+    let stop = false;
+    void loadCatalogue().then((c) => {
+      if (!stop) setCatalogue(c);
+    });
+    return () => {
+      stop = true;
+    };
   }, []);
-  /* Back from checkout, the address names the order. */
+  const [checkout, setCheckout] = useState<{ session: CheckoutSession; file: Blob } | null>(null);
+  /* After checkout, the address names the order, so a reload or the link finds it again. */
   const [order, setOrder] = useState<OrderRef | null>(() => orderFromSearch(location.search));
 
   const dispatch = useCallback(
@@ -255,6 +267,7 @@ export function App() {
                 client={client}
                 catalogue={catalogue}
                 dispatch={dispatch}
+                onCheckout={(session, file) => setCheckout({ session, file })}
               />
             </section>
           )}
@@ -264,6 +277,17 @@ export function App() {
         </aside>
       </main>
 
+      {checkout && (
+        <Checkout
+          session={checkout.session}
+          file={checkout.file}
+          onPaid={(ref) => {
+            setCheckout(null);
+            setOrder(ref);
+          }}
+          onCancel={() => setCheckout(null)}
+        />
+      )}
       {order && <OrderStatus order={order} onClose={() => setOrder(null)} />}
 
       <footer className="foot">
@@ -272,8 +296,8 @@ export function App() {
           <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, tiles by{' '}
           <a href="https://openfreemap.org">OpenFreeMap</a> in the{' '}
           <a href="https://openmaptiles.org">OpenMapTiles</a> schema, place search by{' '}
-          <a href="https://photon.komoot.io">Photon</a>. Nothing you make here leaves your browser
-          unless you order a print.
+          <a href="https://photon.komoot.io">Photon</a>. Nothing you make here leaves your browser,
+          even an order from the concept print shop.
         </p>
         {PORTFOLIO_URL && (
           <p>

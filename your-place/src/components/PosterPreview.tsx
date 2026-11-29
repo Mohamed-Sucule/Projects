@@ -150,7 +150,10 @@ export function PosterPreview({ poster, client, onView, waiting = false }: Props
   /* ---- moving the map: drag, pinch, wheel, keys ---- */
 
   const viewRef = useRef(poster.view);
-  useEffect(() => {
+  /* Synced as each change is committed, not after the browser paints: under load a later,
+     passive sync could land after the next pointer move and put back an older view, losing
+     part of a pinch. */
+  useLayoutEffect(() => {
     viewRef.current = poster.view;
   }, [poster.view]);
 

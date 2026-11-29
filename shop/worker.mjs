@@ -20,8 +20,10 @@
    order is sent to print exactly once however many times Stripe repeats itself; and the order
    page shows how an order is doing, never where it is going.
 
-   Closed until every setting below is there and OPEN is "true": until then /api/shop says so,
-   the app shows nothing, and every other address answers 503. shop/README.md says how to open.
+   It isn't deployed. Your Place runs this same code in the browser as a concept shop, with
+   Stripe and Prodigi played by stand-ins (your-place/src/shop/concept.ts), through the FETCH and
+   NOW hooks below. Deployed, it would stay closed until every setting below is there and OPEN is
+   "true": until then /api/shop says so, and every other address answers 503.
 
    Settings (wrangler.jsonc vars): OPEN, SITE_URL (the app, where buyers come back to),
    SHOP_URL (this Worker), ALLOWED_ORIGINS (comma separated), PRODIGI_ENV (sandbox | live).

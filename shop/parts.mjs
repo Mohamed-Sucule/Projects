@@ -2,9 +2,8 @@
    reading a JPEG's size, signing and checking, Stripe's form encoding and webhook signature,
    and what a Prodigi order and its callbacks look like.
 
-   Prodigi's API (v4): https://www.prodigi.com/print-api/docs/reference/. The shapes below
-   follow its documentation for orders, quotes and callbacks; `node shop/check.mjs` confirms
-   them, and every SKU, against the sandbox before the shop opens. */
+   The Prodigi shapes below follow its v4 API as remembered, for orders and callbacks. They
+   have been run only against stand-ins, not Prodigi's sandbox (shop/README.md). */
 
 const enc = new TextEncoder();
 
@@ -91,7 +90,7 @@ export async function verifyStripe(secret, header, body, now = Date.now()) {
   const want = await sign(secret, `${t}.${body}`);
   return String(header).split(',').some((p) => { const [k, v] = p.split('='); return k.trim() === 'v1' && same(want, (v ?? '').trim()); });
 }
-/** What a test sends: a header Stripe would have sent for this body. */
+/** The header Stripe would send with this body: the tests and Your Place's concept shop sign with it. */
 export async function stripeHeader(secret, body, now = Date.now()) {
   const t = Math.floor(now / 1000);
   return `t=${t},v1=${await sign(secret, `${t}.${body}`)}`;

@@ -1,5 +1,5 @@
 /* Order a print of the poster on screen: where it goes, how many, what it costs, and the
-   one button that makes the print file, sends it, and goes to Stripe's checkout. */
+   one button that makes the print file, sends it to the shop, and opens checkout. */
 
 import { useState } from 'react';
 import type { MapClient } from '../map/client';
@@ -13,6 +13,7 @@ import {
   startCheckout,
   uploadPrint,
   type Catalogue,
+  type CheckoutSession,
 } from '../shop/shop';
 
 type Stage = 'idle' | 'render' | 'upload' | 'checkout';
@@ -29,11 +30,14 @@ export function OrderPrint({
   client,
   catalogue,
   dispatch,
+  onCheckout,
 }: {
   poster: Poster;
   client: MapClient;
   catalogue: Catalogue;
   dispatch: (a: Action) => void;
+  /** Checkout is open, for this session, with the print file the shop has. */
+  onCheckout: (session: CheckoutSession, file: Blob) => void;
 }) {
   const [region, setRegion] = useState(() => regionFor(browserLanguages(), catalogue.shipping));
   const [copies, setCopies] = useState(1);
@@ -49,6 +53,10 @@ export function OrderPrint({
     const suggest = catalogue.prints.find((p) => p.id === 'a3') ?? catalogue.prints[0];
     return (
       <div className="order">
+        <p className="concept-note">
+          <span className="tag">Concept</span> A working shop to try. No payment is taken, and
+          nothing is printed or posted.
+        </p>
         <p className="field-note">
           Prints are made in {sizes.slice(0, -1).join(', ')} and {sizes.at(-1)}.
         </p>
@@ -78,7 +86,7 @@ export function OrderPrint({
       setStage('upload');
       const name = await uploadPrint(file, poster.size, poster.orientation, setSent);
       setStage('checkout');
-      const url = await startCheckout({
+      const session = await startCheckout({
         file: name,
         size: poster.size,
         orientation: poster.orientation,
@@ -88,7 +96,8 @@ export function OrderPrint({
         subtitle: poster.subtitle,
         link: toSearch(poster),
       });
-      window.location.assign(url);
+      setStage('idle');
+      onCheckout(session, file);
     } catch (err) {
       setStage('idle');
       setError(
@@ -105,11 +114,15 @@ export function OrderPrint({
       : stage === 'upload'
         ? `Sending the print file… ${Math.round(sent * 100)}%`
         : stage === 'checkout'
-          ? 'Opening secure checkout…'
+          ? 'Opening checkout…'
           : '';
 
   return (
     <div className="order">
+      <p className="concept-note">
+        <span className="tag">Concept</span> A working shop to try, from the price to the parcel. No
+        payment is taken, and nothing is printed or posted.
+      </p>
       <p className="order-what">
         {print.label} {poster.orientation} print. {catalogue.paper}.
       </p>
