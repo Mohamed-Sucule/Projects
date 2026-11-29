@@ -1,6 +1,6 @@
 # Your Place
 
-**Any place on Earth, as a poster.** Type a place, pick a style, download a file that is ready to print. Free, no sign-up, and nothing you make leaves your browser.
+**Any place on Earth, as a poster.** Type a place, pick a style, download a file that is ready to print. Free, no sign-up, and nothing you make leaves your browser unless you order a print.
 
 **[Open Your Place →](https://mohamed-sucule.github.io/Projects/your-place/)**
 
@@ -25,6 +25,7 @@ It works anywhere on Earth: the map data covers the whole planet, and place sear
 - **Write on it**: a title, a line below (a country, a date, two names), coordinates, and a choice of three typefaces. Names in any script come out right: Arabic runs right to left with its letters joined, Hindi and Thai keep their vowel signs, and Chinese, Japanese and Korean are spaced like Latin.
 - **Pick a size**: A4 to 50 × 70 cm, US sizes, a square for sharing, or a phone wallpaper. Print sizes come out at up to 300 dpi, and the app tells you the real figure.
 - **Download** a PNG, an SVG with its fonts embedded, or share straight from your phone.
+- **Order it as a print**: A4, A3 or A2 on fine art paper, printed near you and posted. This appears only when the [shop](../shop/) is open.
 - **Undo anything**, and **send the link**: the address _is_ the poster, so whoever opens it gets exactly what you made.
 
 ## How it works
@@ -69,6 +70,8 @@ TypeScript in strict mode, React 19 and Vite, with no UI or state libraries. The
 - Motion is reduced when you ask for it.
 - axe runs on every build.
 
+**A print shop that can't print a bad poster.** Ordering makes the print file in the browser, the same way a download does, as a JPEG at 150 dpi or more. The [shop](../shop/), a separate Cloudflare Worker, checks its shape and sharpness before it opens Stripe's checkout, and works out the price itself. After paying, the buyer comes back to the same poster, with the order's progress over it ([`OrderPrint.tsx`](src/components/OrderPrint.tsx), [`OrderStatus.tsx`](src/components/OrderStatus.tsx), [`shop.ts`](src/shop/shop.ts)).
+
 **Credit where it's due.** Every poster carries "© OpenStreetMap contributors", as the data's licence asks.
 
 ## Tests
@@ -78,18 +81,20 @@ npm run check              # formatting, lint (type-aware), types, unit tests
 npm run fixtures && npm run e2e
 ```
 
-- **62 unit tests** (Vitest), 17 of them in [poster-kit](../packages/poster-kit/), the code it shares with Your Sky, cover:
+- **68 unit tests** (Vitest), 17 of them in [poster-kit](../packages/poster-kit/), the code it shares with Your Sky, cover:
   - the Mercator maths;
   - decoding a real Zurich tile;
   - undo and redo;
   - links;
   - reading Photon results;
   - layout, text fitting, and which scripts can be letter-spaced;
-  - SVG output.
-- **12 end-to-end scenarios** (Playwright), each run on a desktop and a phone, against the production build:
+  - SVG output;
+  - the shop's prices, order links, and that every size it sells can be made sharp enough.
+- **16 end-to-end scenarios** (Playwright), each run on a desktop and a phone, against the production build:
   - drawn from the real OpenStreetMap tiles of Zurich published as [TileServer GL's test data](https://github.com/maptiler/tileserver-gl), and served locally in place of OpenFreeMap;
   - they search, restyle, drag, pinch, zoom, undo, reopen links, download, and check the PNG's pixel size and the SVG's contents;
-  - they cut the map service off and check the app recovers, and run axe for accessibility.
+  - they cut the map service off and check the app recovers, and run axe for accessibility;
+  - they order a print from a stand-in shop: the file sent is a JPEG of the right shape at 150 dpi or more, checkout is opened at the shop's price, and the order's progress shows on the way back.
 
 The tests have already caught real bugs:
 
@@ -113,6 +118,7 @@ src/map/        the engine: Mercator maths, tiles, decoding, drawing, SVG, the w
 src/poster/     layout, words, putting a poster together, downloads
 src/places/     where a poster of a place starts
 src/state/      the poster and its links
+src/shop/       talking to the print shop
 src/components/ the React interface
 tests/          unit tests, end-to-end tests, fixtures
 

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useReducer, useState } from 'react';
 import { Downloads } from './components/Downloads';
+import { OrderPrint } from './components/OrderPrint';
+import { OrderStatus } from './components/OrderStatus';
 import { SizeFields, WordsFields } from './components/Fields';
 import { Icon } from 'poster-kit/Icon';
 import { PlaceSearch } from 'poster-kit/PlaceSearch';
@@ -20,6 +22,7 @@ import {
   type Poster,
 } from './state/poster';
 import { fromSearch, toSearch } from './state/url';
+import { loadCatalogue, orderFromSearch, type Catalogue, type OrderRef } from './shop/shop';
 
 const reducer = withHistory(reducePoster);
 
@@ -38,6 +41,15 @@ export function App() {
   const [settled, setSettled] = useState(true);
   const client = mapClient();
   const poster = history.present;
+  /* The shop: shown only when there is one, and it is open. */
+  const [catalogue, setCatalogue] = useState<Catalogue | null>(null);
+  useEffect(() => {
+    const stop = new AbortController();
+    void loadCatalogue(stop.signal).then(setCatalogue);
+    return () => stop.abort();
+  }, []);
+  /* Back from checkout, the address names the order. */
+  const [order, setOrder] = useState<OrderRef | null>(() => orderFromSearch(location.search));
 
   const dispatch = useCallback(
     (action: Action) => send({ type: 'do', action, group: groupKey(action) }),
@@ -92,11 +104,16 @@ export function App() {
   }, [fromLink]);
 
   // the address always describes the poster on screen, so it can be shared or bookmarked
+  // (and, while an order is being followed, names the order too)
   useEffect(() => {
     if (waiting) return;
-    const timer = setTimeout(() => window.history.replaceState(null, '', toSearch(poster)), 250);
+    const named = order ? `&order=${order.id}&token=${order.token}` : '';
+    const timer = setTimeout(
+      () => window.history.replaceState(null, '', toSearch(poster) + named),
+      250,
+    );
     return () => clearTimeout(timer);
-  }, [poster, waiting]);
+  }, [poster, waiting, order]);
 
   useEffect(() => {
     document.title = poster.title ? `${poster.title} · Your Place` : 'Your Place';
@@ -228,11 +245,26 @@ export function App() {
               dispatch={dispatch}
             />
           </section>
+          {catalogue && (
+            <section className="step print" aria-labelledby="print-title">
+              <h2 id="print-title">
+                <span className="step-n">5</span> Print it
+              </h2>
+              <OrderPrint
+                poster={poster}
+                client={client}
+                catalogue={catalogue}
+                dispatch={dispatch}
+              />
+            </section>
+          )}
           <section className="step save">
             <Downloads poster={poster} client={client} />
           </section>
         </aside>
       </main>
+
+      {order && <OrderStatus order={order} onClose={() => setOrder(null)} />}
 
       <footer className="foot">
         <p>
@@ -240,7 +272,8 @@ export function App() {
           <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, tiles by{' '}
           <a href="https://openfreemap.org">OpenFreeMap</a> in the{' '}
           <a href="https://openmaptiles.org">OpenMapTiles</a> schema, place search by{' '}
-          <a href="https://photon.komoot.io">Photon</a>. Nothing you make here leaves your browser.
+          <a href="https://photon.komoot.io">Photon</a>. Nothing you make here leaves your browser
+          unless you order a print.
         </p>
         {PORTFOLIO_URL && (
           <p>

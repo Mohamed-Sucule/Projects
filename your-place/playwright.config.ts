@@ -27,6 +27,9 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --strictPort',
+    /* The shop is answered by a stand-in in tests/e2e/shop.spec.ts; elsewhere it is unreachable,
+       which the app treats as no shop. */
+    env: { VITE_SHOP_URL: 'https://shop.test' },
     url: 'http://127.0.0.1:4173',
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,

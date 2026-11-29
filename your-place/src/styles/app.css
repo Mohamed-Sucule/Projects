@@ -739,3 +739,125 @@ input[type='checkbox'] {
     opacity: 0.4;
   }
 }
+
+/* ---- the shop: order a print, and follow it ---- */
+
+.order {
+  display: grid;
+  gap: 12px;
+}
+
+.order-what {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.order-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 10px;
+}
+
+.order-fields label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.order-sum {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.order-sum > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.order-sum dt,
+.order-sum dd {
+  margin: 0;
+}
+
+.order-sum dd {
+  font-variant-numeric: tabular-nums;
+}
+
+.order-total {
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+
+.order-status {
+  width: min(460px, calc(100vw - 32px));
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.order-status::backdrop {
+  background: rgb(20 16 12 / 0.45);
+}
+
+.order-status h2 {
+  margin: 0 0 10px;
+  font-size: 1.4rem;
+}
+
+.order-status p {
+  margin: 0 0 12px;
+}
+
+.order-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 16px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.order-steps li {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+
+.order-steps li > span[aria-hidden] {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1.5px solid var(--line);
+  border-radius: 50%;
+  font-weight: 700;
+}
+
+.order-steps li.done {
+  color: var(--ink);
+}
+
+.order-steps li.done > span[aria-hidden] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--panel);
+}
+
+.order-status .row {
+  margin-top: 8px;
+}
+
+.order-status .row .button {
+  text-decoration: none;
+}
