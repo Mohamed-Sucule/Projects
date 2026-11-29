@@ -10,7 +10,6 @@
    · the scroll bar down the left edge, with every scene's hour on it;
    · the grid under the scene you are looking at: its columns, how far the
      recording runs past the margin, and the type it is set in;
-   · each constellation's square and the gap it was given;
    · what a frame costs, and how many pixels the clouds are drawn at.
 
    It draws only while it is open, and only what is on the screen. Fetched the
@@ -140,14 +139,6 @@ export function startXray(page) {
         const outlined = parseFloat(cs.webkitTextStrokeWidth) > 0;
         mono(`${family} ${Math.round(parseFloat(cs.fontSize))}px / ${lh}${outlined ? ' · outlined' : ''}`, b.left, b.top - 6);
       }
-    }
-
-    /* The constellations: the square each is drawn in, and the gap it was given. */
-    for (const c of page.charts()) {
-      ctx.strokeStyle = RED; ctx.setLineDash([4, 4]);
-      ctx.strokeRect(c.x - c.size / 2, c.y - c.size / 2, c.size, c.size); ctx.setLineDash([]);
-      dims(c.x + c.size / 2 + 26, c.above, c.x + c.size / 2 + 26, c.below, `gap ${Math.round(c.below - c.above)}px (needs 200)`);
-      hand('a unit square, drawn by the scroll bar', c.x - c.size / 2 - 10, c.y - c.size / 2 - 8, { size: 18, align: 'right' });
     }
 
     /* What a frame costs. */

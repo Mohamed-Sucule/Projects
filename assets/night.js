@@ -24,8 +24,7 @@
 
    Three moments take over the night as you reach them (takeover.js): the dark
    closes in on Ember, a city's streets draw across the sky at Your Place, and
-   a lighthouse beam sweeps the storm over the lab. In the empty sky between
-   projects the stars join into the next one's emblem (whimsy.js).
+   a lighthouse beam sweeps the storm over the lab.
 
    The night can be played. The owl can be poked and sent on errands, a
    shooting star can be caught, the moon turns, a storm flashes and rumbles,
@@ -39,7 +38,6 @@
 
 import { createOwl } from './owl.js';
 import { startTakeovers } from './takeover.js';
-import { startConstellations } from './whimsy.js';
 import { startWatch } from './watch.js';
 import { startLights } from './lights.js';
 import { startDoors } from './doors.js';
@@ -114,7 +112,6 @@ function measure() {
     last = at;
     return at;
   });
-  chart?.measure();
 }
 
 const state = { stars: 0, rain: 0 };
@@ -122,7 +119,6 @@ let shownScene = -1;
 let shownMinute = -1;
 let lightTop = null;
 let lightLow = null;
-let chartLight = null;
 let night = 0; // how far into the night the scroll bar is, in minutes
 
 let paintCost = 0;
@@ -162,14 +158,7 @@ function paint() {
     root.classList.toggle('daylight', light);
   }
   themeColour.setAttribute('content', hex(top));
-  /* The constellations hang in the middle of the sky, so they go by that. */
   const midLuminance = luminance(middle);
-  const lightMid = midLuminance > 0.25;
-  if (lightMid !== chartLight) {
-    chartLight = lightMid;
-    root.style.setProperty('--chart-ink', lightMid ? '#2a2633' : '#fff6e6');
-    root.style.setProperty('--chart-name', lightMid ? '#8a4a12' : '#ffe2b0');
-  }
   /* The wire hangs against the bottom of the sky, so it goes by that. */
   const low = luminance(bottom) > 0.17;
   if (low !== lightLow) {
@@ -203,7 +192,6 @@ function paint() {
       else link.removeAttribute('aria-current');
     }
   }
-  chart?.draw();
   owl?.follow();
   if (!moving) drawSky(performance.now());
   paintCost += (performance.now() - began - paintCost) * 0.1;
@@ -489,13 +477,6 @@ document.querySelectorAll('.rise').forEach((el) => risers.observe(el));
 
 const takeovers = startTakeovers({ moving: () => moving });
 
-/* ── the constellations between projects (whimsy.js) ─────────────────── */
-
-const chart = startConstellations(scenes, {
-  /* Each constellation chimes once as its last line joins, and naming them all is in the log. */
-  onDrawn: (id, n, all) => { heard()?.cue('chart', { n }); if (all) watch.find('charts'); },
-});
-
 /* ── sound (sound.js, fetched when first turned on) ───────────────────── */
 
 /* Off until asked for. The audio context is made in the click itself, which is
@@ -520,6 +501,7 @@ async function setSound(on, remember) {
   if (!hearing) return;
   sound.setNight(night, state.rain);
   sound.on();
+  watch.find('sound');
 }
 const heard = () => (hearing ? sound : null);
 for (const b of soundButtons) b.addEventListener('click', () => setSound(!hearing, true));
@@ -542,7 +524,7 @@ async function openWorkshop(on = true) {
     const { startXray } = await import('./xray.js');
     workshop ??= startXray({
       owl: () => owl, anchors: () => anchors, scenes, keys: KEYS, night: () => night,
-      charts: () => chart.placed(), cost: () => paintCost, clouds: () => clouds?.info(),
+      cost: () => paintCost, clouds: () => clouds?.info(),
     });
   }
   workshop.set(on);

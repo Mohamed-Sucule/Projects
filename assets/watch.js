@@ -3,7 +3,7 @@
    The page has a few secrets, and none of them is needed to read it. The owl
    can be poked, and sent on an errand; the wire can be played; a shooting star
    can be caught; the moon can be turned; the lights can be put out; the
-   constellations can all be named; and the night can be sat through to five. Each one found is written in a log, like the watch at Station K
+   night can be listened to; and it can be sat through to five. Each one found is written in a log, like the watch at Station K
    writes down a contact: the time on the clock and what it was, and under it
    how the thing works, because how it works is the part worth finding.
 
@@ -23,8 +23,8 @@ export const FINDS = [
     how: 'The moon is an empty circle with one shadow inside it. Its phases are that shadow moving across.' },
   { id: 'lights', title: 'Put the lights out', hint: 'Every room has a switch somewhere.',
     how: 'The dark is Ember’s: a canvas over the page with one hole cut in it where your light is, drawn at half resolution because darkness is soft.' },
-  { id: 'charts', title: 'Named every constellation', hint: 'Between the work, the stars draw pictures.',
-    how: 'Each emblem lives in a unit square and is drawn by the scroll bar, not a clock: the stars come out first and the lines join as the gap reaches the middle of the screen.' },
+  { id: 'sound', title: 'Listened to the night', hint: 'The night has a sound, if you ask for it.',
+    how: 'Nothing is a recording. Wind and rain are a second of noise through moving filters, the crickets and the far-off owl are oscillators, and each lamp on the wire is a note of one pentatonic scale, so any run along it sounds right.' },
   { id: 'morning', title: 'Stayed up all night', hint: 'Stay until five.',
     how: 'The sky has seven keyframes, one for each hour on the wire and every one of them after dark, mixed in OKLab between them so that one blue never passes through grey on its way to the next.' },
 ];

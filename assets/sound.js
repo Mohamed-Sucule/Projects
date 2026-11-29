@@ -140,7 +140,6 @@ export function createSound(ac = new (window.AudioContext || window.webkitAudioC
     hoot: () => hoot(ac.currentTime, 0.09),
     star: () => [0, 4, 7, 12].forEach((s, k) => pluck(1046.5 * 2 ** (s / 12), { at: ac.currentTime + k * 0.07, vol: 0.05, ring: 1.1 })),
     moon: () => bell(392, ac.currentTime, 0.07),
-    chart: ({ n = 5 } = {}) => { for (let k = 0; k < Math.min(5, n); k++) pluck(wireNote(5 + k), { at: ac.currentTime + k * 0.09, vol: 0.03, ring: 0.9 }); },
     switch: () => { burst({ dur: 0.04, vol: 0.12, type: 'highpass', from: 2400, q: 0.5 }); pluck(90, { vol: 0.05, ring: 0.18 }); },
     thunder: ({ delay = 1.5 } = {}) => {
       const at = ac.currentTime + delay;

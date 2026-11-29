@@ -26,7 +26,9 @@
    painted sky it had before, and the sun goes back to being drawn by the
    stylesheet. */
 
-import { sunTop } from './whimsy.js';
+/** Where a sun's top edge would sit, in vh, for how much sun there is (1 high,
+    0 set). The night has none, but the clouds still ask where it would be. */
+export const sunTop = (sun) => 18 + (1 - sun) * 82;
 
 /** How much of the sky is cloud, by minutes after 21:00: cloud at nightfall, a
     clearer night for the city's lights and midnight, the darkest hour nearly
