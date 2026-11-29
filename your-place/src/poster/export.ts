@@ -38,7 +38,8 @@ export class IncompleteMap extends Error {
   }
 }
 
-export async function renderPng(client: MapClient, poster: Poster): Promise<Blob> {
+/** The poster at full print size, painted on a canvas: what both the download and a print are made from. */
+async function paintPoster(client: MapClient, poster: Poster): Promise<HTMLCanvasElement> {
   const { width, height } = exportSize(poster.size, poster.orientation, pixelBudget());
   const job: MapJob = {
     view: poster.view,
@@ -66,12 +67,26 @@ export async function renderPng(client: MapClient, poster: Poster): Promise<Blob
     font: poster.font,
   });
   if ('close' in painted.picture) painted.picture.close();
-  return new Promise<Blob>((resolve, reject) =>
+  return canvas;
+}
+
+const blobOf = (canvas: HTMLCanvasElement, type: string, quality?: number) =>
+  new Promise<Blob>((resolve, reject) =>
     canvas.toBlob(
       (b) => (b ? resolve(b) : reject(new Error('The image could not be saved'))),
-      'image/png',
+      type,
+      quality,
     ),
   );
+
+export async function renderPng(client: MapClient, poster: Poster): Promise<Blob> {
+  return blobOf(await paintPoster(client, poster), 'image/png');
+}
+
+/** The file a print is made from: the same picture as the download, as a JPEG at high quality,
+    which a printer takes as readily and which is a fraction of the size to send. */
+export async function renderPrintFile(client: MapClient, poster: Poster): Promise<Blob> {
+  return blobOf(await paintPoster(client, poster), 'image/jpeg', 0.92);
 }
 
 const SVG_WIDTH = 2000;

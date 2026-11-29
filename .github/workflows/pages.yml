@@ -50,6 +50,8 @@ jobs:
       - name: Build Your Place into /your-place/
         env:
           VITE_PORTFOLIO_URL: ../
+          # The print shop's address (shop/README.md). Unset, Your Place has no shop.
+          VITE_SHOP_URL: ${{ vars.SHOP_URL }}
         run: |
           npm test -w poster-kit
           npm test -w your-place
@@ -73,7 +75,7 @@ jobs:
             rm -rf "$app"
             mv "$RUNNER_TEMP/$app" "$app"
           done
-          rm -rf node_modules packages tally render.yaml
+          rm -rf node_modules packages tally render.yaml shop
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -105,6 +105,7 @@ assets/site.css           the reading pages' look
 shared/atlas.js           the catalogue: the case studies and the lab, in order
 shared/navigator.js       ⌘K on every page: BM25 search over the catalogue
 cells/ · your-place/ · your-sky/     React + TypeScript apps
+shop/                     Your Place's print shop: a Cloudflare Worker with Stripe and Prodigi (closed for now)
 apps/covers/              the rules (schedule.js), re-planning (optimise.js), the floor
 apps/frontdesk/           the parser, its held-out evaluation, and the interface
 play/ember/               the engine, the renderer and the score, DOM-free where it counts
@@ -118,6 +119,12 @@ node tests/run.mjs     # run the tests
 ```
 
 ### Also in this repository
+
+[The print shop](shop/) turns a Your Place poster into a real print, posted to the buyer. It is a Cloudflare
+Worker that prices the order, takes payment with Stripe Checkout and sends the file to Prodigi to print, with
+signed webhooks, orders that go to print exactly once, and an order page that never shows an address. Its tests
+run against stand-ins for all three services. It stays closed until the accounts are connected
+([how to open it](shop/README.md)), and until then Your Place shows no shop.
 
 [Tally](tally/) is a full AI application with a Python backend: it reads supplier contracts and the accounts,
 answers questions with Claude using tools and checked citations, and audits every invoice against the contract.

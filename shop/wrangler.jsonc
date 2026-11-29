@@ -1,0 +1,23 @@
+// The Your Place shop: a Cloudflare Worker of its own, with one R2 bucket for print files and
+// orders (shop/worker.mjs). Deploy from this folder: `npx wrangler deploy` (shop/README.md).
+// It is shut until OPEN is "true" and every secret is set; while shut the app shows no shop.
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "yourplace-shop",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "r2_buckets": [{ "binding": "PRINTS", "bucket_name": "yourplace-prints" }],
+  // Public settings. Secrets are never written here: set each once with
+  //   npx wrangler secret put STRIPE_SECRET_KEY   (and STRIPE_WEBHOOK_SECRET, PRODIGI_API_KEY,
+  //   FILE_SECRET, and optionally RESEND_API_KEY)
+  "vars": {
+    "OPEN": "false",
+    "SITE_URL": "https://mohamed-sucule.github.io/Projects/your-place",
+    "SHOP_URL": "https://yourplace-shop.mohamedsucule.workers.dev",
+    "ALLOWED_ORIGINS": "https://mohamed-sucule.github.io, http://localhost:5173",
+    // sandbox until the first real order; then live (and Prodigi's live key)
+    "PRODIGI_ENV": "sandbox",
+    "MAIL_FROM": ""
+  }
+}
