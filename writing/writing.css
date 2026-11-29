@@ -16,8 +16,8 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.7 var(--sans); -webkit-font-smoothing: antialiased; }
-a:hover { text-decoration-color: #ff7a5c; }
-::selection { background: #e5492f; color: #fff; }
+a:hover { text-decoration-color: #ffcf8a; }
+::selection { background: #ffcf8a; color: #22160a; }
 img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; text-underline-offset: 3px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
@@ -27,10 +27,10 @@ a { color: inherit; text-underline-offset: 3px; }
 .top { border-bottom: 1px solid var(--rule); }
 .top .in { max-width: 1320px; margin: 0 auto; padding: 0 clamp(16px, 3.2vw, 40px); display: flex; align-items: center; gap: 8px 24px; min-height: 72px; flex-wrap: wrap; }
 .top .mark { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font: 600 15px/1 var(--display); font-stretch: 112%; text-decoration: none; }
-.top .mark::before { content: ''; width: 14px; height: 14px; background: #e5492f; }
+.top .mark::before { content: ''; width: 14px; height: 14px; background: #ffcf8a; }
 .top nav { margin-left: auto; display: flex; gap: clamp(14px, 2.6vw, 34px); }
 .top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink); }
-.top nav a:hover { text-decoration: underline; text-decoration-color: #ff7a5c; }
+.top nav a:hover { text-decoration: underline; text-decoration-color: #ffcf8a; }
 
 article { max-width: 720px; margin: 0 auto; padding: clamp(40px, 7vw, 88px) 20px clamp(56px, 8vw, 96px); }
 .label { margin: 0; font: 400 13px/1.3 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
