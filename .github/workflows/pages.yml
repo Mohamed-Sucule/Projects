@@ -73,7 +73,7 @@ jobs:
             rm -rf "$app"
             mv "$RUNNER_TEMP/$app" "$app"
           done
-          rm -rf node_modules packages
+          rm -rf node_modules packages tally render.yaml
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

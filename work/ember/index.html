@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Ember, a case study — Mohamed Sucule</title>
+<meta name="description" content="How I designed Ember, an action game where one number is both your health and how far you can see, and the tests that prove every blow is shown at least 0.3 seconds before it lands." />
+<link rel="icon" href="../../favicon.svg" />
+<meta name="theme-color" content="#121c34" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Ember, a case study — Mohamed Sucule" />
+<meta property="og:description" content="An action game in the dark, and the tests that make sure the dark is never unfair." />
+<meta property="og:url" content="https://mohamed-sucule.github.io/Projects/work/ember/" />
+<meta property="og:image" content="https://mohamed-sucule.github.io/Projects/assets/og-card.png" />
+<link rel="canonical" href="https://mohamed-sucule.github.io/Projects/work/ember/" />
+<link rel="preload" href="../../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../assets/site.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to the case study</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="Mohamed Sucule, home"><span>Mohamed Sucule</span></a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="../../#work" aria-current="page">Work</a></li>
+        <li><a href="../../lab/">Lab</a></li>
+        <li><a href="../../#about">About</a></li>
+        <li><a href="../../cv/">CV</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="case-top">
+    <div class="wrap">
+      <a class="link back" href="../../#work"><span class="arrow" aria-hidden="true">←</span> All work</a>
+      <p class="label"><span class="no">04</span> / Case study · Game and interaction</p>
+      <h1>Ember</h1>
+      <p class="say">An action game in the dark, where one number is both how hurt you are and how far you can see.</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Solo: design, the look, the score, the engine</dd></div>
+        <div><dt>Built with</dt><dd>Canvas 2D, Web Audio, the Gamepad API</dd></div>
+        <div><dt>Plays on</dt><dd>Keyboard, touch screen or gamepad</dd></div>
+        <div><dt>Files</dt><dd>No image or sound file anywhere</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="wrap case-hero">
+    <figure class="shot">
+      <video muted loop playsinline preload="metadata" width="1280" height="800" poster="../../assets/media/ember.webp" aria-label="Ember: the second boss, the Choir, its three masks and rings of light, in the dark the player’s flame pushes back"><source src="../../assets/media/ember.mp4" type="video/mp4" /></video>
+      <figcaption class="label">Recorded in the game: the second boss, the Choir, and its rings of light</figcaption>
+    </figure>
+  </div>
+
+  <section class="chapter" aria-labelledby="c-rule">
+    <div class="wrap"><div class="grid">
+      <p class="label">The one rule</p>
+      <div class="body">
+        <h2 id="c-rule">Your light is your life</h2>
+        <p class="say">Your ember is your health and the reach of your light at once. At 100 you can see across a room. At 20 you can see your own feet, and the eyes in the dark are all that tell you where things are.</p>
+        <p>Cinders, dropped by everything you kill, feed it back. A flare spends it to burn everything near you and relight the braziers. That one number turns every fight into a decision about how much light you can afford, and you feel how hurt you are before you read it, because the room tells you first.</p>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-results">
+    <div class="wrap"><div class="grid">
+      <p class="label">Checked</p>
+      <div class="body">
+        <h2 id="c-results">Fair, and proved fair</h2>
+        <ul class="results">
+          <li><b>0.3 s</b><span>the least warning any blow gives, checked by playing the whole game. The tightest is 0.38.</span></li>
+          <li><b>40</b><span>generated maps on which every room, brazier and ash-stone is checked reachable</span></li>
+          <li><b>0</b><span>image or sound files: every room, shadow and note is made as you play</span></li>
+        </ul>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-decisions">
+    <div class="wrap"><div class="grid">
+      <p class="label">Decisions</p>
+      <div class="body">
+        <h2 id="c-decisions">What I chose, and what I chose it over</h2>
+        <ol class="decisions">
+          <li>
+            <h3>Fair by construction</h3>
+            <p class="over">Over: tuning difficulty by feel alone</p>
+            <p>A game played half in the dark has to be scrupulous about what it hides. Every attack is either a hazard drawn on the floor or a shot with a wind-up, and the game records how much warning each hit gave. The tests play the whole game on three seeds and fail if any blow was shown less than 0.3 seconds before it could land.</p>
+          </li>
+          <li>
+            <h3>Light with real shadows</h3>
+            <p class="over">Over: a soft circle of light</p>
+            <p>The light is a visibility polygon: rays go from the flame to every wall corner in reach, and the shape they make is cut out of the dark. Every pillar casts a shadow that swings as you move. The tests check it the way a player would: the floor behind a pillar is dark, the floor in front of it lit.</p>
+          </li>
+          <li>
+            <h3>Bosses written as scripts</h3>
+            <p class="over">Over: state machines spread across files</p>
+            <p>Each boss is one script that reads like a stage direction: show where the slam will land, wait, land it, send the shockwave out, recover. A fight’s rhythm lives in one place, where it can be read and tuned.</p>
+          </li>
+          <li>
+            <h3>Let a machine play it</h3>
+            <p class="over">Over: only hand-written tests</p>
+            <p>An autopilot plays from the first room to the ending on many seeds. It found what no hand-written test would have: an enemy and the player pinned against pillars forever on 4 of 40 maps, two masks dying in the same breath and skipping a boss’s last phase, and enemies summoned inside a column. Each one is fixed and now tested.</p>
+          </li>
+        </ol>
+        <p><a class="link" href="../../play/ember/index.html">Play Ember <span class="arrow" aria-hidden="true">↗</span></a> &nbsp; <a class="link" href="../../writing/designing-ember/">The full design write-up <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+    </div></div>
+  </section>
+
+  <nav class="next wrap" aria-label="Next case study">
+    <a href="../flurdle/"><span class="label">Back to the start · 01</span><span class="name">Flurdle</span></a>
+  </nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="label">Mohamed Sucule · Design engineer · Birmingham, UK</p>
+    <ul>
+      <li><a href="mailto:mohamedsucule@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/mohamed-sucule-bb8747439">LinkedIn</a></li>
+      <li><a href="https://github.com/Mohamed-Sucule/Projects">GitHub</a></li>
+      <li><a href="../../cv/">CV</a></li>
+    </ul>
+  </div>
+</footer>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

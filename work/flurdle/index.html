@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Flurdle, a case study — Mohamed Sucule</title>
+<meta name="description" content="How I designed, built and launched Flurdle: four daily puzzles, nearly 3,000 players, sign-in by email link, and a £4 membership through Stripe, on Cloudflare and Supabase." />
+<link rel="icon" href="../../favicon.svg" />
+<meta name="theme-color" content="#121c34" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Flurdle, a case study — Mohamed Sucule" />
+<meta property="og:description" content="Four daily puzzles, nearly 3,000 players and a £4 membership: designed, built and run end to end." />
+<meta property="og:url" content="https://mohamed-sucule.github.io/Projects/work/flurdle/" />
+<meta property="og:image" content="https://mohamed-sucule.github.io/Projects/assets/og-card.png" />
+<link rel="canonical" href="https://mohamed-sucule.github.io/Projects/work/flurdle/" />
+<link rel="preload" href="../../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../assets/site.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to the case study</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="Mohamed Sucule, home"><span>Mohamed Sucule</span></a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="../../#work" aria-current="page">Work</a></li>
+        <li><a href="../../lab/">Lab</a></li>
+        <li><a href="../../#about">About</a></li>
+        <li><a href="../../cv/">CV</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="case-top">
+    <div class="wrap">
+      <a class="link back" href="../../#work"><span class="arrow" aria-hidden="true">←</span> All work</a>
+      <p class="label"><span class="no">01</span> / Case study · Live product</p>
+      <h1>Flurdle</h1>
+      <p class="say">A daily puzzle site I designed, built and launched on my own, and still run: four puzzles a day, nearly 3,000 players, and a membership people pay for.</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Everything: product, design, code, operations</dd></div>
+        <div><dt>Status</dt><dd>Live at <a href="https://flurdle.com/">flurdle.com</a></dd></div>
+        <div><dt>Platform</dt><dd>The web, phone first</dd></div>
+        <div><dt>Stack</dt><dd>Cloudflare Workers, Supabase, Stripe, Resend</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="wrap case-hero">
+    <div class="figures">
+      <figure class="phone"><img src="../../assets/media/flurdle-front.webp" width="520" height="1125" alt="The front door: today’s fire, the Marten Knob fire, very high danger, with Play today’s fire" decoding="async" /><figcaption class="label">The front door</figcaption></figure>
+      <figure class="phone"><img src="../../assets/media/flurdle-puzzles.webp" width="520" height="1125" alt="Today’s four: Fireline, Riddle, Orchard and Pour, each with Play, and the Flurdle Plus card" decoding="async" /><figcaption class="label">Today’s four</figcaption></figure>
+      <figure class="phone"><img src="../../assets/media/flurdle-plus.webp" width="520" height="1125" alt="The membership sheet: every past day for members, £4 once, Join for £4, Already a member? Sign in, and Not now" decoding="async" /><figcaption class="label">Membership, in one sheet</figcaption></figure>
+      <figure class="phone"><img src="../../assets/media/flurdle-account.webp" width="520" height="1125" alt="Your account: sign in with your email, no password, with Send me a link" decoding="async" /><figcaption class="label">Sign in, no password</figcaption></figure>
+    </div>
+  </div>
+
+  <section class="chapter" aria-labelledby="c-brief">
+    <div class="wrap"><div class="grid">
+      <p class="label">The brief</p>
+      <div class="body">
+        <h2 id="c-brief">Somewhere worth coming back to, every day</h2>
+        <p class="say">Flurdle began as one daily riddle about pouring water between unmarked glasses. It grew into a website of its own with four puzzles a day.</p>
+        <p>A daily puzzle lives or dies on the habit of coming back. So the site had to do three things at once: let a stranger understand it and start playing in seconds, give a regular a reason to return tomorrow, and earn something without ads, tracking or nagging.</p>
+        <ul>
+          <li><strong>Fireline</strong>: a wildfire on a map. Cut firebreaks before it gets there.</li>
+          <li><strong>Riddle</strong>: measure an exact amount with unmarked glasses, a tap and a sink.</li>
+          <li><strong>Orchard</strong>: plant a tree in every row, column and bed, none touching.</li>
+          <li><strong>Pour</strong>: five glasses to fill by eye.</li>
+        </ul>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-results">
+    <div class="wrap"><div class="grid">
+      <p class="label">Where it stands</p>
+      <div class="body">
+        <h2 id="c-results">Played, returned to, and paid for</h2>
+        <ul class="results">
+          <li><b>~3,000</b><span>players so far</span></li>
+          <li><b>70</b><span>players back every day</span></li>
+          <li><b>£4</b><span>once, for life: membership has been open since 16 November 2026</span></li>
+        </ul>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-decisions">
+    <div class="wrap"><div class="grid">
+      <p class="label">Decisions</p>
+      <div class="body">
+        <h2 id="c-decisions">What I chose, and what I chose it over</h2>
+        <ol class="decisions">
+          <li>
+            <h3>Today is free, and needs no account</h3>
+            <p class="over">Over: a sign-up wall, or a free trial that runs out</p>
+            <p>Today’s four puzzles are free for everyone, every day, with nothing to sign up for. The habit comes first. Membership opens what a regular starts to want later: every past day, and Fireline’s training and unlimited fires.</p>
+          </li>
+          <li>
+            <h3>Offered where it is wanted, never pushed</h3>
+            <p class="over">Over: pop-ups, countdowns and a paywall on the front page</p>
+            <p>The membership sheet appears in two places only: when someone taps a locked past day, and when they finish the day’s Fireline levels and the next button becomes “Unlimited fires: £4 once”. It is never shown by itself, and nothing nags or counts down.</p>
+          </li>
+          <li>
+            <h3>One price, once</h3>
+            <p class="over">Over: £4 a month or £30 a year, which it opened with</p>
+            <p>Membership opened on 16 November 2026 as a subscription. Eight days later I changed it to a single payment of £4, for life. The whole offer now fits in one sentence on the sheet: one payment, no subscription, nothing to cancel. Members who joined monthly or yearly keep their plan, and the server still handles their subscriptions.</p>
+          </li>
+          <li>
+            <h3>Sign in with an email link, and lose nothing</h3>
+            <p class="over">Over: passwords, or a new account that starts from zero</p>
+            <p>There is no password. Someone already playing anonymously, with rankings and leagues, gets their email added to the same player, so their history comes with them. An email that already has an account simply signs in to it.</p>
+          </li>
+          <li>
+            <h3>The law, designed in rather than bolted on</h3>
+            <p class="over">Over: a terms page nobody reads</p>
+            <p>A digital service can only start straight away if the buyer agrees to lose the 14-day right to cancel once they use it. So above Join there is one plain box to tick, and the receipt carries that agreement in its footer as the written confirmation. The Terms and Privacy notice name who runs it, where the data is kept, and how to complain.</p>
+          </li>
+        </ol>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-rules">
+    <div class="wrap"><div class="grid">
+      <p class="label">Design system</p>
+      <div class="body">
+        <h2 id="c-rules">Every rule has a source, and a test that holds it</h2>
+        <p>The frame that ties the four games together (the front page, the finish bar, the marks, the motion between pages) is written down as rules. Each one starts from published evidence and ends in a number a test checks.</p>
+        <ol class="decisions">
+          <li><h3>One unmistakable next step</h3><p>On the front page, and whenever a finish bar is up, exactly one control carries the most visual weight. Bolder hierarchy helps people find the right thing faster.</p></li>
+          <li><h3>Solid surfaces, no glass</h3><p>Every piece of text on every page, the games’ own included, is at least 4.5:1, in day and in night. Text on see-through glass drew legibility complaints when Apple shipped it, so there is none here.</p></li>
+          <li><h3>Springs, by tier</h3><p>Motion comes from four tokens: a press in 120 ms, a move in 220, a step toward the end in 360, a solve in 600. Each is a damped spring sampled into CSS. A press never overshoots, and a solve overshoots by 4.6%.</p></li>
+          <li><h3>Colour never carries meaning alone</h3><p>A day’s mark is also a shape: an outline before you start, half filled once started, solid when done, and a diamond at the proof. Checked under simulated colour blindness.</p></li>
+          <li><h3>Built for the thumb</h3><p>No main action sits in a top corner, and the way on stays at the foot of the screen. Every control is at least 24 px both ways, every main action 44, measured at 360, 390 and 430 px wide.</p></li>
+          <li><h3>Less motion means none</h3><p>With reduced motion asked for, nothing moves across the screen or grows. Changes fade in 150 ms or less, or simply appear.</p></li>
+        </ol>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-build">
+    <div class="wrap"><div class="grid">
+      <p class="label">Engineering</p>
+      <div class="body">
+        <h2 id="c-build">Static pages, and one small server</h2>
+        <p class="say">Every page is a static file on Cloudflare. Only addresses under <code>/api/</code> wake a Cloudflare Worker, and it does four things.</p>
+        <ul>
+          <li>It checks a sign-in with <strong>Supabase</strong>, which also keeps players, rankings, leagues and one row per member in Postgres, behind row-level security.</li>
+          <li>It opens <strong>Stripe Checkout</strong> and the billing page, and takes Stripe’s signed webhook to make someone a member, or end it after a full refund.</li>
+          <li>It gives a member’s browser a <strong>pass</strong>: a short signed note saying “a member until this date”, renewed now and then. A pass made up in the browser is refused at the next renewal.</li>
+          <li>It keeps the time. Past days go by the site’s clock, not the phone’s, so setting a phone back a few days opens nothing.</li>
+        </ul>
+        <p>Sign-in emails go out through <strong>Resend</strong> from the site’s own domain. Fireline’s best possible line for each fire is proven with an exact <strong>OR-Tools CP-SAT</strong> model, so the target a player chases is the true best.</p>
+        <p><strong>Tested end to end.</strong> The server is tested against stand-ins for Supabase and Stripe: webhooks signed and forged, in order and out of it, cancelling, ending, and nothing secret in any answer. The membership table’s rules run against a real local Postgres. Before going live, the exact checkout the server sends was taken as one real £4 payment for a throwaway customer.</p>
+        <p><strong>Measured without watching anyone.</strong> A weekly report reads totals only, never a player: new players by week, how many came back on day 1, 7 and 30, and which shared links brought people in. Each is read against a target written into the plan.</p>
+            </div>
+      <figure class="shot wide">
+        <video muted loop playsinline preload="none" width="1280" height="800" poster="../../assets/media/flurdle.webp" aria-label="Fireline on flurdle.com replaying the solver’s best line: seven firebreaks that save 74 acres"><source src="../../assets/media/flurdle.mp4" type="video/mp4" /></video>
+        <figcaption class="label">Recorded on flurdle.com: Fireline replays the solver’s best line, seven firebreaks that save 74 acres</figcaption>
+      </figure>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-next">
+    <div class="wrap"><div class="grid">
+      <p class="label">What’s next</p>
+      <div class="body">
+        <h2 id="c-next">Rankings for the fire</h2>
+        <p>Fireline’s results are moving onto Supabase, in tables shaped like the riddle’s, so real rankings can appear once enough people play.</p>
+        <p><a class="link" href="https://flurdle.com/">Play today’s puzzles <span class="arrow" aria-hidden="true">↗</span></a> &nbsp; <a class="link" href="../../writing/designing-fireline/">How I designed Fireline <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+    </div></div>
+  </section>
+
+  <nav class="next wrap" aria-label="Next case study">
+    <a href="../your-place/"><span class="label">Next case study · 02</span><span class="name">Your Place</span></a>
+  </nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="label">Mohamed Sucule · Design engineer · Birmingham, UK</p>
+    <ul>
+      <li><a href="mailto:mohamedsucule@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/mohamed-sucule-bb8747439">LinkedIn</a></li>
+      <li><a href="https://github.com/Mohamed-Sucule/Projects">GitHub</a></li>
+      <li><a href="../../cv/">CV</a></li>
+    </ul>
+  </div>
+</footer>
+<script type="module" src="../../assets/site.js"></script>
+</body>
+</html>

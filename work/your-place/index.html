@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Your Place, a case study — Mohamed Sucule</title>
+<meta name="description" content="How I designed and built Your Place, a map poster maker that draws anywhere on Earth from vector data in the browser, and took the first poster from 41.7 seconds to 0.39." />
+<link rel="icon" href="../../favicon.svg" />
+<meta name="theme-color" content="#121c34" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="Your Place, a case study — Mohamed Sucule" />
+<meta property="og:description" content="A map poster maker drawn in the browser from vector data: the product flow, and the first poster from 41.7 seconds to 0.39." />
+<meta property="og:url" content="https://mohamed-sucule.github.io/Projects/work/your-place/" />
+<meta property="og:image" content="https://mohamed-sucule.github.io/Projects/assets/og-card.png" />
+<link rel="canonical" href="https://mohamed-sucule.github.io/Projects/work/your-place/" />
+<link rel="preload" href="../../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="../../assets/site.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to the case study</a>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="mark" href="../../" aria-label="Mohamed Sucule, home"><span>Mohamed Sucule</span></a>
+    <nav aria-label="Site">
+      <ul>
+        <li><a href="../../#work" aria-current="page">Work</a></li>
+        <li><a href="../../lab/">Lab</a></li>
+        <li><a href="../../#about">About</a></li>
+        <li><a href="../../cv/">CV</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="case-top">
+    <div class="wrap">
+      <a class="link back" href="../../#work"><span class="arrow" aria-hidden="true">←</span> All work</a>
+      <p class="label"><span class="no">02</span> / Case study · Product</p>
+      <h1>Your Place</h1>
+      <p class="say">Any place on Earth, as a poster you would hang: found, framed, styled and downloaded ready to print, all in the browser.</p>
+      <dl class="meta">
+        <div><dt>Role</dt><dd>Design and build</dd></div>
+        <div><dt>Platform</dt><dd>The web, desktop and phone</dd></div>
+        <div><dt>Output</dt><dd>PNG up to 300 dpi, SVG with fonts embedded</dd></div>
+        <div><dt>Built with</dt><dd>TypeScript, Canvas, Web Workers, OpenMapTiles</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="wrap case-hero">
+    <figure class="shot">
+      <img src="../../assets/shots/your-place-1920.webp" srcset="../../assets/shots/your-place-960.webp 960w, ../../assets/shots/your-place-1920.webp 1920w" sizes="(min-width: 1300px) 1240px, 94vw" width="1920" height="1200" alt="Your Place: a city drawn as a poster in the middle, with the place search, the seven styles and the size controls around it" decoding="async" />
+    </figure>
+  </div>
+
+  <section class="chapter" aria-labelledby="c-brief">
+    <div class="wrap"><div class="grid">
+      <p class="label">The brief</p>
+      <div class="body">
+        <h2 id="c-brief">A present people actually want</h2>
+        <p class="say">A map of a place that matters is a present people hang on the wall. Making one should take a minute, and what you see should be exactly what gets printed.</p>
+        <ul>
+          <li><strong>Find any place</strong>: a city, a street, an address or where you are now. It opens on somewhere near you, guessed from your time zone, without asking for your location.</li>
+          <li><strong>Choose a style</strong> from seven. Each thumbnail shows your place in that style, not a stock picture.</li>
+          <li><strong>Write on it</strong>: a title, a line below and the coordinates. Names in any script come out right, Arabic running right to left.</li>
+          <li><strong>Pick a size</strong>, from A4 to 50 × 70 cm, a square to share or a phone wallpaper, and download it. The address is the poster, so a link opens exactly what you made.</li>
+        </ul>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-results">
+    <div class="wrap"><div class="grid">
+      <p class="label">The result</p>
+      <div class="body">
+        <h2 id="c-results">From unusable to instant</h2>
+        <ul class="results">
+          <li><b>41.7 → 0.39 s</b><span>for the first poster, measured in the slowest setup the app supports</span></li>
+          <li><b>88 → 30</b><span>map tiles fetched for the same streets</span></li>
+          <li><b>85 s → 77 ms</b><span>to trace 90,000 building outlines</span></li>
+        </ul>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-decisions">
+    <div class="wrap"><div class="grid">
+      <p class="label">Decisions</p>
+      <div class="body">
+        <h2 id="c-decisions">What I chose, and what I chose it over</h2>
+        <ol class="decisions">
+          <li>
+            <h3>Draw the map myself, from raw vector data</h3>
+            <p class="over">Over: stitching together map images</p>
+            <p>A print at 300 dpi needs real shapes, not pictures of them. The app fetches vector tiles, decodes them into streets, water, parks and buildings, and paints them itself: on a canvas for the preview and the PNG, and as SVG for the vector download.</p>
+          </li>
+          <li>
+            <h3>The print matches the preview, line for line</h3>
+            <p class="over">Over: more detail the bigger the print</p>
+            <p>Which tiles to use depends only on the view, never on the size of the output. So the 500-pixel preview, the 84-pixel style thumbnails and the 7,000-pixel print draw exactly the same streets. A speed fix turned out to be a product guarantee.</p>
+          </li>
+          <li>
+            <h3>Measure in the slowest place, with a real city</h3>
+            <p class="over">Over: guessing, or testing with a few hundred shapes</p>
+            <p>The first correct poster of Zürich took 41.7 seconds. Timing each stage found two causes. The view asked for 88 tiles where 30 show the same streets, so now at most five tiles span the map. And one canvas call slowed down as the drawing grew: across a city’s 90,000 buildings, tracing took 85 seconds with it and 77 milliseconds without it.</p>
+          </li>
+          <li>
+            <h3>Make the waiting invisible</h3>
+            <p class="over">Over: a spinner</p>
+            <p>Painting runs in a Web Worker. A newer request cancels an older one, the poster you are looking at goes before a download or the thumbnails, and until a new picture arrives the last one is moved and scaled to follow your finger. Dragging tracks at full frame rate while the title stays put.</p>
+          </li>
+        </ol>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-checked">
+    <div class="wrap"><div class="grid">
+      <p class="label">Checked</p>
+      <div class="body">
+        <h2 id="c-checked">Tested like a product</h2>
+        <p>62 unit tests cover the geometry, the text and the poster kit it shares with <a href="../../your-sky/index.html">Your Sky</a>. 12 end-to-end scenarios run against the production build, each on a desktop and on a phone. The place search is fully usable from the keyboard and a screen reader, and undo treats a whole drag as one step.</p>
+        <p><a class="link" href="../../your-place/index.html">Make a poster <span class="arrow" aria-hidden="true">↗</span></a> &nbsp; <a class="link" href="../../writing/fast-map-posters/">The full performance write-up <span class="arrow" aria-hidden="true">→</span></a></p>
+      </div>
+      <figure class="shot wide" style="max-width: 420px;">
+        <img src="../../assets/your-place-poster.webp" width="680" height="962" alt="A poster of Zürich made with Your Place: the streets in gold on black, and the city’s name below" loading="lazy" decoding="async" style="aspect-ratio: 680 / 962;" />
+        <figcaption class="label">Zürich, in Noir and gold, straight out of the app</figcaption>
+      </figure>
+    </div></div>
+  </section>
+
+  <nav class="next wrap" aria-label="Next case study">
+    <a href="../covers/"><span class="label">Next case study · 03</span><span class="name">Covers</span></a>
+  </nav>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="label">Mohamed Sucule · Design engineer · Birmingham, UK</p>
+    <ul>
+      <li><a href="mailto:mohamedsucule@gmail.com">Email</a></li>
+      <li><a href="https://www.linkedin.com/in/mohamed-sucule-bb8747439">LinkedIn</a></li>
+      <li><a href="https://github.com/Mohamed-Sucule/Projects">GitHub</a></li>
+      <li><a href="../../cv/">CV</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>

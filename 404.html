@@ -6,46 +6,64 @@
 <title>Not here — Mohamed Sucule</title>
 <meta name="description" content="This page has moved or no longer exists. The portfolio of Mohamed Sucule, design engineer, is one page away." />
 <link rel="icon" href="/Projects/favicon.svg" />
-<meta name="theme-color" content="#f6f5f1" />
-<meta property="og:title" content="Mohamed Sucule — Frontend Engineer" />
+<meta name="theme-color" content="#152140" />
+<meta property="og:title" content="Mohamed Sucule — Design engineer" />
 <meta property="og:description" content="This page has moved. The portfolio is one page away." />
 <meta name="robots" content="noindex" />
 <style>
   /* GitHub Pages serves this file for any missing path, so every address in it
-     has to be absolute: a relative one would resolve against the missing path. */
-  :root { --paper: #f6f5f1; --ink: #15171c; --soft: #444955; --accent: #1f4fd1; color-scheme: light; }
-  @media (prefers-color-scheme: dark) { :root { --paper: #0f1115; --ink: #eceef3; --soft: #b8bdc8; --accent: #8fabff; color-scheme: dark; } }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--paper); color: var(--ink); font: 400 18px/1.6 'Segoe UI', system-ui, -apple-system, sans-serif; }
-  main { max-width: 34rem; padding: 32px 20px; }
-  h1 { margin: 0 0 10px; font: 600 clamp(30px, 5vw, 42px)/1.1 Georgia, serif; }
-  p { margin: 0 0 18px; color: var(--soft); }
-  a { color: var(--accent); font-weight: 600; text-underline-offset: 4px; }
+     has to be absolute: a relative one would resolve against the missing path.
+     The look is the front page's night, in miniature: the sky, the moon and its
+     rings, and the words in the moon's cream. */
+  @font-face { font-family: 'Archivo'; src: url(/Projects/assets/fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+  @font-face { font-family: 'JetBrains Mono'; src: url(/Projects/assets/fonts/jetbrains-mono.woff2) format('woff2'); font-weight: 100 800; font-display: swap; }
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; align-items: center; background: #152140; color: #ece6d8; font: 400 18px/1.6 'Archivo', system-ui, sans-serif; overflow: hidden; }
+  main { position: relative; z-index: 1; width: 100%; max-width: 1240px; margin: 0 auto; padding: 32px clamp(16px, 3.2vw, 40px); box-sizing: border-box; }
+  .label { margin: 0 0 18px; font: 500 12px/1.4 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .08em; text-transform: uppercase; color: #aab4c9; }
+  .label span { color: #ff7a5c; }
+  h1 { margin: 0 0 18px; font-size: clamp(40px, 7vw, 96px); font-weight: 600; font-stretch: 125%; line-height: .95; text-transform: uppercase; }
+  p { max-width: 34ch; margin: 0 0 30px; font-size: 20px; }
+  a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; background: #efe7d4; color: #070c17; font-weight: 600; text-decoration: none; }
+  a:hover { background: #fff; }
+  a:focus-visible { outline: 2px solid #efe7d4; outline-offset: 3px; }
+  .moon { position: absolute; right: 12%; top: 16%; width: clamp(90px, 12vw, 180px); aspect-ratio: 1; border-radius: 50%; background: #efe7d4;
+    box-shadow: 0 0 0 calc(clamp(90px, 12vw, 180px) * .12) #223459, 0 0 0 calc(clamp(90px, 12vw, 180px) * .3) #1c2c4f, 0 0 0 calc(clamp(90px, 12vw, 180px) * .54) #182647; }
+  .ground { position: absolute; left: 0; right: 0; bottom: 0; height: 22vh; background: #070c17; }
 </style>
 </head>
 <body>
+<div class="moon" aria-hidden="true"></div>
+<div class="ground" aria-hidden="true"></div>
 <main>
-  <h1 id="title">This page is not here</h1>
-  <p id="why">It may have moved when the site was reorganised into one portfolio.</p>
-  <p><a id="go" href="/Projects/">Go to the portfolio</a></p>
+  <p class="label"><span>404</span> / Not here</p>
+  <h1 id="title">Lost in the dark</h1>
+  <p id="why">This page has moved, or it was an experiment that is no longer on the site.</p>
+  <a id="go" href="/Projects/">Back to the work</a>
 </main>
 <script type="module">
-  /* The playground, the gallery and the case studies at work/<id>/ were all
-     folded into the front page, where every project in the lineup has its
-     own place (an element with the project's id). Old links to any of them
-     are sent to where that project is now. */
+  /* Old links still find their way. A case study at work/<id>/ that is not
+     one of the four goes to that project itself; anything else goes to the
+     front page, or to the lab if it was one of the experiments. */
   const root = location.pathname.startsWith('/Projects/') ? '/Projects/' : '/';
   const path = location.pathname.slice(root.length);
   const { ATLAS } = await import(`${root}shared/atlas.js`);
   const project = path.match(/^(?:atlas\/projects|work)\/([a-z0-9-]+)/)?.[1];
+  const entry = project && ATLAS.find((e) => e.id === project);
   let to = null;
-  if (project) to = ATLAS.some((e) => e.id === project) ? `${root}#${project}` : root;
+  if (entry) to = /^https?:/.test(entry.href) ? entry.href : `${root}${entry.href}`;
   else if (/^(playground\.html|atlas\/?|work\/?)/.test(path)) to = root;
+  else if (/^(apps|play|projects)\//.test(path)) {
+    document.getElementById('why').textContent = 'That experiment is no longer on the site. The lab has the ones that are.';
+    document.getElementById('go').textContent = 'Go to the lab';
+    document.getElementById('go').href = `${root}lab/`;
+  }
   if (to) {
     document.getElementById('title').textContent = 'This page has moved';
-    document.getElementById('why').textContent = 'Every project now lives on the front page. Taking you there…';
+    document.getElementById('why').textContent = 'Taking you to where it is now…';
     document.getElementById('go').href = to;
     location.replace(to);
-  } else {
+  } else if (!/^(apps|play|projects)\//.test(path)) {
     document.getElementById('go').href = root;
   }
 </script>
