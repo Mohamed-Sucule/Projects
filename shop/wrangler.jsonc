@@ -1,6 +1,7 @@
-// The Your Place shop: a Cloudflare Worker of its own, with one R2 bucket for print files and
-// orders (shop/worker.mjs). Deploy from this folder: `npx wrangler deploy` (shop/README.md).
-// It is shut until OPEN is "true" and every secret is set; while shut the app shows no shop.
+// The Your Place print shop as a Cloudflare Worker, with one R2 bucket for print files and orders
+// (shop/worker.mjs). It isn't deployed: Your Place runs the same code in the browser as a concept.
+// CI builds it from this file to show it would deploy (shop.yml); shop/README.md says what going
+// live would take. Shut until OPEN is "true" and every secret is set.
 {
   "$schema": "../node_modules/wrangler/config-schema.json",
   "name": "yourplace-shop",

@@ -1,16 +1,14 @@
 /* The shop, as the app sees it: a print of the poster on screen, printed and posted.
 
-   The shop is a server of its own (shop/worker.mjs at the root of the repository), at the
-   address VITE_SHOP_URL gives at build time. With no address, or a shop that says it is
-   closed, the app shows no shop at all. Prices always come from the server: the app only
-   shows them. */
+   The shop is a concept. Its server (shop/worker.mjs at the root of the repository) runs here in
+   the browser, with Stripe and Prodigi played by stand-ins (concept.ts), so the whole journey
+   works, from the price to the parcel, without anything being charged, printed or posted. The
+   app asks it everything as it would ask the real server, and prices always come from it. */
 
 import type { Orientation, SizeId } from 'poster-kit/sizes';
+import type { Buyer, CheckoutSession, ConceptShop } from './concept';
 
-export const SHOP_URL = ((import.meta.env.VITE_SHOP_URL as string | undefined) ?? '').replace(
-  /\/+$/,
-  '',
-);
+export type { Buyer, CheckoutSession };
 
 export interface PrintOption {
   id: SizeId;
@@ -71,51 +69,54 @@ export const reason = (code: string | undefined): string =>
   (code && SAID[code]) ??
   'Something went wrong on our side. Nothing has been charged. Please try again.';
 
-/** The open shop's sizes, prices and delivery; null when there is no shop to show. */
-export async function loadCatalogue(signal?: AbortSignal): Promise<Catalogue | null> {
-  if (!SHOP_URL) return null;
+/** Where the app is, for the server to send buyers back to: this page, without its file name. */
+const here = () => `${location.origin}${location.pathname.replace(/\/[^/]*$/, '')}`;
+
+let shop: Promise<ConceptShop> | undefined;
+/** The shop, loaded the first time it is needed: the server's code is not on the first screen. */
+const theShop = () =>
+  (shop ??= import('./concept').then((m) => m.createConceptShop({ siteUrl: here() })));
+
+interface Answer<T> {
+  ok: boolean;
+  body: Partial<T> & { error?: string };
+}
+async function ask<T>(path: string, init?: RequestInit): Promise<Answer<T>> {
   try {
-    const r = await fetch(`${SHOP_URL}/api/shop`, signal ? { signal } : {});
-    if (!r.ok) return null;
-    const c = (await r.json()) as Catalogue;
-    return c.open && c.prints.length && c.shipping.length ? c : null;
+    const r = await (await theShop()).request(path, init);
+    return { ok: r.ok, body: (await r.json().catch(() => ({}))) as Answer<T>['body'] };
   } catch {
-    return null;
+    return { ok: false, body: { error: 'server' } as Answer<T>['body'] };
   }
 }
 
-/** Sends the print file, saying how far it has got, and gives back its name on the server. */
-export function uploadPrint(
+/** How often to look at an order while payment is confirmed, and then while it is made. */
+export const PACE = { confirming: 800, making: 1500 };
+
+/** The open shop's sizes, prices and delivery; null when there is no shop to show. */
+export async function loadCatalogue(): Promise<Catalogue | null> {
+  const { ok, body: c } = await ask<Catalogue>('/api/shop');
+  return ok && c.open && c.prints?.length && c.shipping?.length ? (c as Catalogue) : null;
+}
+
+/** Sends the print file, saying how far it has got, and gives back its name in the shop. */
+export async function uploadPrint(
   blob: Blob,
   size: SizeId,
   orientation: Orientation,
   onProgress: (share: number) => void,
 ): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open('POST', `${SHOP_URL}/api/prints?size=${size}&orientation=${orientation}`);
-    xhr.setRequestHeader('content-type', 'image/jpeg');
-    xhr.upload.onprogress = (e) => {
-      if (e.lengthComputable) onProgress(e.loaded / e.total);
-    };
-    xhr.onload = () => {
-      let body: { file?: string; error?: string } = {};
-      try {
-        body = JSON.parse(xhr.responseText) as typeof body;
-      } catch {
-        /* not JSON: said below as a server error */
-      }
-      if (xhr.status === 200 && body.file) resolve(body.file);
-      else reject(new ShopError(reason(body.error)));
-    };
-    xhr.onerror = () =>
-      reject(
-        new ShopError(
-          'The print file could not be sent. Check the connection and try again. Nothing has been charged.',
-        ),
-      );
-    xhr.send(blob);
-  });
+  const { ok, body } = await ask<{ file: string }>(
+    `/api/prints?size=${size}&orientation=${orientation}`,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'image/jpeg', 'content-length': String(blob.size) },
+      body: blob,
+    },
+  );
+  if (!ok || !body.file) throw new ShopError(reason(body.error));
+  onProgress(1);
+  return body.file;
 }
 
 export interface CheckoutRequest {
@@ -129,35 +130,48 @@ export interface CheckoutRequest {
   link: string;
 }
 
-/** Asks the shop for a Stripe checkout page for this print, and gives back its address. */
-export async function startCheckout(body: CheckoutRequest): Promise<string> {
-  let r: Response;
+/** Asks the shop for a checkout for this print, priced by the shop. */
+export async function startCheckout(request: CheckoutRequest): Promise<CheckoutSession> {
+  const { ok, body } = await ask<{ url: string }>('/api/checkout', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(request),
+  });
+  const id = /#checkout=(cs_\w+)$/.exec(body.url ?? '')?.[1];
+  const session = ok && id ? (await theShop()).session(id) : null;
+  if (!session) throw new ShopError(reason(body.error));
+  return session;
+}
+
+/** Pays for a checkout, and gives back the order to follow, from where checkout sends the buyer. */
+export async function pay(session: CheckoutSession, buyer: Buyer): Promise<OrderRef> {
+  let back: string;
   try {
-    r = await fetch(`${SHOP_URL}/api/checkout`, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  } catch {
-    throw new ShopError(
-      'Checkout could not be reached. Check the connection and try again. Nothing has been charged.',
-    );
+    back = await (await theShop()).pay(session.id, buyer);
+  } catch (err) {
+    throw new ShopError(err instanceof Error ? err.message : reason(undefined));
   }
-  const j = (await r.json().catch(() => ({}))) as { url?: string; error?: string };
-  if (!r.ok || !j.url) throw new ShopError(reason(j.error));
-  return j.url;
+  const ref = orderFromSearch(new URL(back).search);
+  if (!ref) throw new ShopError(reason(undefined));
+  return ref;
 }
 
 /** How an order is getting on, or null if the link does not name one. */
 export async function orderStatus(ref: OrderRef): Promise<OrderState | null> {
   try {
-    const r = await fetch(
-      `${SHOP_URL}/api/orders/${encodeURIComponent(ref.id)}?token=${encodeURIComponent(ref.token)}`,
-    );
-    return r.ok ? ((await r.json()) as OrderState) : null;
+    await (await theShop()).advance();
   } catch {
-    return null;
+    /* the printer's news can wait for the next look */
   }
+  const { ok, body } = await ask<OrderState>(
+    `/api/orders/${encodeURIComponent(ref.id)}?token=${encodeURIComponent(ref.token)}`,
+  );
+  return ok ? (body as OrderState) : null;
+}
+
+/** The print file the printer received for an order, while this page still has it. */
+export async function printOf(id: string): Promise<Blob | null> {
+  return (await theShop()).printOf(id);
 }
 
 /** The order a link back from checkout names, if it names one properly. */

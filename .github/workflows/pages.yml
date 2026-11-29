@@ -50,8 +50,6 @@ jobs:
       - name: Build Your Place into /your-place/
         env:
           VITE_PORTFOLIO_URL: ../
-          # The print shop's address (shop/README.md). Unset, Your Place has no shop.
-          VITE_SHOP_URL: ${{ vars.SHOP_URL }}
         run: |
           npm test -w poster-kit
           npm test -w your-place

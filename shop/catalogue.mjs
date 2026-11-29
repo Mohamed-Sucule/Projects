@@ -3,10 +3,8 @@
    The one place prices live. The server charges from here and the app shows what the server
    says, so a price can never be changed in a browser. Amounts are in pence, GBP.
 
-   SKUs are Prodigi's. Each one must be confirmed against Prodigi's own catalogue before the
-   shop opens: `node shop/check.mjs` asks Prodigi for a quote for every one of them and prints
-   the cost beside the price (shop/README.md, "Before opening"). Until then the shop is closed
-   and none of this is offered. */
+   SKUs are Prodigi's, written from its v4 API and not yet checked against its catalogue: the
+   shop is a concept, and Prodigi is played by a stand-in (shop/README.md). */
 
 /** The print sizes on offer: the poster sizes Your Place already makes, by its size ids. */
 export const PRINTS = {
