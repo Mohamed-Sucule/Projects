@@ -1,26 +1,59 @@
 #!/usr/bin/env node
-/* assets/build-card.mjs — draws assets/og-card.html to assets/og-card.png, 1200×630.
+/* assets/build-card.mjs — photographs the front page's first screen for the
+   picture a shared link shows: assets/og-card.png, 1200 × 630.
 
      node assets/build-card.mjs
 
-   The card shows the front page's own night: the scene between the markers in
-   index.html is put into the card where its marker is, so the two never drift. */
+   It is the page itself, served from this folder, with the clouds painted, the
+   moon up and the owl on its hour; only the bars, the notes in the margin and
+   the buttons are left out, because a picture cannot be clicked. The clouds are
+   drawn on the graphics card, so this runs Chromium with a software one and
+   lets the page use it (the page itself refuses software rendering, rightly). */
 
-import { readFileSync, writeFileSync, rmSync } from 'node:fs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
-const home = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const scene = home.slice(home.indexOf('<!-- scene -->'), home.indexOf('<!-- /scene -->'));
-const card = fileURLToPath(new URL('./og-card.render.html', import.meta.url));
-writeFileSync(card, readFileSync(new URL('./og-card.html', import.meta.url), 'utf8').replace('<!-- scene -->', scene));
+const root = fileURLToPath(new URL('..', import.meta.url));
 const out = fileURLToPath(new URL('./og-card.png', import.meta.url));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.json': 'application/json' };
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const server = createServer(async (req, res) => {
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+  try {
+    const body = await readFile(join(root, path.endsWith('/') ? `${path}index.html` : path));
+    res.writeHead(200, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' }).end(body);
+  } catch { res.writeHead(404).end(); }
+}).listen(0, '127.0.0.1');
+await new Promise((r) => server.once('listening', r));
+
+const browser = await chromium.launch({
+  ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}),
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+});
 const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await tab.goto(pathToFileURL(card).href, { waitUntil: 'load' });
+await tab.addInitScript(() => {
+  const get = HTMLCanvasElement.prototype.getContext;
+  HTMLCanvasElement.prototype.getContext = function (type, o) { return get.call(this, type, o && o.failIfMajorPerformanceCaveat ? { ...o, failIfMajorPerformanceCaveat: false } : o); };
+  /* Motion off: everything in place at once, nothing halfway through rising. */
+  try { localStorage.setItem('night:motion', 'off'); } catch { /* fine */ }
+});
+await tab.goto(`http://127.0.0.1:${server.address().port}/index.html`, { waitUntil: 'load' });
+await tab.addStyleTag({ content: `
+  .top, .rail, .horizon, .scribble, .hero .intro > p:not(.lede), .hero .ctas, [data-navigator] { display: none !important; }
+  .hero > .wrap { padding-top: 0 !important; }
+  .hero { padding-block: 92px 0 !important; }
+  .hero h1 { font-size: 104px !important; }
+  .hero .lede { max-width: 26ch; }
+` });
 await tab.evaluate(() => document.fonts.ready);
+await tab.waitForFunction(() => document.querySelector('.sky')?.classList.contains('clouded'), null, { timeout: 30000 }).catch(() => {});
+/* The bars are gone and the type is bigger, so the page measures again and the owl finds its hour. */
+await tab.evaluate(() => dispatchEvent(new Event('resize')));
+await tab.waitForTimeout(1500);
 await tab.screenshot({ path: out });
 await browser.close();
-rmSync(card);
+server.close();
 console.log(`wrote ${out}`);

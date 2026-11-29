@@ -33,34 +33,50 @@ Write-ups: [Designing Fireline](writing/designing-fireline/) · [From 41.7 secon
 
 ## The site itself
 
-**One night, held still.** The front page opens on a night drawn in flat colour: a moon with its rings, a lit
-mountain range, pines, grass and clouds in the wind. [`assets/scene.mjs`](assets/scene.mjs) makes the shapes
-from a fixed seed and writes them into the page as SVG, so the first screen arrives whole with no script to run.
-Each tuft of grass and each cloud is its own layer, so the wind costs no repainting. The wind can be paused,
-stops out of sight, and never starts for someone who has asked for less motion.
+**One night, from 21:00 to five.** The front page is a night that passes as you scroll, dark all the way
+through: nightfall, the four case studies (Flurdle first), the lab in a storm in the small hours, and who I
+am before first light. [`assets/night.js`](assets/night.js) turns the scroll position into a time and mixes
+the sky's seven keyframes in OKLab; [`assets/clouds.js`](assets/clouds.js) paints real clouds on the graphics
+card, silvered by the moon; the index is a wire of lamps, one per hour.
 
-**One system.** [`assets/site.css`](assets/site.css) holds the whole look: a handful of night blues, the moon's
-cream and one red; Archivo at two widths with JetBrains Mono for labels; a twelve-column grid. The case studies
-share one template: what it is, the decisions and what each was chosen over, the result, and the way to the
-live thing.
+**An owl works nights.** [`assets/owl.js`](assets/owl.js) is one owl that perches on the hour of the scene on
+stage, flies to the next on a curve, and roosts on the wire in between. It blinks, watches the pointer, turns
+its head right round when poked, hunches in the storm, is only eyes in Ember's dark, and gets sleepy at five.
+
+**The night can be played**, and none of it is needed to read the page: the projects take over the sky as you
+reach them (Ember's dark, Your Place's streets in gold, a lighthouse beam over the lab), the stars join into
+each project's emblem, a shooting star can be caught, the moon turns, a cord puts the lights out, and the night
+watch logs each thing found with how it works. Three found opens the workshop (X), where the page is marked up
+in red pencil while it runs. There is sound, made as it plays and off until asked for. All of it stops with the
+Motion button, and none of it starts for someone who has asked for less motion.
+
+**The reading pages** (the case studies, the lab and the write-ups) share
+[`assets/site.css`](assets/site.css): the same night's blues and Archivo with JetBrains Mono, on a
+twelve-column grid. The case studies share one template: what it is, the decisions and what each was chosen
+over, the result, and the way to the live thing.
 
 **Checked on every change.** Nothing reaches the site without passing:
 
-- [`tests/site.test.mjs`](tests/site.test.mjs): the front page leads with Flurdle and gives the same numbers as
-  its case study; every case study is whole and leads to the next; nothing is published that the site does not
-  show; every text colour is at least 4.5:1 on every surface it sits on, the night included; the night can be
-  stilled; there is no glass and no pill; and the line under the name stays a title, with the employers left to
-  the CV.
+- [`tests/front.test.mjs`](tests/front.test.mjs): the night runs in order with Flurdle first; every hour agrees
+  across the scenes, the wire, the clock and the sky; the sky is dark at every hour with one storm and no sun;
+  Flurdle's numbers match its case study; and the line under the name stays a title, with the employers left
+  to the CV.
+- [`tests/owl.test.mjs`](tests/owl.test.mjs), [`tests/clouds.test.mjs`](tests/clouds.test.mjs),
+  [`tests/takeover.test.mjs`](tests/takeover.test.mjs), [`tests/whimsy.test.mjs`](tests/whimsy.test.mjs) and
+  [`tests/play.test.mjs`](tests/play.test.mjs): the owl's perches and flights, the clouds' hours and pixel
+  budget, the takeovers, the constellations, the sound, the log and the doors, and that each is decoration
+  that keeps still with motion off.
+- [`tests/site.test.mjs`](tests/site.test.mjs): every case study is whole and leads to the next, nothing is
+  published that the site does not show, and every text colour on the reading pages is at least 4.5:1.
 - [`tests/a11y/scan.mjs`](tests/a11y/scan.mjs): every page in Chromium, in light and dark mode, with no serious
-  or critical axe finding.
-- [`tests/pages.test.mjs`](tests/pages.test.mjs): every page has a doctype, language, charset, viewport,
-  description, social card, working internal links, unique ids and a way back.
+  or critical axe finding; [`tests/pages.test.mjs`](tests/pages.test.mjs): every page's baseline.
 - Each React app's own lint, types, unit tests (Vitest) and end-to-end tests (Playwright).
 
 Over 300 tests run in CI before anything here is published, on top of each React app's own suites.
 
 **The CV is built from a web page** ([`cv/`](cv/)), so the PDF, the Word file and the page never disagree, and
-its text is real text that screening software can read.
+its text is real text that screening software can read. The picture a shared link shows is the front page
+itself, photographed by [`assets/build-card.mjs`](assets/build-card.mjs).
 
 ## How it's built
 
@@ -73,14 +89,22 @@ Every project splits into a pure module (the rules or the algorithm, with no DOM
 the interface. The module has to be correct; the interface has to be understood.
 
 ```
-index.html                the front page
+index.html                the front page: one night, from 21:00 to five
+assets/night.css          its look
+assets/night.js           the sky, the clock and the wire, all following the scroll bar
+assets/clouds.js          the clouds, painted on the graphics card and edged by the moon
+assets/owl.js             the owl who works nights
+assets/takeover.js        Ember's dark, the streets in gold, the lighthouse beam
+assets/whimsy.js          the constellations between projects
+assets/watch.js           the night watch: the log of what you find, and how each thing works
+assets/xray.js            the workshop: the page marked up in red pencil while it runs (fetched when opened)
+assets/sound.js           the night's sound, made as it plays (fetched when turned on)
+assets/doors.js · lights.js · firefly.js   the doors into the projects, the cord, the firefly
 work/<case>/              the four case studies
 lab/                      the lab
-assets/site.css           the look of all three
-assets/scene.mjs          draws the night into index.html (node assets/scene.mjs)
-assets/site.js            the wind, and recordings that play only while seen
+assets/site.css           the reading pages' look
 shared/atlas.js           the catalogue: the case studies and the lab, in order
-shared/navigator.js       ⌘K on every project page: BM25 search over the catalogue
+shared/navigator.js       ⌘K on every page: BM25 search over the catalogue
 cells/ · your-place/ · your-sky/     React + TypeScript apps
 apps/covers/              the rules (schedule.js), re-planning (optimise.js), the floor
 apps/frontdesk/           the parser, its held-out evaluation, and the interface
