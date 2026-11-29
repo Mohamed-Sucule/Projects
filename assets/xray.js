@@ -11,7 +11,7 @@
    · the grid under the scene you are looking at: its columns, how far the
      recording runs past the margin, and the type it is set in;
    · each constellation's square and the gap it was given;
-   · what a frame costs.
+   · what a frame costs, and how many pixels the clouds are drawn at.
 
    It draws only while it is open, and only what is on the screen. Fetched the
    first time it is opened. */
@@ -170,6 +170,8 @@ export function startXray(page) {
 
     /* What a frame costs. */
     mono(`${Math.round(fps)} fps · the sky takes ${page.cost().toFixed(2)} ms a frame`, rx - 6, bottom + 48, { colour: low });
+    const sky = page.clouds?.();
+    if (sky?.on) mono(`the clouds: a shader, ${sky.width}×${sky.height} px, ${sky.octaves} octaves${sky.calm ? ', holding still to spare the page' : ''}`, rx - 6, bottom + 64, { colour: low });
 
     if (on && !document.hidden) frame = requestAnimationFrame(draw);
   }

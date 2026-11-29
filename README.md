@@ -24,7 +24,11 @@ The site is one long page that runs from 17:30 to 08:00. The creative work comes
 posters, a daily puzzle site, a story told by scrolling, a horror story, a murder mystery and a few sketches)
 and the product work at first light, and the sky behind the page is drawn from the scroll position: the sun
 sets, a storm passes at half past nine, the stars come out, and it gets light again for the tools, the products
-and the part about me. The clips are recorded from the real apps by
+and the part about me. Clouds cross it, painted on the graphics card in the sky's own colours and lit by its sun
+([`assets/clouds.js`](assets/clouds.js)): gilt at golden hour, catching fire just after sunset, orange from the
+city's lights at night, grey in the storm, pink again at sunrise and white in the morning. The first screen is
+the words on that sky, with no card and no buttons under them, and open sky below so the sun can be watched
+going down. Where there is no graphics card to paint them, the page keeps the plain painted sky. The clips are recorded from the real apps by
 [`assets/media/record.mjs`](assets/media/record.mjs) and play only while they are on screen.
 
 Each piece is set like a magazine spread: its hour as big as a clock on a wall, its name in display type, its
@@ -68,7 +72,7 @@ screen, the rest out of sight below it, and at first light it leaves. The wire i
 index: each hour of the night is a bird on it, and the one you pick flies ahead to its scene and stands on the
 scene's clock while the page catches up. On a phone the index opens from the top bar instead.
 
-The clips, the stars, the rain, the birds and the three takeovers all stop when the motion button is pressed or the system asks for
+The clips, the stars, the rain, the clouds, the birds and the three takeovers all stop when the motion button is pressed or the system asks for
 reduced motion. The sky, the flock and the constellations still follow the scroll bar, standing still, and the sun
 can still be pulled down, since that is only the scroll bar in another shape. With motion off there is no
 lightning, no firefly and no door: a project link goes straight to the project.
@@ -246,6 +250,9 @@ do.
   the site. [`tests/flock.test.mjs`](tests/flock.test.mjs) flies the flock through the night without a browser:
   it must hold together without collapsing, be down before the night scenes, come back when you scroll up,
   have gone by morning, stay still with the motion off, and part for a falcon.
+  [`tests/clouds.test.mjs`](tests/clouds.test.mjs) holds the clouds to their hours (the storm the cloudiest,
+  no glow in the dead of night), their pixel budget, and their promises: nothing changes without a graphics
+  card, they hold still with motion off, and the first screen keeps no card and no pills.
 - **Every page is checked for accessibility.** [`tests/a11y/scan.mjs`](tests/a11y/scan.mjs) serves the site,
   opens every page in Chromium in light and dark mode, and fails CI on any serious or critical axe finding.
 - **Every page meets the same baseline** of doctype, language, charset, viewport, description, social card,
@@ -275,6 +282,7 @@ interface has to be *understood*. Different jobs.
 index.html                the front page, its sky running from 17:30 to 08:00
 assets/night.css          its look
 assets/night.js           the sky, the clock and the index, all following the scroll bar
+assets/clouds.js          the clouds, painted on the graphics card and lit by the sky's sun
 assets/flock.js           the starlings: the murmuration, the night on the wire, and the bird you send ahead
 assets/takeover.js        three projects taking over the night: Ember's dark, the streets in gold, the beam
 assets/streets.mjs        writes assets/streets.svg, the streets that draw across the sky at Your Place
