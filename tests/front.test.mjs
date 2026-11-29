@@ -95,6 +95,16 @@ test('it is dark all night: no sun, no bright dawn, a moon, and one storm', () =
   assert.equal(scene('small-hours').at, keys.find((k) => k.rain === 1).at, 'the storm is not over the lab');
 });
 
+test('every project scene shows itself on a phone too, as Flurdle’s does', () => {
+  for (const id of ['your-place', 'covers', 'ember']) {
+    const strip = scene(id).html.match(/<div class="strip">([\s\S]*?)<\/div>/);
+    assert.ok(strip, `${id} has no row of phone screens`);
+    const shots = [...strip[1].matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(shots.length, 3, `${id} shows ${shots.length} phone screens`);
+    for (const src of shots) assert.ok(existsSync(join(root, src)), `${id} shows ${src}, which is missing`);
+  }
+});
+
 test('each scene shows its work once', () => {
   for (const sc of scenes) {
     const frames = (sc.html.match(/<figure class="frame/g) ?? []).length;

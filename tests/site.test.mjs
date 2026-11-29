@@ -102,6 +102,20 @@ test('no glass, no pills, and nothing plays before anyone looks at it', () => {
   assert.ok(/if \(isIntersecting && !still\.matches\) target\.play\(\)/.test(js), 'recordings play for someone who asked for less motion');
 });
 
+test('every case study shows the work on a phone, as Flurdle does, each screen described', () => {
+  for (const id of CASES) {
+    const phones = [...caseOf(id).matchAll(/<figure class="phone"><img src="([^"]+)"[^>]*alt="([^"]*)"/g)];
+    assert.ok(phones.length >= 3, `${id} shows ${phones.length} phone screens`);
+    for (const [, src, alt] of phones) assert.ok(alt.length > 20, `${id}: ${src} is not described`);
+  }
+});
+
+test('a picture narrowed to fit its column keeps its shape', () => {
+  /* With max-width alone an image keeps the height in its attribute: Flurdle's phones were once
+     drawn 201 pixels wide and 1,125 tall. */
+  assert.ok(/img, video \{ height: auto; \}/.test(css), 'site.css no longer lets pictures keep their shape');
+});
+
 test('every picture and recording on the portfolio’s pages is there, and none is heavy', () => {
   for (const page of PAGES) {
     const html = read(page);
