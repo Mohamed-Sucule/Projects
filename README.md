@@ -1,6 +1,6 @@
 # Mohamed Sucule, design engineer
 
-I design and build interfaces people can feel. Four years shipping web applications at Capgemini (Software
+I design and build interfaces people can feel. Five years shipping web applications at Capgemini (Software
 Engineer, SC cleared) and SynchrTrade, in React and TypeScript. Birmingham, UK.
 
 This repository is my portfolio. The site shows fifteen projects I designed and built, and
