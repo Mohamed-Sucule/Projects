@@ -11,10 +11,10 @@
    Five found, and there is a letter. The log is kept in this browser only. */
 
 export const FINDS = [
-  { id: 'owl', title: 'Poked the owl', hint: 'The owl works nights, and does not mind being poked.',
-    how: 'The owl is one drawing with its head on a hinge. Poked, the head turns 270 degrees and back, as far as a real owl’s can, and the rest of the time it turns at most 40 degrees, to watch the pointer.' },
+  { id: 'owl', title: 'Poked the owl', hint: 'The owl works nights, and does not mind being poked. Or held.',
+    how: 'The owl is one drawing with its head on a hinge and its ear tufts on pins. Poked, the head turns 270 degrees and back, as far as a real owl’s can; held, it half shuts its eyes, lays its tufts down and leans in. The rest of the time its head turns at most 40 degrees, to watch the pointer.' },
   { id: 'errand', title: 'Sent the owl on an errand', hint: 'The owl will go ahead of you, if you tell it where.',
-    how: 'Pick an hour on the wire and the owl flies to that scene’s clock while the page scrolls: a quadratic curve that rises higher the further it goes, aimed at a perch that is still moving.' },
+    how: 'Pick an hour on the wire and the owl flies to that scene’s perch while the page scrolls: a few wingbeats, then a glide on a quadratic curve that rises higher the further it goes, aimed at a perch that is still moving, then wings up and feet out to land.' },
   { id: 'wire', title: 'Played the wire', hint: 'The wire is strung for more than birds.',
     how: 'The index is the wire, and every hour on it is a note of a pentatonic scale, so any run along it sounds right. Its curve is worked out in pixels so the drawn birds and the real links stand on the same line.' },
   { id: 'star', title: 'Caught a shooting star', hint: 'Deep in the night, something crosses quickly.',
@@ -46,7 +46,7 @@ export const opened = (count) => ({ workshop: count >= WORKSHOP_AT, letter: coun
 
 const KEY = 'night:watch';
 
-export function startWatch({ clock, sound, openWorkshop }) {
+export function startWatch({ clock, sound, openWorkshop, onWhole = () => {} }) {
   let found = {};
   try { found = parse(localStorage.getItem(KEY)); } catch { /* private browsing: kept for this visit only */ }
   const count = () => Object.keys(found).length;
@@ -98,6 +98,7 @@ export function startWatch({ clock, sound, openWorkshop }) {
     clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('up'), 4200);
     say(`Logged: ${f.title}. ${n} of ${FINDS.length} found.${n === WORKSHOP_AT ? ' The workshop is open: press X, or open the log.' : ''}`);
     button?.classList.add('ping'); setTimeout(() => button?.classList.remove('ping'), 900);
+    if (n === FINDS.length) onWhole(n);
     return true;
   }
 

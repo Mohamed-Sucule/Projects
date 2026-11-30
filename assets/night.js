@@ -11,10 +11,10 @@
    Clouds cross the sky (clouds.js), painted on the graphics card in the sky's
    own colours, edged by the moon and lit from below by the city.
 
-   An owl keeps the same hours (owl.js): it perches on the hour of the scene
-   on stage, flies to the next one when it comes up, and goes back to its roost
-   on the wire in between. The index is that wire: each hour is a lamp on it,
-   and the one you pick sends the owl ahead.
+   An owl keeps the same hours (owl.js): each scene has a perch in its scenery,
+   and when the reader stops at the next scene it flies there, once. The index
+   is the wire along the bottom: each hour is a lamp on it, and the one you
+   pick sends the owl ahead. At midnight, once, it crosses the moon.
 
    Motion is on unless the visitor has asked for less, and the button in the
    top bar turns it off and on again: off, the stars stop twinkling, the rain
@@ -292,6 +292,7 @@ function drawSky(now) {
         path.push([px0 + (Math.random() - 0.5) * 60, py0 + 18 + Math.random() * 34]);
       }
       bolt = { t: 0, path, near: km < 1.2 };
+      owl?.lightning();
       nextBolt = now + 7000 + Math.random() * 9000;
       heard()?.cue('thunder', { delay: km * 2.9 });
     }
@@ -356,21 +357,36 @@ function hatch() {
   /* A browser that trips over the clouds keeps the painted sky. */
   try { clouds = startClouds({ sky: document.querySelector('.sky'), moving: () => moving }); } catch { clouds = null; }
   if (clouds) paint();
-  owl = createOwl({ moving: () => moving, rail, onBit: (what) => {
-    if (what === 'owl') heard()?.cue('hoot');
-    watch.find(what);
-  } });
-  owl.setRoost(roost);
+  owl = createOwl({
+    moving: () => moving, rail, sky: document.querySelector('.sky'),
+    /* The moon, while it is out and nothing on the page is in front of it: the owl crosses it once, at midnight. */
+    moon: () => (moonShown > 0.35 && clearSky(moonEl.getBoundingClientRect()) ? moonEl.getBoundingClientRect() : null),
+    /* With a mouse, the firefly is something to hunt. */
+    prey: firefly,
+    onBit: (what) => {
+      if (what === 'owl' || what === 'crossed') heard()?.cue('hoot');
+      watch.find(what);
+    },
+  });
   owl.setScene(scenes[Math.max(0, shownScene)]);
   owl.follow();
+}
+
+/* Whether a patch of sky can be seen, or the page is in front of it: a picture, a panel or words. */
+function clearSky(r) {
+  for (const [fx, fy] of [[0.5, 0.5], [0.15, 0.5], [0.85, 0.5], [0.5, 0.15], [0.5, 0.85]]) {
+    const hit = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy);
+    if (hit?.closest('figure, img, video, .copy, .head, .paper, .polaroids, .top, .rail, h1, h2, p, li')) return false;
+  }
+  return true;
 }
 
 /* ── the wire ─────────────────────────────────────────────────────────── */
 
 /* The wire runs edge to edge and dips in the middle; the hours hang along it
    from 21:00 at the left to 05:00 at the right. Every position is worked out
-   here, in pixels, so the lamps drawn by the stylesheet and the owl's roost
-   are on exactly the same line. */
+   here, in pixels, so the lamps drawn by the stylesheet and the links they
+   stand for are on exactly the same line. */
 const LAST = Number(scenes[scenes.length - 1].dataset.at);
 const RAIL = 104; //  the height of the strip it is strung across
 const wire = { on: false, top: 0, y0: 62, sag: 12, x0: 40, x1: 0 };
@@ -396,15 +412,6 @@ function layWire() {
     });
   }
   owl?.resize();
-}
-
-/* The owl's roost: on the wire, just past the lamp of the hour you are in; on a
-   phone, where there is no wire, on a branch in the bottom corner. */
-function roost() {
-  if (!wire.on) return { x: W - 44, y: H - 14 };
-  const li = rail.querySelectorAll('li')[Math.max(0, shownScene)];
-  const x = Math.min(W - 30, (li ? parseFloat(li.style.getPropertyValue('--x')) : W / 2) + 26);
-  return { x, y: wire.top + wireY(x) + 1 };
 }
 
 /* Pointing at a bird, or tabbing to it, says which hour it is. */
@@ -437,7 +444,7 @@ for (const a of links.values()) {
   a.addEventListener('blur', unname);
 }
 
-/* Choosing an hour sends the owl ahead: it flies to that scene's hour while
+/* Choosing an hour sends the owl ahead: it flies to that scene's perch while
    the page scrolls there. */
 rail.addEventListener('click', (e) => {
   const a = e.target.closest('a');
@@ -529,7 +536,8 @@ async function openWorkshop(on = true) {
   }
   workshop.set(on);
 }
-const watch = startWatch({ clock: () => clock.textContent, sound: heard, openWorkshop });
+/* Everything found: the owl brings a note. */
+const watch = startWatch({ clock: () => clock.textContent, sound: heard, openWorkshop, onWhole: (n) => owl?.deliver(n) });
 /* X opens the workshop once it is open to you; before then, it opens the log, which says how to get in. */
 addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() !== 'x' || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
@@ -588,7 +596,7 @@ addEventListener('pointerdown', (e) => {
 
 startLights({ moving: () => moving, onChange: (out) => { heard()?.cue('switch'); if (out) watch.find('lights'); } });
 startDoors({ moving: () => moving, sound: heard });
-startFirefly({ moving: () => moving, sky: (x, y, target) => (target?.closest?.('.owl') ? 'poke' : ({ catch: 'catch it!', turn: 'turn' })[skyThing(x, y, target)] ?? '') });
+const firefly = startFirefly({ moving: () => moving, sky: (x, y, target) => (target?.closest?.('.owl') ? 'poke' : ({ catch: 'catch it!', turn: 'turn' })[skyThing(x, y, target)] ?? '') });
 
 /* For whoever opens the console. */
 console.log('%cThe night has secrets.%c\nThe log in the top bar keeps count of what you find; three found opens the workshop (X), where this page shows its working.', 'font: italic 20px Georgia, serif; color: #d9822b', 'font: 12px ui-monospace, monospace; color: inherit');

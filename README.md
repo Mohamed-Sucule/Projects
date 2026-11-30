@@ -39,9 +39,13 @@ am before first light. [`assets/night.js`](assets/night.js) turns the scroll pos
 the sky's seven keyframes in OKLab; [`assets/clouds.js`](assets/clouds.js) paints real clouds on the graphics
 card, silvered by the moon; the index is a wire of lamps, one per hour.
 
-**An owl works nights.** [`assets/owl.js`](assets/owl.js) is one owl that perches on the hour of the scene on
-stage, flies to the next on a curve, and roosts on the wire in between. It blinks, watches the pointer, turns
-its head right round when poked, hunches in the storm, is only eyes in Ember's dark, and gets sleepy at five.
+**An owl works nights.** [`assets/owl.js`](assets/owl.js) is one owl that lives in the scenery: each scene has a
+perch (the clock, a phone, the corner of a print) that it stands on and scrolls away with. When you stop at the
+next scene it flies there once: a few wingbeats, a long glide, and wings up to land. It peers down at the map
+on Your Place's print, is only eyes in Ember's dark, hunches as the rain runs off it in the storm, and sleeps
+on the clock at five. It swoops at the firefly and misses. Poke it and its head goes right round; hold it and
+it leans in. Once a visit, at midnight, it crosses a full moon in silhouette, and if you find everything in the
+night watch it brings you a note.
 
 **The night can be played**, and none of it is needed to read the page: the projects take over the sky as you
 reach them (Ember's dark, Your Place's streets in gold, a lighthouse beam over the lab), a shooting star can be

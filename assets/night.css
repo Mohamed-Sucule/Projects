@@ -294,7 +294,7 @@ p { text-wrap: pretty; }
 /* The words sit on the sky itself, with a pool of night under them, and the
    first screen is one screen: the work starts straight after it. */
 .hero { min-height: 100vh; min-height: 100svh; align-items: start; overflow-x: clip; padding-bottom: clamp(40px, 7vh, 80px); }
-.hero > .wrap { display: block; padding-top: 4vh; }
+.hero > .wrap { display: block; padding-top: max(4vh, 46px); }
 .hero h1 { font: 400 clamp(64px, 12.5vw, 188px)/.86 var(--serif); letter-spacing: -.025em; margin: 8px 0 22px; color: #fff6ea; text-shadow: 0 2px 60px rgba(30, 14, 50, .45); }
 .hero h1 em { font-style: normal; color: var(--gold); }
 .hero .intro { position: relative; z-index: 1; max-width: 600px; --dusk-pool: rgba(30, 16, 50, .5); }
@@ -798,38 +798,58 @@ footer p { border-radius: 2px; background: rgba(6, 9, 22, .8); }
 /* The notes in the margin: a designer's pencil, in the monospace. */
 .scribble { font: 500 13px/1.3 var(--hand); letter-spacing: .01em; }
 .scribble.at-mail { font-size: 14px; }
-.scribble.at-owl { left: calc(max(20px, (100% - 1240px) / 2 + 20px) + 230px); right: auto; top: calc(clamp(96px, 16vh, 180px) + 4vh - 34px); --tilt: -3deg; }
+/* Beside the owl on the clock, pointing at its chest. */
+.scribble.at-owl { left: calc(max(20px, (100% - 1240px) / 2 + 20px) + 216px); right: auto; top: max(72px, calc(clamp(96px, 16vh, 180px) + max(4vh, 46px) - 104px)); --tilt: -3deg; }
 .scribble.at-owl svg { left: -44px; top: 6px; width: 38px; height: 30px; }
 @media (max-width: 900px) { .scribble { font-size: 12px; } }
 
 /* ── the owl (owl.js) ─────────────────────────────────────────────────── */
 
-.owl { position: fixed; left: 0; top: 0; z-index: 16; width: 64px; height: 80px; transform-origin: 0 0; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.owl { position: fixed; left: 0; top: 0; z-index: 16; width: 64px; height: 80px; transform-origin: 0 0; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .owl svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.owl .trunk, .owl .skull, .owl .wing { fill: #3d3858; }
+.owl .trunk, .owl .skull, .owl .wing, .owl .tuft, .owl .pinion path:not(.bars) { fill: #3d3858; }
 .owl .lit { fill: #514a74; }
 .owl .belly { fill: #5b5480; }
 .owl .disc { fill: #6d6595; }
-.owl .marks { fill: none; stroke: #3d3858; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.owl .feet { fill: none; stroke: #e2b45c; stroke-width: 1.7; stroke-linecap: round; }
+.owl .marks, .owl .bars { fill: none; stroke: #2c2843; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.owl .bars { stroke: #574f7c; stroke-width: 1.6; }
+.owl .feet { fill: none; stroke: #e2b45c; stroke-width: 1.7; stroke-linecap: round; transition: transform .25s, opacity .25s; }
 .owl .iris { fill: #f7bd45; }
 .owl .pupils circle { fill: #120f1c; }
 .owl .glint { fill: #fff8e6; }
 .owl .beak { fill: #e2b45c; }
-.owl .branch { display: none; fill: none; stroke: #2b2540; stroke-width: 3.2; stroke-linecap: round; }
-@media (max-width: 900px) { .owl.roosting .branch { display: block; } }
-.owl .head { transform-box: view-box; transform-origin: 32px 40px; transform: rotate(var(--tilt, 0deg)); transition: transform .2s; }
-.owl .face { transform-box: view-box; transform-origin: 32px 29px; transform: translateX(var(--look, 0px)); }
+/* Its frame banks in flight, about its middle; inside it, it leans when held, about its feet. */
+.owl .frame, .owl .lean, .owl .body, .owl .head, .owl .face, .owl .tuft, .owl .pinion, .owl .wing { transform-box: view-box; }
+.owl .frame { transform-origin: 32px 48px; }
+.owl .lean { transform-origin: 32px 70px; transform: rotate(0deg); transition: transform .5s cubic-bezier(.3, .7, .2, 1); }
+.owl .head { transform-origin: 32px 40px; transform: rotate(var(--tilt, 0deg)); transition: transform .2s; }
+.owl .face { transform-origin: 32px 29px; transform: translate(var(--look, 0px), 0); transition: transform .3s; }
 .owl .pupils { transition: transform .15s; }
 .owl .lids circle { fill: #3d3858; transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); transition: transform .08s; }
 .owl.blink .lids circle { transform: scaleY(1); }
-.owl.sleepy .lids circle { transform: scaleY(.58); }
-.owl.sleepy .head { --tilt: 9deg; }
-.owl.hunch .lids circle { transform: scaleY(.4); }
-.owl.hunch .body, .owl.hunch .head { transform-box: view-box; }
-.owl.hunch .body { transform-origin: 32px 70px; transform: scale(1.08, .93); }
-.owl.hunch .head { transform: translateY(4px) rotate(var(--tilt, 0deg)); }
-/* Poked: the face goes round the back of the head and comes back the other side. */
+
+/* Ear tufts: up when something is close, at ease otherwise, laid flat for sleep or a stroke. */
+.owl .tuft { transition: transform .35s cubic-bezier(.3, .7, .2, 1); }
+.owl .tuft.left { transform-origin: 23px 13px; transform: rotate(-14deg); }
+.owl .tuft.right { transform-origin: 41px 13px; transform: rotate(14deg); }
+.owl.alert .tuft.left, .owl.flying .tuft.left, .owl.startled .tuft.left { transform: rotate(4deg); }
+.owl.alert .tuft.right, .owl.flying .tuft.right, .owl.startled .tuft.right { transform: rotate(-4deg); }
+.owl.asleep .tuft.left, .owl.stroked .tuft.left { transform: rotate(-44deg); }
+.owl.asleep .tuft.right, .owl.stroked .tuft.right { transform: rotate(44deg); }
+
+/* Flight: the folded wings give way to open ones, set stroke by stroke from owl.js. */
+.owl .pinion { opacity: 0; }
+.owl .pinion.left { transform-origin: 19px 46px; }
+.owl .pinion.right { transform-origin: 45px 46px; }
+.owl.flying .pinion { opacity: 1; }
+.owl.flying .wing, .owl.flying .marks { opacity: 0; }
+.owl.flying .feet { opacity: 0; transform: translateY(-3px); }
+/* Landing: feet down and forward to meet the perch. */
+.owl.flare .feet { opacity: 1; transform: translateY(2.5px); }
+.owl.landed .body { transform-origin: 32px 70px; animation: owl-land .5s ease-out; }
+@keyframes owl-land { 30% { transform: scale(1.08, .9); } 65% { transform: scale(.97, 1.04); } }
+
+/* Poked: the head right round. Twice: a ruffle. */
 .owl.spin .face { animation: owl-spin 1.15s cubic-bezier(.45, 0, .3, 1); }
 @keyframes owl-spin {
   0% { transform: translateX(0) scaleX(1); opacity: 1; }
@@ -838,26 +858,78 @@ footer p { border-radius: 2px; background: rgba(6, 9, 22, .8); }
   60% { transform: translateX(-13px) scaleX(0); opacity: 1; }
   100% { transform: translateX(0) scaleX(1); opacity: 1; }
 }
-.owl.ruffle .body { transform-box: view-box; transform-origin: 32px 70px; animation: owl-ruffle .6s ease-out; }
+.owl.ruffle .body { transform-origin: 32px 70px; animation: owl-ruffle .6s ease-out; }
 @keyframes owl-ruffle { 30% { transform: scale(1.12, .92); } 60% { transform: scale(.96, 1.05); } }
 .owl.looks .face { animation: owl-looks 2.4s ease-in-out; }
 @keyframes owl-looks { 25% { transform: translateX(-4px); } 60% { transform: translateX(4px); } }
-/* Flying: wings out and beating, feet tucked away. */
-.owl .wing { transform-box: view-box; transition: transform .2s; }
-.owl .wing.left { transform-origin: 19px 44px; }
-.owl .wing.right { transform-origin: 45px 44px; }
-.owl.flying .wing.left { animation: owl-flap-l .26s ease-in-out infinite alternate; }
-.owl.flying .wing.right { animation: owl-flap-r .26s ease-in-out infinite alternate; }
-.owl.flying .feet { opacity: 0; }
-@keyframes owl-flap-l { from { transform: rotate(-95deg) scaleY(1.5); } to { transform: rotate(-25deg) scaleY(1.3); } }
-@keyframes owl-flap-r { from { transform: rotate(95deg) scaleY(1.5); } to { transform: rotate(25deg) scaleY(1.3); } }
-/* In Ember's dark, only the eyes are left. */
-.owl .body, .owl .skull, .owl .disc, .owl .beak { transition: opacity .6s; }
-.ember-dark .owl .body, .ember-dark .owl .skull, .ember-dark .owl .disc, .ember-dark .owl .beak { opacity: 0; }
+/* Held: eyes half shut, and a lean towards whoever is holding it. */
+.owl.stroked .lean { transform: rotate(var(--lean, 6deg)); }
+.owl.stroked .lids circle { transform: scaleY(.62); transition-duration: .4s; }
+.owl.stroked .head { transform: rotate(calc(var(--lean, 6deg) * 1.4)); }
+
+/* Your Place: a long look down at the map on the print. */
+.owl.peer .head { transform: translateY(3.5px) rotate(calc(var(--tilt, 0deg) - 6deg)); transition-duration: .8s; }
+.owl.peer .face { transform: translate(var(--look, 0px), 2px); }
+
+/* The storm: hunched, eyes narrowed, and the rain running off. */
+.owl.hunch .lids circle { transform: scaleY(.4); }
+.owl.hunch .body { transform-origin: 32px 70px; transform: scale(1.08, .93); }
+.owl.hunch .head { transform: translateY(4px) rotate(var(--tilt, 0deg)); }
+.owl .drips { opacity: 0; fill: #b8c6e6; }
+.owl.hunch .drips { opacity: 1; }
+.owl.hunch .drips circle { transform-box: fill-box; animation: owl-drip 1.3s ease-in infinite; }
+.owl.hunch .drips circle:nth-child(2) { animation-delay: .45s; }
+.owl.hunch .drips circle:nth-child(3) { animation-delay: .8s; animation-duration: 1.1s; }
+.owl.hunch .drips circle:nth-child(4) { animation-delay: .2s; animation-duration: 1.5s; }
+@keyframes owl-drip { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(16px) scale(1, 1.5); opacity: 0; } }
+/* Lightning: for a moment, only its outline against the flash. */
+.owl.struck .frame { filter: brightness(0) drop-shadow(0 0 1.5px rgba(225, 232, 255, .95)); }
+
+/* Five o'clock: head tucked in, eyes shut, breathing slow. */
+.owl.asleep .head { transform: translate(4px, 6px) rotate(24deg); transition-duration: 1.2s; }
+.owl.asleep .lids circle { transform: scaleY(1); transition-duration: 1s; }
+.owl.asleep .body { transform-origin: 32px 70px; animation: owl-breathe 4.2s ease-in-out infinite; }
+@keyframes owl-breathe { 50% { transform: scale(1.03, .975); } }
+.owl .z { font: 600 11px var(--hand); fill: #ffd9a0; opacity: 0; }
+.owl.asleep .z { animation: owl-z 3.6s ease-out infinite 1.2s; }
+@keyframes owl-z { 0% { opacity: 0; transform: translate(0, 0); } 25% { opacity: .9; } 100% { opacity: 0; transform: translate(9px, -14px); } }
+
+/* In Ember's dark, only the eyes are left, and now and then not even those. */
+.owl .body, .owl .skull, .owl .disc, .owl .beak, .owl .tuft, .owl .eyes { transition: opacity .6s; }
+.ember-dark .owl .body, .ember-dark .owl .skull, .ember-dark .owl .disc, .ember-dark .owl .beak, .ember-dark .owl .tuft { opacity: 0; }
 .ember-dark .owl .iris { filter: drop-shadow(0 0 4px rgba(255, 190, 80, .9)); }
+.ember-dark .owl.gone .eyes { opacity: 0; transition-delay: .25s; }
+/* Out over the moon: the owl on the page steps aside for the one in the sky. */
+.owl.away { opacity: 0; pointer-events: none; }
+
+/* Midnight: the same owl, in silhouette, across the moon. */
+.owl-moon { position: absolute; z-index: 1; pointer-events: none; cursor: default; opacity: 0; transform-origin: 0 0; }
+.owl-moon:not(.on) { display: none; }
+.owl-moon .frame * { fill: #05060d !important; stroke: none !important; }
+.owl-moon .eyes, .owl-moon .feet, .owl-moon .marks, .owl-moon .z, .owl-moon .drips { display: none; }
+/* For the crossing the moon waxes full, so the owl has the whole of it to cross, then goes back to its phase. */
+.moon { transition: box-shadow 1.2s cubic-bezier(.3, .7, .2, 1), filter 1.2s ease-out; }
+.moon.crossed { box-shadow: inset 0 0 0 60px #f2ecdc; filter: drop-shadow(0 0 34px rgba(242, 236, 220, .6)); }
+
 [data-motion="off"] .owl *, [data-motion="off"] .owl { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .owl *, .owl { animation: none !important; transition: none !important; } }
-@media print { .owl { display: none; } }
+@media print { .owl, .owl-note { display: none; } }
+
+/* The note it brings when everything is found: a page torn from the log, in pencil. */
+.owl-note {
+  position: fixed; left: 50%; top: 50%; z-index: 40; transform: translate(-50%, -50%) rotate(-1.5deg);
+  width: min(400px, calc(100vw - 40px)); padding: 26px 28px 22px; border-radius: 3px;
+  background: #f3ecdc; color: #2a2333; box-shadow: 0 2px 0 #d9ceb5, 0 40px 90px -30px rgba(0, 0, 0, .85);
+  font: 500 22px/1.3 var(--hand);
+}
+.owl-note p { margin: 0 0 10px; }
+.owl-note .to { color: #8a3418; }
+.owl-note .from { text-align: right; margin: 6px 0 16px; }
+.owl-note .from::before { content: '— '; }
+.owl-note .ctas { font: 500 15px/1.2 var(--sans, system-ui); justify-content: flex-end; }
+.owl-note .ghost { color: #2a2333; border-color: rgba(42, 35, 51, .35); }
+.owl-note:focus { outline: none; }
+.owl-note:focus-visible { outline: 3px solid #b9822e; outline-offset: 4px; }
 .finale h2 { font-size: clamp(30px, 6.2vw, 88px); }
 .hero h1 { font-size: clamp(34px, 8vw, 128px); }
 @media (max-width: 600px) {

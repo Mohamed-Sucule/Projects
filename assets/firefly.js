@@ -7,6 +7,8 @@
    pointer is already the flame; in daylight a firefly would not show, so it is
    a speck of ink.
 
+   The owl watches it, and now and then swoops at it; it always gets away.
+
    Only for a mouse or a pen, and only with motion on: on a touch screen there
    is no pointer to keep company, and with motion off it would be one more thing
    moving. Hidden from assistive technology: everything it says is already said
@@ -65,5 +67,16 @@ export function startFirefly({ moving, sky }) {
     if (busy && !document.hidden && live()) requestAnimationFrame(step); else running = false;
   }
   function wake() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } }
-  return { hide, set day(v) { root.classList.toggle('daylight', v); } };
+  return {
+    hide,
+    set day(v) { root.classList.toggle('daylight', v); },
+    /** Where it is, while it is out: the owl keeps an eye on it. */
+    where: () => (shown && live() ? { x: x + 14, y: y + 12 } : null),
+    /** Something swooped at it: it darts away, and comes back. */
+    dodge(dx, dy) {
+      const len = Math.hypot(dx, dy) || 1;
+      vx += (dx / len) * 1100; vy += (dy / len) * 1100 - 300;
+      wake();
+    },
+  };
 }
