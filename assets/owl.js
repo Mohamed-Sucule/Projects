@@ -6,8 +6,11 @@
    the Covers and Ember recordings, a print in the lab, the paper at five. The owl stands on it
    and scrolls away with it, like anything else on the page.
 
-   When the next scene comes up and the reader stops there, it flies over, once: a few strong
-   wingbeats, a long glide on the air, and a landing where it pulls up, wings high and feet out.
+   It flies in when the page opens, and wherever the reader stops it makes for the perch they can
+   see: the scene on stage's, or, while that one is out of sight, the one beside it that is in
+   sight. Each flight is a few strong wingbeats, a long glide on the air, and a landing where it
+   pulls up, wings high and feet out. While the reader stays put it now and then stretches its
+   wings: it drops off its perch, sweeps out over the page and round, and swings back up to land.
    Owls fly without a sound, and so does this one.
 
    It has moments of its own:
@@ -127,6 +130,21 @@ export function wingPose(t, total, beats = 2, lands = true) {
 /** How far it leans into a turn, in degrees, from how fast it is going sideways (pixels a second). */
 export const bank = (vx) => Math.max(-12, Math.min(12, vx * 0.012));
 
+/** Which perch to make for, from the perches in order of preference (the scene on stage's, then
+    the scenes beside it): the first that can be seen; if none can, the stage's still. */
+export function choosePerch(spots, seen) {
+  return spots.find((s) => s && seen(s)) ?? spots[0] ?? null;
+}
+
+/** A turn out over the page and back, k of the way round (0 to 1), from a perch at `home`: it
+    drops off the perch, sweeps out low to one side (`side`: 1 right, -1 left), comes round, and
+    swoops back up onto the perch from below, as an owl lands. It goes about `w` out and `h` down
+    at its furthest, and never above the perch, so a perch in sight keeps the whole turn in sight. */
+export function loopPoint(home, k, side, w, h) {
+  const u = 1 - k, a = 3 * u * u * k, b = 3 * u * k * k;
+  return { x: home.x + side * w * (0.264 * a + 2.113 * b), y: home.y + h * (2.075 * a + 0.33 * b) };
+}
+
 /** How far the head turns to look at a point, in degrees: within ±40 of straight ahead. */
 export function headTurn(owl, point) {
   if (!point) return 0;
@@ -244,6 +262,8 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
   let last = performance.now();
   const t0 = performance.now();
   let nextBlink = t0 + 2500, nextBit = t0 + 18000, nextPeer = t0 + 4000, nextGone = t0 + 5000, nextHunt = t0 + 14000;
+  let nextStretch = t0 + 11000 + Math.random() * 4000;
+  const stages = [...document.querySelectorAll('.scene[data-at]')];
   let moonDone = false;
   try { moonDone = sessionStorage.getItem('night:owl-moon') === 'crossed'; } catch { /* once a page, then */ }
 
@@ -268,7 +288,16 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
     if (!on) return null;
     return { key: sc.id, at: () => perchPoint(p.line ? firstLine(on) : p.glyphs ? glyphs(on) : on.getBoundingClientRect(), p) };
   }
-  const wanted = () => spotOf(errand && performance.now() < errand.until ? errand.scene : scene);
+  /* Whether it could stand on a perch and be seen whole, its ear tufts clear of the top bar. */
+  const seeable = (spot) => inView(spot.at(), view(), SIZE.h * scale);
+  /* The perch it makes for: the one it was sent to; else the scene on stage's, or, while that one is
+     out of sight, a perch in sight in a scene beside it, since that is where the reader is looking. */
+  function wanted() {
+    if (errand && performance.now() < errand.until) return spotOf(errand.scene);
+    const i = stages.indexOf(scene);
+    if (i < 0) return spotOf(scene);
+    return choosePerch([stages[i], stages[i + 1], stages[i - 1]].map(spotOf), seeable);
+  }
 
   /* Off the screen, a flight starts from just past its edge, not from wherever the old perch has gone:
      above or below the perch it is making for, so it comes down (or up) into sight, not round in an
@@ -282,10 +311,21 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
   function takeOff(now, to, key, how = {}) {
     const from = edge(pos, to());
     const total = how.seconds ?? flightTime(from, to());
-    flight = { from, to, key, start: now, total, beats: how.beats ?? (total > 3 ? 3 : 2), swoop: Boolean(how.swoop), pass: how.pass, then: how.then };
+    flight = { from, to, key, start: now, total, beats: how.beats ?? (total > 3 ? 3 : 2), swoop: Boolean(how.swoop), path: how.path, pass: how.pass, then: how.then };
     perch = { key: null, at: () => pos };
     el.classList.add('flying');
     el.classList.remove('flare', 'peer', 'stroked');
+  }
+
+  /* The turn it can take from a perch at p and stay in sight: out on the roomier side, and no lower
+     than the bottom of the screen. None if there is no room for one. */
+  function loopFor(p) {
+    const v = view(), reach = 82 * scale;   // half its open wingspan, and a little over
+    const right = v.width - 12 - reach - p.x, left = p.x - 12 - reach;
+    const w = Math.min(300, Math.max(right, left));
+    const h = Math.min(190, v.bottom - 24 - p.y);
+    if (w < 90 || h < 70) return null;
+    return { side: right >= left ? 1 : -1, w, h, seconds: 2.8 + (w + h) / 600 };
   }
 
   /** The open wings set to a pose, in an owl or its silhouette. */
@@ -301,7 +341,7 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
     const t = Math.min(flight.total, (now - flight.start) / 1000);
     const k = t / flight.total;
     const was = pos;
-    pos = flightPoint(flight.from, flight.to(), glide(k));
+    pos = flight.path ? flight.path(glide(k)) : flightPoint(flight.from, flight.to(), glide(k));
     const vx = dt > 0 ? (pos.x - was.x) / dt : 0;
     const w = wingPose(t, flight.total, flight.beats);
     spread(mine, w);
@@ -423,7 +463,7 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
     const want = wanted();
     if (want && want.key !== perch?.key) {
       const sent = errand && now < errand.until;
-      if (sent || (now - scrolledAt > 380 && inView(want.at(), view(), 80 * scale))) { takeOff(now, want.at, want.key); return; }
+      if (sent || (now - scrolledAt > 380 && seeable(want))) { takeOff(now, want.at, want.key); return; }
     }
     pos = perch.at();
     place();
@@ -450,6 +490,17 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
         takeOff(now, () => aim, null, { seconds: 1.5, beats: 0, swoop: true,
           pass: { at: 0.82, run: () => prey.dodge?.(ff.x - pos.x, ff.y - pos.y) },
           then: () => takeOff(performance.now(), home, key, { seconds: 2.4, beats: 2 }) });
+        return;
+      }
+    }
+    /* Now and then, while the reader stays put, it stretches its wings: off its perch, out over the
+       page and round, and back up to land where it was. Not asleep, in the dark, or hunched in the rain. */
+    if (!asleep && !dark && !el.classList.contains('hunch') && now > nextStretch && now - scrolledAt > 2500 && now - landedAt > 3000) {
+      nextStretch = now + 28000 + Math.random() * 18000;
+      const turn = loopFor(pos);
+      if (turn) {
+        const home = perch.at, key = perch.key;
+        takeOff(now, home, key, { seconds: turn.seconds, beats: 2, path: (k) => loopPoint(home(), k, turn.side, turn.w, turn.h) });
         return;
       }
     }
@@ -488,6 +539,15 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
   function settle() {
     const want = wanted();
     if (!want) return;
+    /* Arriving, with motion on and its perch in sight, it is not simply there: it waits just off the
+       screen on the moon's side, low, and flies in once the page is still, swooping up to the perch. */
+    if (!pos && moving() && seeable(want)) {
+      const at = want.at(), start = { x: innerWidth + 60, y: Math.min(view().bottom - 40, at.y + 180) };
+      pos = start;
+      perch = { key: null, at: () => start };
+      place();
+      return;
+    }
     if (!moving() || !pos) { perch = want; flight = null; away = false; el.classList.remove('flying', 'flare', 'away'); }
     if (flight || away) return;
     pos = perch.at();
