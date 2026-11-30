@@ -69,7 +69,7 @@ export function startXray(page) {
     if (o && o.x) {
       const cy = o.y - 30 * o.scale, west = o.x > W * 0.55;
       ctx.setLineDash([4, 4]); ctx.strokeStyle = RED; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(o.x, cy, 36, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
-      const say = o.flying ? 'flying a quadratic curve to the next perch' : o.perch === 'hour' ? 'stands on the hour of the scene on stage' : 'roosts on the wire until the next hour';
+      const say = o.flying ? 'wingbeats, a glide on a quadratic curve, then wings up to land' : o.away ? 'out over the moon' : 'perched in the scenery: it scrolls with the page';
       hand(`the owl: ${say}`, west ? o.x - 44 : o.x + 44, cy + 6, { size: 19, align: west ? 'right' : 'left' });
     }
 
