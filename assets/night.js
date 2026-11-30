@@ -370,6 +370,27 @@ function hatch() {
   });
   owl.setScene(scenes[Math.max(0, shownScene)]);
   owl.follow();
+  pointAtOwl();
+  document.fonts?.ready.then(pointAtOwl);
+}
+
+/* "poke him": the note in the margin of the first screen stands beside the owl on the name,
+   on whichever side has room, level with its face, its arrow at its chest. */
+function pointAtOwl() {
+  const owlNote = document.querySelector('.scribble.at-owl');
+  if (!owlNote || !owl || !owlNote.offsetParent) return;
+  const p = owl.spotFor('nightfall');
+  if (!p) return;
+  const s = owl.info().scale;
+  const box = owlNote.offsetParent.getBoundingClientRect();
+  const hour = document.querySelector('#nightfall .hour span')?.getBoundingClientRect();
+  const w = owlNote.offsetWidth;
+  const left = p.x - 30 * s - 50 - w;
+  const lefty = !hour || left > hour.right + 24;
+  owlNote.classList.toggle('lefty', lefty);
+  owlNote.style.left = `${(lefty ? left : p.x + 30 * s + 50) - box.left}px`;
+  owlNote.style.top = `${p.y - 72 * s - box.top}px`;
+  owlNote.style.right = 'auto';
 }
 
 /* Whether a patch of sky can be seen, or the page is in front of it: a picture, a panel or words. */
@@ -412,6 +433,7 @@ function layWire() {
     });
   }
   owl?.resize();
+  pointAtOwl();
 }
 
 /* Pointing at a bird, or tabbing to it, says which hour it is. */

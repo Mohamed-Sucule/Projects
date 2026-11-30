@@ -801,31 +801,40 @@ footer p { border-radius: 2px; background: rgba(6, 9, 22, .8); }
 /* Beside the owl on the clock, pointing at its chest. */
 .scribble.at-owl { left: calc(max(20px, (100% - 1240px) / 2 + 20px) + 216px); right: auto; top: max(72px, calc(clamp(96px, 16vh, 180px) + max(4vh, 46px) - 104px)); --tilt: -3deg; }
 .scribble.at-owl svg { left: -44px; top: 6px; width: 38px; height: 30px; }
+/* With the words to the owl's left, the arrow is at their end, pointing right. */
+.scribble.at-owl.lefty svg { left: auto; right: -44px; transform: scaleX(-1); }
 @media (max-width: 900px) { .scribble { font-size: 12px; } }
 
 /* ── the owl (owl.js) ─────────────────────────────────────────────────── */
 
 .owl { position: fixed; left: 0; top: 0; z-index: 16; width: 64px; height: 80px; transform-origin: 0 0; cursor: pointer; will-change: transform; -webkit-tap-highlight-color: transparent; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .owl svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.owl .trunk, .owl .skull, .owl .wing, .owl .tuft, .owl .pinion path:not(.bars) { fill: #3d3858; }
-.owl .lit { fill: #514a74; }
-.owl .belly { fill: #5b5480; }
-.owl .disc { fill: #6d6595; }
-.owl .marks, .owl .bars { fill: none; stroke: #2c2843; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
-.owl .bars { stroke: #574f7c; stroke-width: 1.6; }
-.owl .feet { fill: none; stroke: #e2b45c; stroke-width: 1.7; stroke-linecap: round; transition: transform .25s, opacity .25s; }
-.owl .iris { fill: #f7bd45; }
-.owl .pupils circle { fill: #120f1c; }
+/* A tawny owl: warm brown above, pale buff face and breast streaked dark, orange eyes, a dark beak.
+   Light enough to read against the night, and lit a little on the moon's side. */
+.owl .trunk, .owl .skull, .owl .wing, .owl .pinion path:not(.bars) { fill: #9a6638; }
+.owl .tuft { fill: #7a4c28; }
+.owl .lit { fill: #c08a52; }
+.owl .belly { fill: #ead3a4; }
+.owl .disc { fill: #efdcb4; stroke: #6a4123; stroke-width: 1.4; }
+.owl .brow { fill: none; stroke: #b98552; stroke-width: 1.2; stroke-linecap: round; }
+.owl .marks { fill: none; stroke: #7a4a26; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.owl .bars { fill: none; stroke: #d6aa70; stroke-width: 1.5; stroke-linecap: round; }
+.owl .pinion .arm { fill: #8c5a30; }
+.owl .feet { fill: none; stroke: #4b3322; stroke-width: 1.8; stroke-linecap: round; transition: transform .25s, opacity .25s; }
+.owl .iris { fill: #f5951f; }
+.owl .pupils circle { fill: #1a0f08; }
 .owl .glint { fill: #fff8e6; }
-.owl .beak { fill: #e2b45c; }
+.owl .beak { fill: #3d2b1d; }
+/* A soft shadow under it, so it stands on things rather than floating in front of them. */
+.owl svg { filter: drop-shadow(0 3px 4px rgba(4, 4, 14, .45)); }
 /* Its frame banks in flight, about its middle; inside it, it leans when held, about its feet. */
-.owl .frame, .owl .lean, .owl .body, .owl .head, .owl .face, .owl .tuft, .owl .pinion, .owl .wing { transform-box: view-box; }
+.owl .frame, .owl .lean, .owl .body, .owl .head, .owl .face, .owl .tuft, .owl .pinion, .owl .hand, .owl .wing { transform-box: view-box; }
 .owl .frame { transform-origin: 32px 48px; }
 .owl .lean { transform-origin: 32px 70px; transform: rotate(0deg); transition: transform .5s cubic-bezier(.3, .7, .2, 1); }
 .owl .head { transform-origin: 32px 40px; transform: rotate(var(--tilt, 0deg)); transition: transform .2s; }
 .owl .face { transform-origin: 32px 29px; transform: translate(var(--look, 0px), 0); transition: transform .3s; }
 .owl .pupils { transition: transform .15s; }
-.owl .lids circle { fill: #3d3858; transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); transition: transform .08s; }
+.owl .lids circle { fill: #9a6638; transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(0); transition: transform .08s; }
 .owl.blink .lids circle { transform: scaleY(1); }
 
 /* Ear tufts: up when something is close, at ease otherwise, laid flat for sleep or a stroke. */
@@ -839,8 +848,11 @@ footer p { border-radius: 2px; background: rgba(6, 9, 22, .8); }
 
 /* Flight: the folded wings give way to open ones, set stroke by stroke from owl.js. */
 .owl .pinion { opacity: 0; }
+/* The shoulders, and the wrists the outer wings bend at. */
 .owl .pinion.left { transform-origin: 19px 46px; }
 .owl .pinion.right { transform-origin: 45px 46px; }
+.owl .pinion.left .hand { transform-origin: -5px 43px; }
+.owl .pinion.right .hand { transform-origin: 69px 43px; }
 .owl.flying .pinion { opacity: 1; }
 .owl.flying .wing, .owl.flying .marks { opacity: 0; }
 .owl.flying .feet { opacity: 0; transform: translateY(-3px); }
@@ -896,7 +908,8 @@ footer p { border-radius: 2px; background: rgba(6, 9, 22, .8); }
 
 /* In Ember's dark, only the eyes are left, and now and then not even those. */
 .owl .body, .owl .skull, .owl .disc, .owl .beak, .owl .tuft, .owl .eyes { transition: opacity .6s; }
-.ember-dark .owl .body, .ember-dark .owl .skull, .ember-dark .owl .disc, .ember-dark .owl .beak, .ember-dark .owl .tuft { opacity: 0; }
+.ember-dark .owl .body, .ember-dark .owl .skull, .ember-dark .owl .disc, .ember-dark .owl .brow, .ember-dark .owl .beak, .ember-dark .owl .tuft { opacity: 0; }
+.ember-dark .owl svg { filter: none; }
 .ember-dark .owl .iris { filter: drop-shadow(0 0 4px rgba(255, 190, 80, .9)); }
 .ember-dark .owl.gone .eyes { opacity: 0; transition-delay: .25s; }
 /* Out over the moon: the owl on the page steps aside for the one in the sky. */
@@ -906,7 +919,8 @@ footer p { border-radius: 2px; background: rgba(6, 9, 22, .8); }
 .owl-moon { position: absolute; z-index: 1; pointer-events: none; cursor: default; opacity: 0; transform-origin: 0 0; }
 .owl-moon:not(.on) { display: none; }
 .owl-moon .frame * { fill: #05060d !important; stroke: none !important; }
-.owl-moon .eyes, .owl-moon .feet, .owl-moon .marks, .owl-moon .z, .owl-moon .drips { display: none; }
+.owl-moon .eyes, .owl-moon .feet, .owl-moon .marks, .owl-moon .bars, .owl-moon .brow, .owl-moon .z, .owl-moon .drips { display: none; }
+.owl-moon svg { filter: none; }
 /* For the crossing the moon waxes full, so the owl has the whole of it to cross, then goes back to its phase. */
 .moon { transition: box-shadow 1.2s cubic-bezier(.3, .7, .2, 1), filter 1.2s ease-out; }
 .moon.crossed { box-shadow: inset 0 0 0 60px #f2ecdc; filter: drop-shadow(0 0 34px rgba(242, 236, 220, .6)); }
