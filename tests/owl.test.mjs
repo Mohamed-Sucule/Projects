@@ -3,13 +3,15 @@
    The owl is drawn and moved in a browser, but where it stands, the curve it flies, how its
    wings beat, how far it banks, how far its head turns and its line across the moon are plain
    arithmetic, checked here without one. So are its promises to the page: it lives in the
-   scenery and flies once a scene, it is decoration, it keeps still with motion off, and the
-   front page gives it a perch in every scene. */
+   scenery, flies in when the page opens and on to whichever perch the reader can see, now and
+   then stretches its wings, is decoration, keeps still with motion off, and the front page
+   gives it a perch in every scene. */
 
 import { readFileSync } from 'node:fs';
 import { test, assert } from './harness.mjs';
 import {
   SIZE, PERCHES, BEAT_HZ, standOn, perchPoint, inView, flightPoint, flightTime, glide, wingPose, landing, bank, headTurn, moonPath, moonSpan,
+  choosePerch, loopPoint,
 } from '../assets/owl.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -54,6 +56,52 @@ test('it flies only to a perch where it can be seen whole, clear of the bars', (
   assert.ok(!inView({ x: 700, y: 50 }, view), 'it would land under the top bar');
   assert.ok(!inView({ x: 700, y: 790 }, view), 'it would land on the wire’s strip');
   assert.ok(!inView({ x: 700, y: -300 }, view) && !inView({ x: 1450, y: 400 }, view), 'it would land off the screen');
+  /* Seen whole means its ear tufts, the top of the drawing, are clear of the bar: no stricter. */
+  const tufts = Math.min(...[...source.matchAll(/class="tuft [a-z]+" d="([^"]+)"/g)].flatMap(([, d]) => [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map(([n]) => Number(n)).filter((_, i) => i % 2)));
+  assert.ok(SIZE.footY - tufts <= SIZE.h && SIZE.h <= SIZE.footY - tufts + 8, `the owl is ${SIZE.footY - tufts} tall above its feet, and is reckoned ${SIZE.h}`);
+  /* On a phone, standing on the first screen's clock, it is in sight: there is no flying to it otherwise. */
+  assert.ok(inView({ x: 105, y: 147 }, { top: 0, bottom: 664, width: 390 }, SIZE.h * 1.05), 'on a phone the owl cannot be seen on the first clock');
+});
+
+test('it makes for the perch the reader can see: the scene on stage’s, else one beside it that is in sight', () => {
+  const stage = { key: 'covers' }, next = { key: 'ember' }, prev = { key: 'your-place' };
+  const sees = (...keys) => (s) => keys.includes(s.key);
+  assert.equal(choosePerch([stage, next, prev], sees('covers', 'ember')), stage, 'it leaves the stage’s perch while it is in sight');
+  assert.equal(choosePerch([stage, next, prev], sees('ember', 'your-place')), next, 'it waits for a perch out of sight when the next one is in sight');
+  assert.equal(choosePerch([stage, null, prev], sees('your-place')), prev, 'it does not go back to the last perch while that is the one in sight');
+  assert.equal(choosePerch([stage, next, prev], sees()), stage, 'with nothing in sight it does not keep to the stage’s perch');
+  assert.equal(choosePerch([], sees()), null);
+  /* The owl uses it, and asks whether each perch is in sight the way a flight does. */
+  assert.ok(/choosePerch\(\[stages\[i\], stages\[i \+ 1\], stages\[i - 1\]\]\.map\(spotOf\), seeable\)/.test(source), 'the owl does not choose among the stage and the scenes beside it');
+  assert.ok(/const seeable = \(spot\) => inView\(spot\.at\(\), view\(\), SIZE\.h \* scale\);/.test(source), 'the owl reckons a perch in sight some other way');
+});
+
+test('now and then it stretches its wings: out and round, and back up onto its perch from below, all in sight', () => {
+  const home = { x: 300, y: 260 }, w = 200, h = 150;
+  const turn = (side) => [...Array(201).keys()].map((n) => loopPoint(home, n / 200, side, w, h));
+  for (const side of [1, -1]) {
+    const pts = turn(side);
+    assert.close(pts[0].x, home.x); assert.close(pts[0].y, home.y); assert.close(pts[200].x, home.x); assert.close(pts[200].y, home.y);
+    const out = Math.max(...pts.map((p) => side * (p.x - home.x))), down = Math.max(...pts.map((p) => p.y - home.y));
+    assert.ok(out > w * 0.95 && out < w * 1.05, `it goes ${out.toFixed(0)} out, not about ${w}`);
+    assert.ok(down > h * 0.95 && down < h * 1.05, `it goes ${down.toFixed(0)} down, not about ${h}`);
+    assert.ok(pts.every((p) => side * (p.x - home.x) > -0.5), 'it crosses to the other side of its perch');
+    assert.ok(pts.every((p) => p.y >= home.y - 0.5), 'it rises above its perch, where the top bar could hide it');
+    /* It drops off the perch, and comes back up onto it from below. */
+    assert.ok(pts[10].y > home.y + 10 && pts[190].y > home.y && pts[199].y > pts[200].y - 0.01, 'it does not drop off, or does not swoop up to land');
+    /* A turn, not an out-and-back: the way home is higher than the way out. */
+    assert.ok(pts[60].y > pts[140].y + h * 0.2, 'it comes back the way it went');
+    for (let n = 1; n <= 200; n++) assert.ok(Math.hypot(pts[n].x - pts[n - 1].x, pts[n].y - pts[n - 1].y) < 12, 'the turn jumps');
+  }
+  /* In the page: only while the reader stays put, and not asleep, in the dark, or in the rain. */
+  assert.ok(/now > nextStretch && now - scrolledAt > 2500/.test(source), 'it stretches its wings while the reader is scrolling');
+  assert.ok(/if \(!asleep && !dark && !el\.classList\.contains\('hunch'\) && now > nextStretch/.test(source), 'it stretches its wings asleep, in Ember’s dark, or hunched in the storm');
+  assert.ok(/path: \(k\) => loopPoint\(home\(\), k, turn\.side, turn\.w, turn\.h\)/.test(source), 'the stretch is not the turn tested here, or not round a perch that moves with the page');
+});
+
+test('it flies in when the page opens, rather than being found on its perch', () => {
+  assert.ok(/if \(!pos && moving\(\) && seeable\(want\)\) \{/.test(source), 'it is simply there when the page opens, or flies in with motion off, or to a perch out of sight');
+  assert.ok(/start = \{ x: innerWidth \+ 60, y: Math\.min\(view\(\)\.bottom - 40, at\.y \+ 180\) \}/.test(source), 'it does not come in from off the screen, low, on the moon’s side');
 });
 
 test('it flies a curve from where it was to where it is going: up and over across the page, to the side down it', () => {
@@ -116,7 +164,7 @@ test('it is decoration, keeps still with motion off, and has its moments', () =>
   assert.ok(/el\.setAttribute\('aria-hidden', 'true'\)/.test(source), 'the owl is not hidden from assistive technology');
   assert.ok(/if \(!moving\(\) \|\| !pos\) \{ perch = want;/.test(source), 'with motion off the owl does not simply stand on the perch of the scene on stage');
   assert.ok(/if \(!moving\(\) \|\| !seen\) return;/.test(source), 'the owl blinks and turns its head with motion off, or off the screen');
-  assert.ok(/now - scrolledAt > 380 && inView\(want\.at\(\), view\(\), 80 \* scale\)/.test(source), 'the owl flies while the reader is still scrolling, or to a perch out of sight');
+  assert.ok(/now - scrolledAt > 380 && seeable\(want\)/.test(source), 'the owl flies while the reader is still scrolling, or to a perch out of sight');
   assert.ok(/\[data-motion="off"\] \.owl \*, \[data-motion="off"\] \.owl \{ animation: none !important; transition: none !important; \}/.test(css), 'the owl’s drawing moves with motion off');
   assert.ok(/@media \(prefers-reduced-motion: reduce\) \{ \.owl \*, \.owl \{ animation: none !important;/.test(css), 'the owl moves for someone who asked for less motion');
   for (const bit of ['spin', 'ruffle', 'hunch', 'asleep', 'flying', 'flare', 'blink', 'stroked', 'peer', 'struck', 'alert', 'landed', 'away']) assert.ok(css.includes(`.owl.${bit}`), `the owl has no look for ${bit}`);

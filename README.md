@@ -40,8 +40,10 @@ the sky's seven keyframes in OKLab; [`assets/clouds.js`](assets/clouds.js) paint
 card, silvered by the moon; the index is a wire of lamps, one per hour.
 
 **An owl works nights.** [`assets/owl.js`](assets/owl.js) is one owl that lives in the scenery: each scene has a
-perch (the clock, a phone, the corner of a print) that it stands on and scrolls away with. When you stop at the
-next scene it flies there once: a few wingbeats, a long glide, and wings up to land. It peers down at the map
+perch (the clock, a phone, the corner of a print) that it stands on and scrolls away with. It flies in when the
+page opens, and wherever you stop it flies to the perch you can see: a few slow wingbeats, a long glide, and
+wings up to land. While you read, it now and then drops off its perch for a turn over the page, and swoops
+back up onto it. It peers down at the map
 on Your Place's print, is only eyes in Ember's dark, hunches as the rain runs off it in the storm, and sleeps
 on the clock at five. It swoops at the firefly and misses. Poke it and its head goes right round; hold it and
 it leans in. Once a visit, at midnight, it crosses a full moon in silhouette, and if you find everything in the
