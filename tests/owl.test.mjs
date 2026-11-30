@@ -9,7 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { test, assert } from './harness.mjs';
 import {
-  SIZE, PERCHES, BEATS, FLARE, standOn, perchPoint, inView, flightPoint, flightTime, glide, wingAngle, bank, headTurn, moonPath, moonSpan,
+  SIZE, PERCHES, BEAT_HZ, standOn, perchPoint, inView, flightPoint, flightTime, glide, wingPose, landing, bank, headTurn, moonPath, moonSpan,
 } from '../assets/owl.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -35,12 +35,16 @@ test('every scene has a perch in its scenery, and the page has the thing it perc
     /* Each class the perch names is in that scene's markup. */
     for (const cls of perch.on.match(/\.[a-z-]+/g) ?? []) assert.ok(body.includes(cls.slice(1)), `${id}’s perch is on ${perch.on}, and the scene has no ${cls}`);
     if (!perch.glyphs) assert.ok(perch.x > 0 && perch.x < 1, `${id}’s perch is off the edge of what it stands on`);
+    if (perch.line) assert.ok(perch.y >= 0 && perch.y < 0.3, `${id}’s perch is not on top of its words`);
   }
   /* It stands on top of a picture, along its edge; on a turned print, the edge falls away. */
   const pic = { left: 200, top: 300, width: 400, height: 250, right: 600, bottom: 550 };
   const flat = perchPoint(pic, { x: 0.5 });
   assert.close(flat.x, 400); assert.ok(Math.abs(flat.y - 300) < 2, 'it does not stand on the top edge');
   assert.ok(perchPoint(pic, { x: 0.5, slope: 3 }).y > flat.y + 8, 'on a turned print it floats above the edge');
+  /* On a line of words: near its end, on top of the letters. */
+  const name = perchPoint({ left: 120, top: 210, width: 780, height: 170 }, PERCHES.nightfall);
+  assert.ok(name.x > 120 + 780 * 0.85 && name.y < 210 + 170 * 0.2, 'it does not stand on the end of the name');
 });
 
 test('it flies only to a perch where it can be seen whole, clear of the bars', () => {
@@ -63,22 +67,32 @@ test('it flies a curve from where it was to where it is going: up and over acros
   assert.ok(drop.some((p) => Math.abs(p.x - 220) > 40), 'a drop is a straight fall, not a flight');
 });
 
-test('a flight is long enough to see the glide, and never dawdles', () => {
-  assert.ok(flightTime({ x: 0, y: 0 }, { x: 10, y: 0 }) >= 1);
-  assert.ok(flightTime({ x: 0, y: 0 }, { x: 5000, y: 3000 }) <= 2.2);
-  assert.equal(glide(0), 0); assert.equal(glide(1), 1);
+test('a flight takes its time, as an owl’s does', () => {
+  assert.ok(flightTime({ x: 0, y: 0 }, { x: 10, y: 0 }) >= 2, 'a short hop is a dart');
+  assert.ok(flightTime({ x: 0, y: 0 }, { x: 5000, y: 3000 }) <= 3.6, 'a long flight dawdles');
+  assert.equal(glide(0), 0); assert.close(glide(1), 1);
   assert.ok(glide(0.1) < 0.1 && glide(0.9) > 0.9, 'the flight does not ease in and out');
 });
 
-test('it flies like an owl: full strokes to get up, a long glide, wings high to land', () => {
-  const at = (from, to) => [...Array(41).keys()].map((n) => from + ((to - from) * n) / 40).map((k) => wingAngle(k));
-  const beating = at(0, BEATS - 0.001);
-  assert.ok(Math.max(...beating) > 30 && Math.min(...beating) < -18, 'the wingbeats are not full strokes');
-  for (const a of at(BEATS + 0.01, FLARE - 0.01)) assert.ok(Math.abs(a - 6) <= 3.01, `it flaps when it should glide (${a.toFixed(1)}°)`);
-  assert.ok(wingAngle(1) > 50, 'it does not raise its wings to land');
-  /* No jolt where one part of the flight gives way to the next. */
-  for (const k of [BEATS, FLARE]) assert.ok(Math.abs(wingAngle(k - 0.0005) - wingAngle(k + 0.0005)) < 1.5, `the wings jump at ${k}`);
-  assert.ok(bank(600) > 0 && bank(-600) < 0 && bank(99999) === 16 && bank(-99999) === -16, 'it banks the wrong way, or rolls over');
+test('it flies like an owl, not a midge: slow deep wingbeats, the wingtips bending, a long glide, wings up to land', () => {
+  assert.ok(BEAT_HZ >= 1.5 && BEAT_HZ <= 2.6, `${BEAT_HZ} beats a second is not an owl’s`);
+  const total = 3, beats = 2, flap = beats / BEAT_HZ, at = (t) => wingPose(t, total, beats);
+  const first = [...Array(201).keys()].map((n) => (n / 200) / BEAT_HZ).map((t) => ({ t, ...at(t) }));
+  const top = first[0], bottom = first.reduce((m, p) => (p.arm < m.arm ? p : m));
+  assert.ok(top.arm >= 40 && bottom.arm <= -28, 'the wingbeats are shallow');
+  /* The downstroke, the one that carries it, is the slower half. */
+  assert.ok(bottom.t > (0.55 / BEAT_HZ), 'the downstroke is no slower than the upstroke');
+  /* Going down, the outer wing trails above and the body lifts; coming up, it folds in and trails below. */
+  const down = at(0.25 / BEAT_HZ), up = at(0.8 / BEAT_HZ);
+  assert.ok(down.hand > 10 && down.reach > 0.99 && down.lift > 1, 'the downstroke is not a full, lifting sweep');
+  assert.ok(up.hand < -10 && up.reach < 0.75, 'the wingtips do not fold on the upstroke');
+  /* Then a glide: wings held steady, a little up. */
+  for (let t = flap + 0.5; t < total - landing(total) - 0.02; t += 0.05) assert.ok(Math.abs(at(t).arm - 9) <= 1.6 && at(t).hand === -5, `it flaps at ${t.toFixed(2)}s when it should glide`);
+  assert.ok(at(total).arm >= 55 && at(total).hand > 20, 'it does not sweep its wings up to land');
+  assert.ok(Math.abs(wingPose(total, total, 2, false).arm - 9) < 2, 'a flight that does not land still flares');
+  /* Smooth all the way: no jolt where one part of the flight gives way to the next. */
+  for (let t = 0.005; t <= total; t += 0.005) assert.ok(Math.abs(at(t).arm - at(t - 0.005).arm) < 4, `the wings jump at ${t.toFixed(3)}s`);
+  assert.ok(bank(600) > 0 && bank(-600) < 0 && bank(99999) === 12 && bank(-99999) === -12, 'it banks the wrong way, or rolls over');
 });
 
 test('it watches the pointer, but its head only turns so far', () => {

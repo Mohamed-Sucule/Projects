@@ -36,7 +36,9 @@ export const SIZE = { w: 64, h: 72, footX: 32, footY: 70 };
 
 /** Each scene's perch: an element in it, and how far along that element's top edge to stand. */
 export const PERCHES = {
-  nightfall: { on: '.hour time', glyphs: true },
+  /* On the D of the name: there is sky above it for a bird this size. On a phone the name sits
+     close under the clock, so there it stands on the clock. */
+  nightfall: { on: 'h1', line: true, x: 0.93, y: 0.175, narrow: { on: '.hour time', glyphs: true } },
   flurdle: { on: '.phones .screen:nth-of-type(3)', x: 0.7 },
   /* The print is turned 3 degrees, so its top edge falls to the right. */
   'your-place': { on: '.duo .print', x: 0.6, slope: 3 },
@@ -44,7 +46,7 @@ export const PERCHES = {
   /* Ember's dark comes on with its recording in the middle of the screen, so the owl waits for it on
      the phones underneath, where the dark reaches it. */
   ember: { on: '.strip .screen:nth-child(2)', x: 0.5 },
-  'small-hours': { on: '.polaroids li:first-child a', x: 0.76 },
+  'small-hours': { on: '.polaroids li:first-child a', x: 0.36 },
   /* At five it sleeps on the clock. */
   'first-light': { on: '.hour time', glyphs: true },
 };
@@ -55,8 +57,9 @@ export function standOn(rect) {
   return { x: rect.right - rect.width * 0.13, y: rect.top + rect.height * 0.14 };
 }
 
-/** Where to stand on a perch, given the box of the element it is on. */
+/** Where to stand on a perch, given the box of the element it is on (or of its first line of words). */
 export function perchPoint(rect, perch) {
+  if (perch.line) return { x: rect.left + rect.width * perch.x, y: rect.top + rect.height * perch.y };
   if (perch.glyphs) return standOn(rect);
   const along = rect.width * perch.x;
   return { x: rect.left + along, y: rect.top + 1 + (perch.slope ? along * Math.tan((perch.slope * Math.PI) / 180) : 0) };
@@ -81,26 +84,48 @@ export function flightPoint(a, b, t) {
   return { x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y };
 }
 
-/** How long a flight takes, in seconds: long enough to see the glide, never dawdling. */
-export const flightTime = (a, b) => Math.min(2.2, 1 + Math.hypot(b.x - a.x, b.y - a.y) / 1100);
+/** How long a flight takes, in seconds: an owl is in no hurry. */
+export const flightTime = (a, b) => Math.min(3.6, 2 + Math.hypot(b.x - a.x, b.y - a.y) / 900);
 
-/** Ease in and out, so it pushes off and lands. */
-export const glide = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+/** Ease in and out along a sine, so it pushes off, carries, and settles. */
+export const glide = (t) => 0.5 - 0.5 * Math.cos(Math.PI * t);
 
-/** The parts of a flight: the wingbeats end here, and here it starts to pull up and land. */
-export const BEATS = 0.36, FLARE = 0.8;
+/** Wingbeats a second: a big owl's, slow and deep, not a small bird's whirr. */
+export const BEAT_HZ = 2.2;
 
-/** How high the wings are, in degrees above level, a share k of the way through a flight:
-    a few full strokes to get up, then held out to glide, then raised high to land. */
-export function wingAngle(k, strokes = 3) {
-  if (k < BEATS) return 6 + 28 * Math.cos((2 * Math.PI * (strokes + 0.25) * k) / BEATS);
-  if (k < FLARE) return 6 + 3 * Math.sin(((k - BEATS) / (FLARE - BEATS)) * Math.PI * 4);
-  const f = (k - FLARE) / (1 - FLARE);
-  return 6 + 52 * f * f * (3 - 2 * f);
+/** One wingbeat, from wings up (phase 0) round to wings up again. The downstroke is the slow,
+    full one, 60% of the beat, with the hand of the wing trailing above; the upstroke is quicker,
+    with the hand folded in and trailing below. The body rises as the wings come down.
+    arm: the inner wing's angle above level; hand: the outer wing's angle against the inner;
+    reach: how far the outer wing is spread; lift: how far the body rises, in drawing units. */
+function stroke(phase) {
+  const w = phase < 0.6 ? (phase / 0.6) * 0.5 : 0.5 + ((phase - 0.6) / 0.4) * 0.5;
+  const a = 2 * Math.PI * w;
+  return { arm: 6 + 36 * Math.cos(a), hand: 22 * Math.sin(a), reach: 1 - 0.34 * Math.max(0, -Math.sin(a)), lift: 2.4 * Math.sin(a) };
+}
+const blend = (p, q, e) => ({ arm: p.arm + (q.arm - p.arm) * e, hand: p.hand + (q.hand - p.hand) * e, reach: p.reach + (q.reach - p.reach) * e, lift: p.lift + (q.lift - p.lift) * e });
+const smooth = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+/** Gliding: wings held out and a little up, riding the air. */
+const held = (s) => ({ arm: 9 + 1.5 * Math.sin(s * 2.2), hand: -5, reach: 1, lift: 0 });
+const SET = { arm: 30, hand: 0, reach: 0.8, lift: 0 };
+const FLARED = { arm: 58, hand: 26, reach: 0.9, lift: -1.5 };
+
+/** How long the landing takes, out of a flight of `total` seconds. */
+export const landing = (total) => Math.min(0.7, total * 0.24);
+
+/** The wings t seconds into a flight of `total` seconds: `beats` wingbeats to get going, then a
+    glide, then (if it lands) the wings swept up and forward to stop. */
+export function wingPose(t, total, beats = 2, lands = true) {
+  const flap = beats / BEAT_HZ;
+  const gliding = (s) => blend(beats ? stroke(0) : SET, held(s), smooth(s / 0.4));
+  if (t < flap) return stroke((t * BEAT_HZ) % 1);
+  const from = lands ? total - landing(total) : Infinity;
+  if (t < from) return gliding(t - flap);
+  return blend(gliding(Math.max(0, from - flap)), FLARED, smooth((t - from) / landing(total)));
 }
 
 /** How far it leans into a turn, in degrees, from how fast it is going sideways (pixels a second). */
-export const bank = (vx) => Math.max(-16, Math.min(16, vx * 0.018));
+export const bank = (vx) => Math.max(-12, Math.min(12, vx * 0.012));
 
 /** How far the head turns to look at a point, in degrees: within ±40 of straight ahead. */
 export function headTurn(owl, point) {
@@ -122,9 +147,20 @@ export function moonPath(moon, t) {
 }
 /** Its wingspan against the moon, in pixels: a little wider than the moon. */
 export const moonSpan = (r) => 2.3 * r;
-/** The wings run from x = -43 to x = 107 in the drawing. */
-const SPAN_UNITS = 150;
-const MOON_SECONDS = 4.2;
+/** The wings run from x = -46 to x = 110 in the drawing. */
+const SPAN_UNITS = 156;
+const MOON_SECONDS = 4.8;
+
+/** The box around the first line of an element's words. */
+function firstLine(el) {
+  const node = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+  if (!node) return el.getBoundingClientRect();
+  const range = document.createRange();
+  range.setStart(node, node.textContent.length - node.textContent.trimStart().length);
+  range.setEnd(node, node.textContent.trimEnd().length);
+  const box = range.getBoundingClientRect();
+  return box.width ? box : el.getBoundingClientRect();
+}
 
 /** The box around an element's own letters, not the block it sits in. */
 function glyphs(el) {
@@ -134,12 +170,19 @@ function glyphs(el) {
   return box.width ? box : el.getBoundingClientRect();
 }
 
-const PINION = 'M19 41C9 33 -9 30 -31 34C-37 35 -41 38 -43 41L-37 42.2L-40 45.4L-33.6 45.6L-35.6 49.2L-28.6 48.6L-29.6 52.4L-22.4 51.2C-12 52.6 4 53 19 53Z';
-const BARS = 'M-21 39.5C-12 38.4 0 38.6 10 40.6M-25 44.6C-14 43.6 -2 43.8 9 45.6';
+/* The open wing, in two parts that bend at the wrist: the arm, from the shoulder, with its
+   scalloped secondaries; and the hand, with the long primaries spread like fingers. The right
+   wing is the left one turned over. */
+const ARM = 'M19 40C11 35 3 34 -5 35.5L-5 50Q-1 52.6 3 50.6Q7 53.4 11 51.2Q15 54 19 52.5Z';
+const ARM_BARS = 'M-1 43C5 42 11 43 16 45.5M0 47.5C5 47 10 47.6 15 49';
+const HAND = 'M-5 35.5C-17 32.5 -31 32.6 -46 37.6L-40.5 40.4L-45 43.2L-38.4 44L-41.2 47.6L-33.6 47.6L-35.4 51.2L-27.6 50.2L-27.4 53.4L-19.4 51.4C-13.6 51.6 -9 50.8 -5 50Z';
+const HAND_BARS = 'M-38 41.4C-30 40 -20 40.4 -9 42.4M-31 46C-24 45.2 -16 45.4 -9 46.6';
+const turned = (d) => d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${+(64 - Number(x)).toFixed(2)} ${y}`);
+const wing = (side, f) => `<g class="pinion ${side}"><path class="arm" d="${f(ARM)}" /><path class="bars" d="${f(ARM_BARS)}" /><g class="hand"><path d="${f(HAND)}" /><path class="bars" d="${f(HAND_BARS)}" /></g></g>`;
 const SVG = `<svg viewBox="0 0 64 80" focusable="false">
   <g class="frame"><g class="lean">
-  <g class="pinion left"><path d="${PINION}" /><path class="bars" d="${BARS}" /></g>
-  <g class="pinion right"><g transform="matrix(-1 0 0 1 64 0)"><path d="${PINION}" /><path class="bars" d="${BARS}" /></g></g>
+  ${wing('left', (d) => d)}
+  ${wing('right', turned)}
   <g class="body">
     <path class="wing left" d="M16 40C9 46 8 58 14 66C17 62 19 52 19 44Z" />
     <path class="wing right" d="M48 40C55 46 56 58 50 66C47 62 45 52 45 44Z" />
@@ -156,6 +199,7 @@ const SVG = `<svg viewBox="0 0 64 80" focusable="false">
     <path class="skull" d="M15 27C14 18 19 11.5 25 11C29 10.6 35 10.6 39 11C45 11.5 50 18 49 27C48 36 41 41 32 41C23 41 16 36 15 27Z" />
     <g class="face">
     <path class="disc" d="M32 35C30 38 26 39 23 39C17 39 14 34 14.5 28.5C15 23 19 19.5 24 19.5C28 19.5 31 22 32 25C33 22 36 19.5 40 19.5C45 19.5 49 23 49.5 28.5C50 34 47 39 41 39C38 39 34 38 32 35Z" />
+    <path class="brow" d="M18.5 22.5C21 20.5 25 20 28.5 22M45.5 22.5C43 20.5 39 20 35.5 22" />
     <g class="eyes">
       <circle class="iris" cx="24" cy="28.5" r="6" /><circle class="iris" cx="40" cy="28.5" r="6" />
       <g class="pupils"><circle cx="24" cy="28.5" r="3" /><circle cx="40" cy="28.5" r="3" /></g>
@@ -181,8 +225,10 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
   const head = el.querySelector('.head');
   const pupils = el.querySelector('.pupils');
   const [pinL, pinR] = el.querySelectorAll('.pinion');
+  const [handL, handR] = el.querySelectorAll('.pinion .hand');
 
-  let scale = 1.2;
+  let scale = 1.45;
+  let banked = 0;
   let pos = null;              // where its feet are, in screen pixels
   let perch = null;            // { key, at() }: the perch it is on, or the point in the air it is making for
   let scene = null;            // the scene on stage
@@ -213,13 +259,14 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
   function spotOf(sc) {
     if (!sc) return null;
     if (!cache.has(sc)) {
-      const p = PERCHES[sc.id];
+      const wide = PERCHES[sc.id];
+      const p = wide?.narrow && matchMedia('(max-width: 900px)').matches ? wide.narrow : wide;
       const on = p && sc.querySelector(p.on);
       cache.set(sc, on ? { perch: p, on } : { perch: ON_THE_HOUR, on: sc.querySelector('.hour time') });
     }
     const { perch: p, on } = cache.get(sc);
     if (!on) return null;
-    return { key: sc.id, at: () => perchPoint(p.glyphs ? glyphs(on) : on.getBoundingClientRect(), p) };
+    return { key: sc.id, at: () => perchPoint(p.line ? firstLine(on) : p.glyphs ? glyphs(on) : on.getBoundingClientRect(), p) };
   }
   const wanted = () => spotOf(errand && performance.now() < errand.until ? errand.scene : scene);
 
@@ -234,34 +281,46 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
 
   function takeOff(now, to, key, how = {}) {
     const from = edge(pos, to());
-    const dur = (how.seconds ?? flightTime(from, to())) * 1000;
-    flight = { from, to, key, start: now, dur, strokes: how.strokes ?? (dur > 1500 ? 3 : 2), swoop: Boolean(how.swoop), pass: how.pass, then: how.then };
+    const total = how.seconds ?? flightTime(from, to());
+    flight = { from, to, key, start: now, total, beats: how.beats ?? (total > 3 ? 3 : 2), swoop: Boolean(how.swoop), pass: how.pass, then: how.then };
     perch = { key: null, at: () => pos };
     el.classList.add('flying');
     el.classList.remove('flare', 'peer', 'stroked');
   }
 
+  /** The open wings set to a pose, in an owl or its silhouette. */
+  function spread(wings, w) {
+    wings.pinL.style.transform = `rotate(${w.arm.toFixed(1)}deg)`;
+    wings.pinR.style.transform = `rotate(${(-w.arm).toFixed(1)}deg)`;
+    wings.handL.style.transform = `rotate(${w.hand.toFixed(1)}deg) scaleX(${w.reach.toFixed(3)})`;
+    wings.handR.style.transform = `rotate(${(-w.hand).toFixed(1)}deg) scaleX(${w.reach.toFixed(3)})`;
+  }
+  const mine = { pinL, pinR, handL, handR };
+
   function fly(now, dt) {
-    const k = Math.min(1, (now - flight.start) / flight.dur);
+    const t = Math.min(flight.total, (now - flight.start) / 1000);
+    const k = t / flight.total;
     const was = pos;
-    pos = flightPoint(flight.from, flight.to(), flight.swoop ? k : glide(k));
+    pos = flightPoint(flight.from, flight.to(), glide(k));
     const vx = dt > 0 ? (pos.x - was.x) / dt : 0;
-    const wing = flight.swoop ? wingAngle(Math.min(k * 0.6, 0.35), 1) : wingAngle(k, flight.strokes);
-    pinL.style.transform = `rotate(${wing.toFixed(1)}deg)`;
-    pinR.style.transform = `rotate(${(-wing).toFixed(1)}deg)`;
-    frame.style.transform = `rotate(${bank(vx).toFixed(1)}deg)`;
-    el.classList.toggle('flare', !flight.swoop && k > FLARE);
+    const w = wingPose(t, flight.total, flight.beats);
+    spread(mine, w);
+    /* It leans into a turn gently, not at once. */
+    banked += (bank(vx) - banked) * Math.min(1, dt * 3);
+    frame.style.transform = `translateY(${(-w.lift).toFixed(2)}px) rotate(${banked.toFixed(1)}deg)`;
+    el.classList.toggle('flare', t > flight.total - landing(flight.total));
     if (flight.pass && k >= flight.pass.at && !flight.pass.done) { flight.pass.done = true; flight.pass.run(); }
     place();
     if (k < 1) return;
     const done = flight;
     flight = null;
+    banked = 0;
     perch = { key: done.key, at: done.to };
     el.classList.remove('flying', 'flare');
     frame.style.transform = '';
     if (done.swoop) { done.then?.(); return; }
     landedAt = now;
-    flash('landed', 500);
+    flash('landed', 600);
     if (errand && done.key === errand.scene.id) { onBit('errand'); errand = null; }
     done.then?.();
   }
@@ -297,11 +356,10 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
     const m = crossing.moon;
     const p = moonPath(m, k);
     const s = moonSpan(m.r) / SPAN_UNITS;
-    /* Two strokes coming in, a glide across the face, two strokes going. */
-    const wing = k < 0.3 ? 6 + 26 * Math.cos((2 * Math.PI * 2.25 * k) / 0.3) : k < 0.7 ? 5 + 2 * Math.sin(k * 20) : 6 + 26 * Math.cos((2 * Math.PI * 2.25 * (k - 0.7)) / 0.3);
-    const [l, r] = silhouette.querySelectorAll('.pinion');
-    l.style.transform = `rotate(${wing.toFixed(1)}deg)`;
-    r.style.transform = `rotate(${(-wing).toFixed(1)}deg)`;
+    /* Two slow strokes coming in, then wings held out across the face of the moon and away. */
+    const [pl, pr] = silhouette.querySelectorAll('.pinion');
+    const [hl, hr] = silhouette.querySelectorAll('.pinion .hand');
+    spread({ pinL: pl, pinR: pr, handL: hl, handR: hr }, wingPose(k * MOON_SECONDS, MOON_SECONDS, 2, false));
     silhouette.style.transform = `translate3d(${(p.x - 32 * s).toFixed(1)}px, ${(p.y - 46 * s).toFixed(1)}px, 0) scale(${s.toFixed(3)}) rotate(${(-9 + 6 * k).toFixed(1)}deg)`;
     silhouette.style.opacity = String(Math.min(1, k * 8, (1 - k) * 8));
     if (k < 1) return;
@@ -388,9 +446,10 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
       const d = Math.hypot(ff.x - pos.x, ff.y - (pos.y - 30 * scale));
       if (d > 80 && d < 340) {
         const home = perch.at, key = perch.key, aim = { x: ff.x, y: ff.y + 18 };
-        takeOff(now, () => aim, null, { seconds: 0.62, strokes: 1, swoop: true,
-          pass: { at: 0.72, run: () => prey.dodge?.(ff.x - pos.x, ff.y - pos.y) },
-          then: () => takeOff(performance.now(), home, key, { seconds: 0.9, strokes: 2 }) });
+        /* Silent: a glide down at it, talons forward, and a slow flight home. */
+        takeOff(now, () => aim, null, { seconds: 1.5, beats: 0, swoop: true,
+          pass: { at: 0.82, run: () => prey.dodge?.(ff.x - pos.x, ff.y - pos.y) },
+          then: () => takeOff(performance.now(), home, key, { seconds: 2.4, beats: 2 }) });
         return;
       }
     }
@@ -473,8 +532,8 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 
   function resize() {
-    /* Big on a big screen; on a short one, small enough to stand on the first hour clear of the bar. */
-    scale = matchMedia('(min-width: 901px)').matches ? Math.max(0.9, Math.min(1.2, innerHeight / 760)) : 0.84;
+    /* Big enough to be an owl, not a speck: larger on a taller screen. */
+    scale = matchMedia('(min-width: 901px)').matches ? Math.max(1.2, Math.min(1.6, innerHeight / 620)) : 1.05;
     cache.clear();
     if (pos) settle();
   }
@@ -500,8 +559,10 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
       if (!moving() || !pos || away || crossing) { dropNote(found); return; }
       const now = performance.now();
       const to = { x: pos.x < innerWidth / 2 ? innerWidth + 90 : -90, y: innerHeight * 0.22 };
-      takeOff(now, () => to, 'away', { seconds: 2.4, strokes: 3, pass: { at: 0.48, run: () => dropNote(found) } });
+      takeOff(now, () => to, 'away', { seconds: 3.4, beats: 2, pass: { at: 0.5, run: () => dropNote(found) } });
     },
+    /** Where the owl stands on a scene's perch, in screen pixels, for things that point at it. */
+    spotFor(id) { return spotOf(document.getElementById(id))?.at() ?? null; },
     /** Something worth looking at, like a shooting star. */
     lookAt(p) { gaze = { at: p, until: performance.now() + 900 }; },
     /** The page moved: it stays on its perch, which moved with it. */
