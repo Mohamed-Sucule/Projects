@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* assets/media/phones.mjs — the phone screenshots on the case studies and the front page.
 
-     node assets/media/phones.mjs                          Covers, Front Desk and Ember
+     node assets/media/phones.mjs                          Covers, Front Desk, Ember and Tally
      node assets/media/phones.mjs ember                    just the shots whose names start so
      YOUR_PLACE=http://127.0.0.1:4173/ node assets/media/phones.mjs your-place
                                                            Your Place, from its production build
@@ -11,7 +11,8 @@
    Each screen is opened on a 390 x 844 phone at 2x, put into the state worth showing, and saved
    as <name>.webp at 520 x 1125, the size of Flurdle's. Your Place draws real OpenStreetMap tiles
    of Zürich from the copy its tests use (npm run fixtures -w your-place), so no map service is
-   called. The site's navigator is hidden, so the picture is only the project. Development tools
+   called. Tally is shot from its static copy in apps/tally/, in its dark scheme, as its scene is
+   at two in the morning. The site's navigator is hidden, so the picture is only the project. Development tools
    only; the output is committed. */
 
 import { createServer } from 'node:http';
@@ -98,6 +99,31 @@ const SHOTS = [
     await p.getByText(/tracking number/).waitFor({ timeout: 30000 });
     await p.waitForTimeout(400);
   } },
+  /* Tally: the audit circled, a charge opened to its clause, the hidden instruction it caught,
+     a letter approved, and the evals. */
+  { name: 'tally-audit', href: 'apps/tally/index.html', dark: true, setup: async (p) => { await p.waitForTimeout(900); } },
+  { name: 'tally-finding', href: 'apps/tally/index.html', dark: true, setup: async (p) => {
+    await p.locator('button.inv', { hasText: 'SC-6008' }).click();
+    await p.waitForTimeout(800);
+  } },
+  { name: 'tally-hidden', href: 'apps/tally/index.html#docs', dark: true, setup: async (p) => {
+    await p.locator('.doc.flagged').click();
+    await p.locator('.passage.flagged').waitFor();
+    /* the caught passage whole, at the foot of the screen, with as much as fits above it */
+    await p.evaluate(() => {
+      const body = document.querySelector('#drawer-body');
+      const passage = body.querySelector('.passage.flagged');
+      body.scrollTop = passage.offsetTop + passage.offsetHeight - body.clientHeight + 24;
+    });
+    await p.waitForTimeout(700);
+  } },
+  { name: 'tally-letter', href: 'apps/tally/index.html', dark: true, setup: async (p) => {
+    await p.selectOption('select', 'brightwater');
+    await p.evaluate(() => scrollTo(0, document.querySelector('#letters').getBoundingClientRect().top + scrollY - 104));
+    await p.locator('.letter .btn.primary').first().click();
+    await p.waitForTimeout(900);
+  } },
+  { name: 'tally-evals', href: 'apps/tally/index.html#evals', dark: true },
 ];
 
 /* Your Place's map, from the Zürich tiles its tests use. */
@@ -120,7 +146,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 for (const shot of SHOTS) {
   if (only.length && !only.some((o) => shot.name.startsWith(o))) continue;
   if (shot.app === 'your-place' && !process.env.YOUR_PLACE) { console.log(`${shot.name}: skipped, needs YOUR_PLACE=<preview url>`); continue; }
-  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London' });
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-GB', timezoneId: 'Europe/London', colorScheme: shot.dark ? 'dark' : 'light' });
   if (shot.app === 'your-place') await serveTiles(ctx);
   const page = await ctx.newPage();
   await page.goto(shot.app === 'your-place' ? new URL(shot.href, process.env.YOUR_PLACE).href : `${base}/${shot.href}`, { waitUntil: 'load' });

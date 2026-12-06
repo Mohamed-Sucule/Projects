@@ -38,7 +38,7 @@ jobs:
           cache-dependency-path: tally/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - name: Lint
-        run: ruff check app evals tests data
+        run: ruff check app evals tests data scripts
       - name: Unit and API tests (scripted model, no network)
         run: python -m pytest
       - name: Offline evals (audit, retrieval, SQL sandbox, ingestion) must all pass

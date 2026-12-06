@@ -593,6 +593,20 @@ canvas.lightsout { position: fixed; inset: 0; width: 100%; height: 100%; z-index
 .door[data-motif="wheel"] .motif { background: conic-gradient(oklch(.68 .15 0), oklch(.68 .15 60), oklch(.68 .15 120), oklch(.68 .15 180), oklch(.68 .15 240), oklch(.68 .15 300), oklch(.68 .15 360)); opacity: .3; -webkit-mask: radial-gradient(circle at 50% 50%, transparent 32vmin, #000 33vmin, #000 46vmin, transparent 47vmin); mask: radial-gradient(circle at 50% 50%, transparent 32vmin, #000 33vmin, #000 46vmin, transparent 47vmin); }
 .door[data-motif="plan"] .motif { background: radial-gradient(circle, rgba(228, 241, 232, .22) 1.3px, transparent 1.8px) 0 0 / 28px 28px; }
 .door[data-motif="ring"] .motif { background: repeating-radial-gradient(circle at var(--door-x) var(--door-y), transparent 0 46px, rgba(28, 26, 34, .08) 46px 48px); }
+/* Ledger paper: feint lines, a double red rule down the margin, and columns for pounds and pence,
+   with the name ringed in red pen, the way Tally rings the money. On a phone the words fill the
+   width, so the margin moves to the edge and the columns go. */
+.door[data-motif="ledger"] { --margin: 14%; --margin-rule: linear-gradient(to right, transparent calc(var(--margin) - 5px), rgba(255, 145, 123, .55) calc(var(--margin) - 5px) calc(var(--margin) - 4px), transparent calc(var(--margin) - 4px) var(--margin), rgba(255, 145, 123, .55) var(--margin) calc(var(--margin) + 1px), transparent calc(var(--margin) + 1px)); --feint: repeating-linear-gradient(to bottom, transparent 0 39px, rgba(134, 205, 174, .14) 39px 40px); }
+.door[data-motif="ledger"] .motif { background: var(--margin-rule), linear-gradient(to right, transparent 76%, rgba(134, 205, 174, .22) 76% calc(76% + 1px), transparent calc(76% + 1px) 88%, rgba(134, 205, 174, .22) 88% calc(88% + 1px), transparent calc(88% + 1px)), var(--feint); }
+.door[data-motif="ledger"] .name { display: inline-block; position: relative; }
+.door[data-motif="ledger"] .name::after {
+  content: ''; position: absolute; inset: -15% -18% -13% -16%; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 100' preserveAspectRatio='none'%3E%3Cpath d='M153.4 9C93.6 4 28.6 12 13 42 0 68 57.2 92 135.2 91c75.4-1 119.6-17 115.7-47C247 16 182 4 106.6 9' fill='none' stroke='%23ff917b' stroke-width='3' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+@media (max-width: 600px) {
+  .door[data-motif="ledger"] { --margin: 14px; }
+  .door[data-motif="ledger"] .motif { background: var(--margin-rule), var(--feint); }
+}
 
 /* The firefly. */
 .firefly { position: fixed; left: 0; top: 0; z-index: 30; pointer-events: none; opacity: 0; transition: opacity .3s; }
@@ -779,6 +793,24 @@ body { font-family: var(--sans); font-stretch: 100%; }
 .phones .screen:nth-of-type(3) { margin-top: 88px; }
 .phones figcaption { grid-column: 1 / -1; justify-self: start; }
 @media (max-width: 600px) { .phones .screen { border-radius: 12px; } .phones .screen:nth-of-type(2) { margin-top: 22px; } .phones .screen:nth-of-type(3) { margin-top: 44px; } }
+
+/* Tally, at two: the night audit, marked up in the app's own red pen. The money to dispute is
+   ringed and the planted errors are counted off in tally marks, four down and one across, each
+   drawn by hand as the words come up. With motion off they are simply there. */
+#tally { --pen: #ff917b; --pool: rgba(6, 11, 12, .72); }
+.counted { gap: 20px clamp(30px, 3.4vw, 52px); padding-top: 22px; }
+.counted li { gap: 12px; }
+.counted .owed { position: relative; align-self: start; }
+.counted .ring { position: absolute; left: -9%; top: -36%; width: 121%; height: 168%; overflow: visible; pointer-events: none; }
+.counted .marks svg { display: block; width: 4.5em; height: 1.06em; overflow: visible; }
+.counted path { fill: none; stroke: var(--pen); stroke-linecap: round; stroke-linejoin: round; }
+.counted .ring path { stroke-width: 2.2; }
+.counted .marks path { stroke-width: 2.6; }
+/* Each stroke is hidden until its turn, so its round end does not show as a dot before it is drawn. */
+.js[data-motion="on"] .counted path { stroke-dasharray: 1 1; stroke-dashoffset: 1; visibility: hidden; }
+.js[data-motion="on"] .rise.in .counted .ring path { animation: pen 1s .8s cubic-bezier(.55, .1, .3, 1) both; }
+.js[data-motion="on"] .rise.in .counted .marks path { animation: pen .15s calc(1.8s + var(--i) * 80ms) ease-out both; }
+@keyframes pen { from { stroke-dashoffset: 1; visibility: hidden; } to { stroke-dashoffset: 0; visibility: visible; } }
 
 /* The lab, in the storm: prints pinned to the dark. */
 .polaroids a { background: #f3eee4; border-radius: 2px; }

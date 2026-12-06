@@ -21,9 +21,10 @@ const css = read('assets/night.css');
 const home = read('index.html');
 const rule = (sel) => { const i = css.indexOf(`${sel} {`); assert.ok(i >= 0, `no rule for ${sel}`); return css.slice(i, css.indexOf('}', i)); };
 
-/* The night's own hours, read from night.js: each key's minute, and the one with the storm. */
-const keys = [...night.matchAll(/\{ at: (\d+), top: '[^']+', mid: '[^']+', low: '[^']+', stars: [\d.]+, sun: ([\d.]+), moon: [\d.]+, rain: ([\d.]+) \}/g)]
-  .map(([, minute, sun, rain]) => ({ at: Number(minute), sun: Number(sun), rain: Number(rain) }));
+/* The night's own hours, read from night.js: each key's minute, its stars, and the one with the storm. */
+const keys = [...night.matchAll(/\{ at: (\d+), top: '[^']+', mid: '[^']+', low: '[^']+', stars: ([\d.]+), sun: ([\d.]+), moon: [\d.]+, rain: ([\d.]+) \}/g)]
+  .map(([, minute, stars, sun, rain]) => ({ at: Number(minute), stars: Number(stars), sun: Number(sun), rain: Number(rain) }));
+const scenes = (home.match(/<section id="[a-z-]+" class="scene/g) ?? []).length;
 
 test('a table is read in a straight line between its rows, and held past its ends', () => {
   const t = [[0, 0], [10, 1], [30, 0]];
@@ -36,7 +37,7 @@ test('a table is read in a straight line between its rows, and held past its end
 });
 
 test('the cloud and the afterglow are set for every hour of the night, in order', () => {
-  assert.equal(keys.length, 7, 'could not read the seven skies from night.js');
+  assert.equal(keys.length, scenes, `could not read a sky for each of the ${scenes} scenes from night.js`);
   const last = keys[keys.length - 1].at;
   for (const [name, table] of [['COVER', COVER], ['AFTERGLOW', AFTERGLOW]]) {
     assert.equal(table[0][0], 0, `${name} does not start at 21:00`);
@@ -52,7 +53,7 @@ test('the storm is the cloudiest hour, and the stars get a clear sky', () => {
   const most = Math.max(...COVER.map(([, v]) => v));
   assert.close(at(COVER, storm.at), most, 0.05, 'the storm is not the cloudiest hour');
   /* The darkest, starriest hour (01:00) is clearer than nightfall. */
-  const darkest = keys.find((k, i) => keys[i + 1]?.rain === 1).at;
+  const darkest = keys.reduce((a, k) => (k.stars > a.stars ? k : a)).at;
   assert.ok(at(COVER, darkest) < at(COVER, 0) / 2, 'the darkest hour is as cloudy as nightfall');
 });
 

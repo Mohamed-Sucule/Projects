@@ -9,6 +9,11 @@ contracts."*
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Mohamed-Sucule/Projects)
 
+**[Open the static copy on the portfolio](https://mohamed-sucule.github.io/Projects/apps/tally/)**: the audit, the
+letters, the documents and the evals exactly as the app produced them from the demo data, saved as files by
+[`scripts/export_static.py`](scripts/export_static.py). Asking questions needs the app itself and an Anthropic API
+key, so the copy says so instead.
+
 ![The audit view: £1,908.76 in disputed charges across 23 findings](docs/audit.png)
 
 The demo business is a fictional restaurant group, Halden Kitchens Ltd, with eight fictional suppliers. It has 11
@@ -98,7 +103,7 @@ ANTHROPIC_API_KEY=… python -m evals.run --suite qa --limit 10
 Or start the **Tally** workflow by hand in GitHub Actions with *model evals* ticked, after adding an
 `ANTHROPIC_API_KEY` repository secret. Reports land in `reports/`, and the app's Evals tab shows them.
 
-There are also 103 unit and API tests (`python -m pytest`). They run against a scripted stand-in for Claude
+There are also 105 unit and API tests (`python -m pytest`). They run against a scripted stand-in for Claude
 ([`tests/fakes.py`](tests/fakes.py)) and cover:
 
 - the agent loop and the step limit;

@@ -4,8 +4,8 @@
    feel like a door, not a link. Its door opens from where you clicked in the
    project's own colour and pattern (Ember's ember, Your Place's contour lines,
    Flurdle's hexes, the lighthouse's beam, Nightshift's ruled paper, the Room's
-   keyhole, OKLCH Studio's hue wheel, Covers' table plan, Front Desk's ring) with
-   its name across it, and then the project loads behind it.
+   keyhole, OKLCH Studio's hue wheel, Covers' table plan, Front Desk's ring,
+   Tally's ledger) with its name across it, and then the project loads behind it.
 
    It never gets in the way: a click with a modifier key, a middle click, or a
    link that opens elsewhere goes as it always would, and with motion off there
@@ -17,6 +17,7 @@ export const DOORS = {
   'your-place': { bg: '#0e0d16', ink: '#f6c97f', motif: 'contours', line: 'Any place on Earth, as a poster.' },
   covers: { bg: '#0d1714', ink: '#e4f1e8', motif: 'plan', line: 'Saturday, 19:42. Thirty-one bookings.' },
   ember: { bg: '#070504', ink: '#ffcf8a', motif: 'ember', line: 'Your flame is your light and your life.' },
+  tally: { bg: '#121512', ink: '#ecebe3', motif: 'ledger', line: '285 invoices, each checked against its contract.' },
 };
 
 /** Whether a click on a link should open the door, or go as it always would. */

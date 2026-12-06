@@ -55,6 +55,7 @@ const KEYS = [
   { at: 120, top: '#080c1c', mid: '#111833', low: '#2b2236', stars: 0.6, sun: 0, moon: 0.7, rain: 0 },
   { at: 180, top: '#070a18', mid: '#0e1328', low: '#1a1c33', stars: 0.9, sun: 0, moon: 1, rain: 0 },
   { at: 240, top: '#04050c', mid: '#080a14', low: '#0f0f1b', stars: 1, sun: 0, moon: 0.5, rain: 0 },
+  { at: 300, top: '#05080a', mid: '#0a1112', low: '#121c1a', stars: 0.7, sun: 0, moon: 0.3, rain: 0 },
   { at: 360, top: '#070b16', mid: '#0e1526', low: '#182032', stars: 0.2, sun: 0, moon: 0.1, rain: 1 },
   { at: 480, top: '#0a0f24', mid: '#151d3a', low: '#262b50', stars: 0.85, sun: 0, moon: 0.8, rain: 0 },
 ];

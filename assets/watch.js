@@ -26,7 +26,7 @@ export const FINDS = [
   { id: 'sound', title: 'Listened to the night', hint: 'The night has a sound, if you ask for it.',
     how: 'Nothing is a recording. Wind and rain are a second of noise through moving filters, the crickets and the far-off owl are oscillators, and each lamp on the wire is a note of one pentatonic scale, so any run along it sounds right.' },
   { id: 'morning', title: 'Stayed up all night', hint: 'Stay until five.',
-    how: 'The sky has seven keyframes, one for each hour on the wire and every one of them after dark, mixed in OKLab between them so that one blue never passes through grey on its way to the next.' },
+    how: 'The sky has eight keyframes, one for each hour on the wire and every one of them after dark, mixed in OKLab between them so that one blue never passes through grey on its way to the next.' },
 ];
 export const WORKSHOP_AT = 3;
 export const LETTER_AT = 5;

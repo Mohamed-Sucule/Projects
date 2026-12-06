@@ -3,7 +3,7 @@
 I design product interfaces and build them to production. Five years building web applications at Capgemini
 (Software Engineer, SC cleared) and SynchrTrade, in React and TypeScript. Birmingham, UK.
 
-This repository is my portfolio: four case studies, a lab of smaller experiments, and the write-ups behind them.
+This repository is my portfolio: five case studies, a lab of smaller experiments, and the write-ups behind them.
 
 **[Portfolio](https://mohamed-sucule.github.io/Projects/)** ·
 **[CV (PDF)](https://mohamed-sucule.github.io/Projects/cv/Mohamed-Sucule-CV.pdf)** ·
@@ -18,6 +18,7 @@ This repository is my portfolio: four case studies, a lab of smaller experiments
 | **Your Place** | Any place on Earth as a print-ready map poster, drawn in the browser from vector tiles. The first poster went from 41.7 s to 0.39 s. React, TypeScript, Web Workers. | [Read](https://mohamed-sucule.github.io/Projects/work/your-place/) | [Make one](your-place/) |
 | **Covers** | A restaurant floor plan and booking system that opens mid-service, where every refusal says why and offers a way forward. With **Front Desk**, a receptionist that books against the same plan: a tested parser first, a small on-device model second. | [Read](https://mohamed-sucule.github.io/Projects/work/covers/) | [Covers](apps/covers/) · [Front Desk](apps/frontdesk/) |
 | **Ember** | An action game in the dark where your light is your life, with tests that play the whole game and fail if any blow gives less than 0.3 s of warning. Canvas 2D, Web Audio, no asset files. | [Read](https://mohamed-sucule.github.io/Projects/work/ember/) | [Play](play/ember/) |
+| **Tally** | An AI accounts-payable analyst. Claude reads a business's supplier contracts into terms, each quote checked against the source; plain code checks every invoice against them and finds all 23 planted billing errors to the penny; a person approves every dispute letter. Python, FastAPI, SQLite, the Claude API. | [Read](https://mohamed-sucule.github.io/Projects/work/tally/) | [A static copy](apps/tally/) · [The app](tally/) |
 
 ## Lab
 
@@ -34,9 +35,9 @@ Write-ups: [Designing Fireline](writing/designing-fireline/) · [From 41.7 secon
 ## The site itself
 
 **One night, from 21:00 to five.** The front page is a night that passes as you scroll, dark all the way
-through: nightfall, the four case studies (Flurdle first), the lab in a storm in the small hours, and who I
+through: nightfall, the five case studies (Flurdle first), the lab in a storm in the small hours, and who I
 am before first light. [`assets/night.js`](assets/night.js) turns the scroll position into a time and mixes
-the sky's seven keyframes in OKLab; [`assets/clouds.js`](assets/clouds.js) paints real clouds on the graphics
+the sky's eight keyframes in OKLab; [`assets/clouds.js`](assets/clouds.js) paints real clouds on the graphics
 card, silvered by the moon; the index is a wire of lamps, one per hour.
 
 **An owl works nights.** [`assets/owl.js`](assets/owl.js) is one owl that lives in the scenery: each scene has a
@@ -105,7 +106,7 @@ assets/watch.js           the night watch: the log of what you find, and how eac
 assets/xray.js            the workshop: the page marked up in red pencil while it runs (fetched when opened)
 assets/sound.js           the night's sound, made as it plays (fetched when turned on)
 assets/doors.js · lights.js · firefly.js   the doors into the projects, the cord, the firefly
-work/<case>/              the four case studies
+work/<case>/              the five case studies
 lab/                      the lab
 assets/site.css           the reading pages' look
 shared/atlas.js           the catalogue: the case studies and the lab, in order
@@ -114,6 +115,7 @@ cells/ · your-place/ · your-sky/     React + TypeScript apps
 shop/                     Your Place's print shop, a concept: its server runs in the browser
 apps/covers/              the rules (schedule.js), re-planning (optimise.js), the floor
 apps/frontdesk/           the parser, its held-out evaluation, and the interface
+tally/                    Tally: FastAPI, SQLite and Claude, with its evals (apps/tally/ is its static copy)
 play/ember/               the engine, the renderer and the score, DOM-free where it counts
 cv/                       the CV page, and build.mjs, which prints it to PDF and Word
 tests/run.mjs             the site's test suite: no framework, no install
@@ -135,7 +137,9 @@ against each.
 
 [Tally](tally/) is a full AI application with a Python backend: it reads supplier contracts and the accounts,
 answers questions with Claude using tools and checked citations, and audits every invoice against the contract.
-It calls a paid API, so it is not hosted publicly; it runs locally or in Docker with one command.
+It calls a paid API, so the site has a static copy of it instead ([`apps/tally/`](apps/tally/), made by
+[`tally/scripts/export_static.py`](tally/scripts/export_static.py)): the audit, the documents and the letters as
+they are with no key set, and no questions. The whole app runs locally or in Docker with one command.
 
 Earlier experiments that are no longer on the site were removed from it on 29 November 2026. They are in the
 history, last whole at commit `632e6bf`.

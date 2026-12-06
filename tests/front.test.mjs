@@ -2,10 +2,10 @@
    lineup.
 
    The front page is one night, from 21:00 to 05:00, dark all the way through,
-   with a scene for each hour: nightfall, the four case studies (Flurdle first),
+   with a scene for each hour: nightfall, the five case studies (Flurdle first),
    the lab in the small hours, and who I am before first light. Its hours are
    written in four places: the scenes, the index on the wire, the clock, and the
-   sky's colours in assets/night.js. The day a scene moves, one of the four will
+   sky's colours in assets/night.js. The day a scene moves, one of those four will
    be forgotten, so they are checked against each other here, along with the
    numbers and counts a person reads with nothing beside them to check against. */
 
@@ -22,7 +22,7 @@ const cv = read('cv/index.html');
 const script = read('assets/night.js');
 
 const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
-const CASES = ['flurdle', 'your-place', 'covers', 'ember'];
+const CASES = ['flurdle', 'your-place', 'covers', 'ember', 'tally'];
 const START = 21 * 60;
 
 const scenes = [...home.matchAll(/<section id="([a-z-]+)" class="scene[^"]*" data-at="(\d+)" data-hour="(\d\d:\d\d)" data-name="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g)]
@@ -31,7 +31,7 @@ const scene = (id) => scenes.find((s) => s.id === id);
 const section = (id) => SECTIONS.find((s) => s.id === id);
 const entry = (id) => ATLAS.find((e) => e.id === id);
 
-test('the night is in order: nightfall, the four case studies with Flurdle first, the lab, then me', () => {
+test('the night is in order: nightfall, the five case studies with Flurdle first, the lab, then me', () => {
   assert.ok(scenes.length > 0, 'found no scenes');
   for (let i = 1; i < scenes.length; i++) assert.ok(scenes[i].at > scenes[i - 1].at, `${scenes[i].id} comes before ${scenes[i - 1].id} in the night`);
   assert.deep(scenes.map((s) => s.id), ['nightfall', ...CASES, 'small-hours', 'first-light']);
@@ -96,7 +96,7 @@ test('it is dark all night: no sun, no bright dawn, a moon, and one storm', () =
 });
 
 test('every project scene shows itself on a phone too, as Flurdle’s does', () => {
-  for (const id of ['your-place', 'covers', 'ember']) {
+  for (const id of ['your-place', 'covers', 'ember', 'tally']) {
     const strip = scene(id).html.match(/<div class="strip">([\s\S]*?)<\/div>/);
     assert.ok(strip, `${id} has no row of phone screens`);
     const shots = [...strip[1].matchAll(/<img src="([^"]+)"/g)].map((m) => m[1]);
@@ -120,6 +120,24 @@ test('the first screen counts the work, and its short way round goes to the work
   assert.ok(picks.length >= 2, 'the short way round names fewer than two pieces');
   assert.equal(picks[0], 'flurdle', 'the short way round does not start with Flurdle');
   for (const id of picks) assert.ok(CASES.includes(id), `the short way round goes to ${id}, which is not a case study`);
+});
+
+test('Tally’s numbers are the ones its audit found: on the front page, in its case study and in the copy of the app', () => {
+  const data = (f) => JSON.parse(read(`apps/tally/data/${f}.json`));
+  const [run] = data('audit-runs');
+  const audit = data('evals').audit_reference;
+  const html = scene('tally').html;
+  const study = read('work/tally/index.html');
+  const money = `£${run.summary.total.toLocaleString('en-GB', { minimumFractionDigits: 2 })}`;
+  assert.equal(run.summary.total, audit.metrics.planted_total, 'the money the audit found is not the money that was planted');
+  assert.ok(html.includes(`<b class="owed">${money}`), `the front page does not ring the ${money} the audit found`);
+  assert.ok(study.includes(money), `the case study does not give the ${money} the audit found`);
+  assert.ok(html.includes(`in ${data('meta').books.invoices} invoices`), 'the front page miscounts the invoices');
+  /* One stroke for each error found: four down and one across, and so on. */
+  const strokes = (html.match(/<b class="marks">[\s\S]*?<\/b>/)?.[0].match(/<path /g) ?? []).length;
+  assert.equal(strokes, audit.passed, `the tally marks count ${strokes}; the audit found ${audit.passed}`);
+  assert.ok(html.includes(`${audit.passed} of ${audit.total} planted errors found`), 'the front page miscounts the planted errors');
+  assert.ok(study.includes(`<b>${audit.passed} / ${audit.total}</b>`), 'the case study miscounts the planted errors');
 });
 
 test('the line under the name is a title, not a CV', () => {
