@@ -3,8 +3,9 @@
    One owl keeps the front page company through the night, as part of it rather than stuck on
    the glass in front of it. Each scene has a perch in its scenery (PERCHES): the clock at
    nightfall, the top of Flurdle's third phone, the corner of the Zürich print, the top edge of
-   the Covers and Ember recordings, a print in the lab, the paper at five. The owl stands on it
-   and scrolls away with it, like anything else on the page.
+   the Covers recording, Ember's phones, the top edge of Tally's recording, a print in the lab,
+   the paper at five. The owl stands on it and scrolls away with it, like anything else on the
+   page.
 
    It flies in when the page opens, and wherever the reader stops it makes for the perch they can
    see: the scene on stage's, or, while that one is out of sight, the one beside it that is in
@@ -49,6 +50,8 @@ export const PERCHES = {
   /* Ember's dark comes on with its recording in the middle of the screen, so the owl waits for it on
      the phones underneath, where the dark reaches it. */
   ember: { on: '.strip .screen:nth-child(2)', x: 0.5 },
+  /* Tally's recording runs off the left of the page, so the owl stands at the end of it nearest the words. */
+  tally: { on: '.frame .screen', x: 0.86 },
   'small-hours': { on: '.polaroids li:first-child a', x: 0.36 },
   /* At five it sleeps on the clock. */
   'first-light': { on: '.hour time', glyphs: true },

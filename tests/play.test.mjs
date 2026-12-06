@@ -25,10 +25,10 @@ const rule = (sel) => { const i = css.indexOf(sel); assert.ok(i >= 0, `no rule f
 
 test('the wire is tuned: a pentatonic scale from D, rising from nightfall to five', () => {
   assert.ok(Math.abs(wireNote(0) - 293.66) < 0.01, 'the first hour is not a D');
-  const steps = Array.from({ length: 7 }, (_, i) => Math.round(12 * Math.log2(wireNote(i) / wireNote(0))));
-  assert.deep(steps, [0, 2, 4, 7, 9, 12, 14]);
+  const steps = Array.from({ length: 8 }, (_, i) => Math.round(12 * Math.log2(wireNote(i) / wireNote(0))));
+  assert.deep(steps, [0, 2, 4, 7, 9, 12, 14, 16]);
   const lamps = (home.match(/<li><a href="#[\w-]+"><time>/g) ?? []).length;
-  assert.equal(lamps, 7, `the wire has ${lamps} hours, and the scale is written for seven`);
+  assert.equal(lamps, 8, `the wire has ${lamps} hours, and the scale is written for eight`);
 });
 
 test('the night sounds like its hour', () => {

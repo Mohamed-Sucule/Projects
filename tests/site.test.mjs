@@ -18,9 +18,9 @@ const read = (f) => readFileSync(join(root, f), 'utf8');
 const lab = read('lab/index.html');
 const css = read('assets/site.css');
 const js = read('assets/site.js');
-const PAGES = ['lab/index.html', ...['flurdle', 'your-place', 'covers', 'ember'].map((id) => `work/${id}/index.html`)];
+const PAGES = ['lab/index.html', ...['flurdle', 'your-place', 'covers', 'ember', 'tally'].map((id) => `work/${id}/index.html`)];
 const section = (id) => SECTIONS.find((s) => s.id === id);
-const CASES = ['flurdle', 'your-place', 'covers', 'ember'];
+const CASES = ['flurdle', 'your-place', 'covers', 'ember', 'tally'];
 const caseOf = (id) => read(`work/${id}/index.html`);
 
 test('each case study is whole: what it is, the decisions, and the way to the live thing', () => {

@@ -43,7 +43,7 @@
 </main>
 <script type="module">
   /* Old links still find their way. A case study at work/<id>/ that is not
-     one of the four goes to that project itself; anything else goes to the
+     one of the case studies goes to that project itself; anything else goes to the
      front page, or to the lab if it was one of the experiments. */
   const root = location.pathname.startsWith('/Projects/') ? '/Projects/' : '/';
   const path = location.pathname.slice(root.length);
