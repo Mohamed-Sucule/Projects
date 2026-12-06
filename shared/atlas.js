@@ -97,6 +97,18 @@ export const EVERYTHING = [
            'client work', 'product', 'business', 'automation', 'customer service', 'startup',
            'book a table', 'impressive', 'best'],
   },
+  {
+    id: 'tally', title: 'Tally', href: 'apps/tally/index.html',
+    kind: 'ai', depth: 'study', minutes: 6,
+    blurb: 'An AI accounts-payable analyst. It reads supplier contracts and the accounts, answers '
+         + 'questions with checked citations, and audits every invoice against its contract.',
+    hook: 'Open the £1,908.76 it found, and the hidden instruction it would not follow.',
+    tags: ['ai', 'llm', 'claude', 'agent', 'ai agent', 'tool use', 'rag', 'retrieval', 'citations',
+           'evals', 'evaluation', 'prompt injection', 'security', 'guardrails', 'human in the loop',
+           'finance', 'accounts payable', 'invoices', 'invoice', 'audit', 'contracts', 'procurement',
+           'suppliers', 'business', 'automation', 'back office', 'python', 'fastapi', 'sqlite',
+           'client work', 'product', 'serious', 'new'],
+  },
 
 
 
@@ -206,11 +218,11 @@ export const EVERYTHING = [
   },
 ];
 
-/* The lineup, section by section, in the order the site shows it: the four
+/* The lineup, section by section, in the order the site shows it: the five
    case studies on the front page (Front Desk lives inside Covers' case study),
    then the lab. */
 export const SECTIONS = [
-  { id: 'work', title: 'Selected work', ids: ['flurdle', 'your-place', 'covers', 'frontdesk', 'ember'] },
+  { id: 'work', title: 'Selected work', ids: ['flurdle', 'your-place', 'covers', 'frontdesk', 'ember', 'tally'] },
   { id: 'lab', title: 'Lab', ids: ['oklch-studio', 'cells', 'your-sky', 'lamplighter', 'room', 'nightshift', 'mercury', 'island', 'beats'] },
 ];
 

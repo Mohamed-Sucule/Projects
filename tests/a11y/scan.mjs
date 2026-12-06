@@ -9,7 +9,8 @@
    The site is served from this checkout by a small static server, so the scan
    needs nothing but Playwright and axe (installed at the root by npm ci). Your
    Place, Your Sky and Cells are left out: they are built at deploy time and their
-   own end-to-end suites run axe against the production build. */
+   own end-to-end suites run axe against the production build. So is tally/, the
+   server Tally runs on; its static copy in apps/tally/ is scanned like any page. */
 
 import { createServer } from 'node:http';
 import { readFile, readdir, stat } from 'node:fs/promises';
@@ -20,7 +21,8 @@ import AxeBuilder from '@axe-core/playwright';
 
 const root = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 const only = process.argv[2];
-const SKIP = new Set(['node_modules', '.git', 'tally', 'your-place', 'your-sky', 'cells', 'packages', 'tests', 'dist']);
+const SKIP = new Set(['node_modules', '.git', 'tests', 'dist']);
+const SKIP_AT_ROOT = new Set(['tally', 'your-place', 'your-sky', 'cells', 'packages']);
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript',
   '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png',
@@ -31,7 +33,7 @@ const TYPES = {
 async function pages(dir) {
   const out = [];
   for (const name of await readdir(dir)) {
-    if (SKIP.has(name) || name.startsWith('.')) continue;
+    if (SKIP.has(name) || (dir === root && SKIP_AT_ROOT.has(name)) || name.startsWith('.')) continue;
     const p = join(dir, name);
     const s = await stat(p);
     if (s.isDirectory()) out.push(...(await pages(p)));

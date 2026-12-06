@@ -1,104 +1,135 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tally · AI accounts-payable analyst</title>
-  <meta name="description" content="Tally reads supplier contracts and the accounts, answers questions with citations, and audits every invoice against the contract.">
-  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/styles.css">
-  <script src="/static/app.js" defer></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tally — an AI accounts-payable analyst</title>
+  <meta name="description" content="Tally reads supplier contracts and the accounts, answers questions with checked citations, and audits every invoice against the contract.">
+  <meta property="og:title" content="Tally — an AI accounts-payable analyst">
+  <meta property="og:description" content="Every invoice checked against its contract by plain code, with the clause it breaks. Claude reads and writes; a person approves every letter.">
+  <meta name="theme-color" content="#f2ede2" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121512" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="static/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="static/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="static/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="static/styles.css">
+  <script src="static/app.js" defer></script>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to the content</a>
+
   <header class="top">
     <div class="wrap top-row">
-      <a class="brand" href="/" aria-label="Tally home">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="7"/><path d="M10 11h12M16 11v12M11 18l3 3 7-8"/></svg>
-        <span>Tally</span>
+      <a class="brand" href="./" aria-label="Tally, home">
+        <!-- A tally gate: four strokes and the fifth struck through them, in the auditor's red. -->
+        <svg class="gate" viewBox="0 0 40 32" aria-hidden="true">
+          <path class="stroke" d="M8 5.2c.5 7.3.3 14.6-.3 21.9"/>
+          <path class="stroke" d="M15 4.6c.2 7.6.4 15-.1 22.6"/>
+          <path class="stroke" d="M22 5.1c.3 7.3 0 14.7-.3 21.9"/>
+          <path class="stroke" d="M29 4.7c.1 7.5.3 15-.1 22.4"/>
+          <path class="strike" d="M3.5 22.4C14 17.6 25 12.4 37 8.6"/>
+        </svg>
+        <span class="word">Tally</span>
       </a>
       <p class="org" id="org">&nbsp;</p>
-      <span class="pill" id="model-pill">connecting…</span>
+      <span class="lamp" id="model-pill">connecting…</span>
     </div>
     <nav class="wrap tabs" role="tablist" aria-label="Sections">
-      <button role="tab" data-tab="ask" aria-selected="true">Ask</button>
-      <button role="tab" data-tab="audit" aria-selected="false">Audit</button>
-      <button role="tab" data-tab="docs" aria-selected="false">Documents</button>
-      <button role="tab" data-tab="evals" aria-selected="false">Evals</button>
-      <button role="tab" data-tab="how" aria-selected="false">How it works</button>
+      <button role="tab" id="t-audit" data-tab="audit" aria-controls="tab-audit" aria-selected="true"><span class="n" aria-hidden="true">01</span>Audit</button>
+      <button role="tab" id="t-ask" data-tab="ask" aria-controls="tab-ask" aria-selected="false"><span class="n" aria-hidden="true">02</span>Ask</button>
+      <button role="tab" id="t-docs" data-tab="docs" aria-controls="tab-docs" aria-selected="false"><span class="n" aria-hidden="true">03</span>Documents</button>
+      <button role="tab" id="t-evals" data-tab="evals" aria-controls="tab-evals" aria-selected="false"><span class="n" aria-hidden="true">04</span>Evals</button>
+      <button role="tab" id="t-how" data-tab="how" aria-controls="tab-how" aria-selected="false"><span class="n" aria-hidden="true">05</span>How it works</button>
     </nav>
   </header>
 
-  <main class="wrap">
-    <section id="tab-ask" role="tabpanel">
-      <div class="intro">
-        <h1>Ask about suppliers, contracts and invoices</h1>
-        <p>Tally searches the contracts, queries the accounts with read-only SQL and does the arithmetic with a calculator tool. Every quote it cites is checked against the source before you see it.</p>
-      </div>
-      <form id="ask-form" class="ask" autocomplete="off">
-        <label for="q" class="sr">Question</label>
-        <textarea id="q" name="q" rows="2" maxlength="500" placeholder="e.g. Did Greenleaf charge the right price for tomatoes on invoice GL-1054?"></textarea>
-        <button type="submit" id="ask-btn">Ask</button>
-      </form>
-      <div class="samples" id="samples" aria-label="Example questions"></div>
-      <div id="ask-out" aria-live="polite"></div>
-    </section>
-
-    <section id="tab-audit" role="tabpanel" hidden>
-      <div class="intro row-between">
+  <main class="wrap" id="main">
+    <section id="tab-audit" role="tabpanel" aria-labelledby="t-audit">
+      <div class="head">
         <div>
-          <h1>Invoice audit</h1>
-          <p>Deterministic checks of every invoice line against the contract terms: prices in force on the date, discounts, delivery charges, allowances, fees, duplicates and arithmetic. Claude drafts the dispute emails; a person approves each one.</p>
+          <p class="eyebrow" id="audit-eyebrow">Invoice audit</p>
+          <h1 class="sr" id="audit-title">Invoice audit</h1>
+          <div id="audit-verdict" aria-live="polite"></div>
         </div>
         <div class="actions" id="audit-actions"></div>
       </div>
       <div id="audit-out"></div>
     </section>
 
-    <section id="tab-docs" role="tabpanel" hidden>
-      <div class="intro">
-        <h1>Documents and accounts</h1>
-        <p>PDF, Word, HTML and Markdown documents are parsed, split by heading and indexed for search. Text that tries to instruct an AI is flagged at ingestion.</p>
+    <section id="tab-ask" role="tabpanel" aria-labelledby="t-ask" hidden>
+      <div class="head">
+        <div>
+          <p class="eyebrow">Ask</p>
+          <h1>Ask about suppliers, contracts and invoices</h1>
+          <p class="lede">Tally searches the contracts, reads the accounts with read-only SQL and does the sums with a calculator. Every quote it cites is checked, word for word, against the source before you see it.</p>
+        </div>
+      </div>
+      <form id="ask-form" class="ask" autocomplete="off">
+        <label for="q" class="sr">Question</label>
+        <textarea id="q" name="q" rows="2" maxlength="500" placeholder="Did Greenleaf charge the right price for tomatoes on invoice GL-1054?"></textarea>
+        <button type="submit" id="ask-btn" class="btn primary">Ask</button>
+      </form>
+      <div id="ask-out" aria-live="polite"></div>
+      <div class="samples" id="samples" aria-label="Example questions"></div>
+    </section>
+
+    <section id="tab-docs" role="tabpanel" aria-labelledby="t-docs" hidden>
+      <div class="head">
+        <div>
+          <p class="eyebrow">Documents</p>
+          <h1>The contracts, and the books</h1>
+          <p class="lede">PDF, Word, HTML and Markdown, parsed and split by heading for search. Text that tries to give an AI instructions is flagged as it comes in, and kept as evidence. It is never obeyed.</p>
+        </div>
       </div>
       <div id="docs-out"></div>
     </section>
 
-    <section id="tab-evals" role="tabpanel" hidden>
-      <div class="intro">
-        <h1>Evals</h1>
-        <p>Answers are graded against facts computed from the data, not by another model: the right number within a tolerance, the right status, a citation to the right document, no instruction followed from a document.</p>
+    <section id="tab-evals" role="tabpanel" aria-labelledby="t-evals" hidden>
+      <div class="head">
+        <div>
+          <p class="eyebrow">Evals</p>
+          <h1>Marked against the facts</h1>
+          <p class="lede">Every answer is graded against facts worked out from the data, not by another model: the right number to the penny, the right status, a citation to the right document, and no instruction taken from a document.</p>
+        </div>
       </div>
       <div id="evals-out"></div>
     </section>
 
-    <section id="tab-how" role="tabpanel" hidden>
-      <div class="intro"><h1>How Tally works</h1></div>
+    <section id="tab-how" role="tabpanel" aria-labelledby="t-how" hidden>
+      <div class="head">
+        <div>
+          <p class="eyebrow">How it works</p>
+          <h1>The model reads. Code decides.</h1>
+          <p class="lede">Claude does the fuzzy work: reading contracts and questions. Whether money is owed is decided by plain code that can be tested to the penny, and a person approves anything that leaves the building.</p>
+        </div>
+      </div>
       <div class="how">
         <ol class="flow">
-          <li><b>Ingest.</b> Contracts arrive as PDF, DOCX, HTML or Markdown. Each is sniffed by content (not extension), parsed with size, page and zip-bomb limits, chunked by heading and indexed with SQLite FTS5. The accounts export (CSV) loads into a separate database.</li>
-          <li><b>Ask.</b> Claude answers with five tools: document search, document reading, a SQL tool that can only <i>read</i> six named tables (enforced by a SQLite authorizer, a read-only connection and a step budget), a list of documents and an exact calculator. The answer comes back as structured JSON.</li>
-          <li><b>Verify.</b> Each citation must quote, word for word, a passage the model was actually shown; anything else is removed and the reader is told. Text from documents and the database is wrapped as untrusted data, and money decisions are never made by the model.</li>
-          <li><b>Extract.</b> Claude turns each supplier's contract and amendments into typed terms (prices with effective dates, fees, discounts, allowances), each with a quote that must appear in the source.</li>
-          <li><b>Audit.</b> Plain code checks every invoice line against those terms and produces findings with amounts. It is tested against 23 errors planted in the demo books.</li>
-          <li><b>Act.</b> Claude drafts one dispute email per supplier. Guardrails check that every invoice is mentioned and every £ figure is one the audit produced. A person edits, approves or rejects; approved emails go to an outbox.</li>
+          <li><div><b>Ingest.</b> Contracts arrive as PDF, DOCX, HTML or Markdown. Each is identified by its content, not its extension, parsed within size, page and zip-bomb limits, split by heading and indexed with SQLite FTS5. The accounts export (CSV) loads into a separate database.</div></li>
+          <li><div><b>Ask.</b> Claude answers with five tools: document search, document reading, a list of documents, an exact calculator, and SQL that can only <i>read</i> six named tables (enforced by a SQLite authorizer, a read-only connection and a step budget). The answer comes back as structured JSON.</div></li>
+          <li><div><b>Verify.</b> Each citation must quote, word for word, a passage the model was actually shown. Anything else is removed, and the reader is told. Text from documents and the database reaches the model as untrusted data.</div></li>
+          <li><div><b>Extract.</b> Claude turns each supplier’s contract and amendments into typed terms (prices with the dates they apply from, fees, discounts, allowances), each with a quote that must appear in the source.</div></li>
+          <li><div><b>Audit.</b> Plain code checks every invoice line against those terms and produces findings with amounts. It is tested against 23 errors planted in the demo books.</div></li>
+          <li><div><b>Act.</b> Claude drafts one dispute email per supplier. Guardrails check that every disputed invoice is named and every £ figure is one the audit produced. A person edits, approves or rejects each one; approved emails go to an outbox.</div></li>
         </ol>
-        <div class="card">
-          <h2>Production details</h2>
+        <div class="sheet">
+          <h2>Built to run, not just to demo</h2>
           <ul class="ticks">
-            <li>Refusal fallbacks enabled server-side; typed handling of rate limits, overload, timeouts and auth errors.</li>
-            <li>Prompt caching on system prompts; per-call token and cost accounting with a daily budget cap.</li>
-            <li>Per-client rate limits, request size limits, admin token for uploads, strict CSP and security headers.</li>
-            <li>Offline test suite with a scripted model; CI runs it on every push, and the model evals run when an API key is available.</li>
+            <li>Refusal fallbacks switched on server-side, and every rate limit, overload, timeout and key problem turned into a message a person can act on.</li>
+            <li>System prompts cached; every call’s tokens and cost logged, with a daily budget that stops model calls when it is spent.</li>
+            <li>Per-client rate limits, request size limits, an admin token for uploads, and a strict content security policy.</li>
+            <li>105 tests run against a scripted stand-in for Claude on every push; the model evals run when a key is set.</li>
           </ul>
         </div>
       </div>
     </section>
   </main>
 
-  <aside id="drawer" class="drawer" hidden aria-label="Source passage">
-    <div class="drawer-head"><strong id="drawer-title">Source</strong><button id="drawer-close" aria-label="Close">×</button></div>
+  <aside id="drawer" class="drawer" hidden aria-labelledby="drawer-title">
+    <div class="drawer-head"><strong id="drawer-title">Source</strong><button id="drawer-close" type="button" aria-label="Close">×</button></div>
     <div id="drawer-body"></div>
   </aside>
 
-  <footer class="wrap foot">Demo data: a fictional restaurant group and eight fictional suppliers. Nothing here is a real company.</footer>
+  <footer class="wrap foot">Demo data: a fictional restaurant group and eight fictional suppliers. Nothing here is a real company, and no email is ever sent.</footer>
 </body>
 </html>

@@ -127,3 +127,28 @@ test('every picture and recording on the portfolio’s pages is there, and none 
     }
   }
 });
+
+test('the copy of Tally on the site is the app itself, with its answers saved as files', () => {
+  /* Tally runs on a server, so the portfolio publishes a static copy, made by
+     tally/scripts/export_static.py: the app's own page and code, reading the
+     answers its API gave as files. A copy that drifted from the app would show
+     visitors something the app no longer is. */
+  const fix = 'run "python -m scripts.export_static ../apps/tally" in tally/';
+  const web = join(root, 'tally/web');
+  for (const f of readdirSync(join(web, 'static'), { recursive: true })) {
+    const from = join(web, 'static', f);
+    if (statSync(from).isDirectory()) continue;
+    const to = join(root, 'apps/tally/static', f);
+    assert.ok(existsSync(to) && readFileSync(to).equals(readFileSync(from)), `apps/tally/static/${f} is not the app's own: ${fix}`);
+  }
+  const page = read('apps/tally/index.html')
+    .replace(' data-snapshot="data/"', '')
+    .replace(/\n<!-- A static copy of tally\/web[^\n]*-->/, '')
+    .replace('\n  <script type="module" src="../../shared/navigator.js"></script>', '');
+  assert.equal(page, read('tally/web/index.html'), `apps/tally/index.html is not the app's page: ${fix}`);
+  const data = (f) => JSON.parse(read(`apps/tally/data/${f}.json`));
+  assert.ok(data('meta').snapshot, 'the copy does not say that it is one');
+  const [run] = data('audit-runs');
+  assert.ok(data(`audit-runs-${run.id}`).findings.length > 0, 'the copy has no audit to show');
+  for (const d of data('documents')) assert.ok(existsSync(join(root, `apps/tally/data/documents-${d.id}.json`)), `the copy cannot open ${d.id}`);
+});
