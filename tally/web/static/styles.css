@@ -172,8 +172,10 @@ main.wrap { padding-top: 34px; padding-bottom: 56px; min-height: 72vh; }
   font: 400 clamp(3.6rem, 9.4vw, 6.4rem)/.95 var(--serif); letter-spacing: -.02em; font-variant-numeric: lining-nums tabular-nums;
 }
 .sum .ring { position: absolute; left: -4%; top: -16%; width: 108%; height: 128%; overflow: visible; pointer-events: none; }
-.sum .ring path { fill: none; stroke: var(--red); stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.sum .ring path { fill: none; stroke: var(--red); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
 .sum.drawn .ring path { animation: draw .95s cubic-bezier(.55, .1, .3, 1) forwards; }
+/* until it is drawn, not even the dot a round cap leaves at the start of an empty dash */
+.sum:not(.drawn):not(.still) .ring { visibility: hidden; }
 .sum.still .ring path { stroke-dashoffset: 0; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .verdict .to { font: italic 400 clamp(1.5rem, 3.1vw, 2.2rem)/1.1 var(--serif); color: var(--ink-2); }
@@ -455,6 +457,7 @@ table.plain td.fail { color: var(--red); font-weight: 600; }
   .head .actions { width: 100%; }
   .head .actions .btn { flex: 1; }
   .verdict .to { width: 100%; margin-top: 2px; }
+  .sum .ring path { stroke-width: 2.8; }
   .tallies { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 22px; }
   .tallies > div { padding: 12px 10px 11px 0; }
   .tallies > div + div { padding-left: 0; border-left: 0; }

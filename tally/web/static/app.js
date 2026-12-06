@@ -394,9 +394,10 @@ async function startRun(source) {
 
 // A hand-drawn loop of red pen around the total. It overshoots where it started, as a pen does.
 function ring() {
-  return svg("svg", { class: "ring", viewBox: "0 0 200 100", preserveAspectRatio: "none", "aria-hidden": "true" },
-    svg("path", { pathLength: "1", "vector-effect": "non-scaling-stroke",
-      d: "M118 9C72 4 22 12 10 42 0 68 44 92 104 91c58-1 92-17 89-47C190 16 140 4 82 9" }));
+  // Drawn at about the shape of the figure it circles, so the pen keeps an even width without non-scaling-stroke,
+  // which breaks pathLength in Chrome and showed part of the ring before it was drawn.
+  return svg("svg", { class: "ring", viewBox: "0 0 260 100", preserveAspectRatio: "none", "aria-hidden": "true" },
+    svg("path", { pathLength: "1", d: "M153.4 9C93.6 4 28.6 12 13 42 0 68 57.2 92 135.2 91c75.4-1 119.6-17 115.7-47C247 16 182 4 106.6 9" }));
 }
 
 // Tally marks: four strokes and a fifth struck through them, a little unsteady, as by hand.
@@ -518,7 +519,10 @@ function openFinding(f) {
   if ((f.evidence || []).length) {
     body.append(h("h3", { text: "What the contract says" }), ...f.evidence.map((q) => h("blockquote", { class: "clause", text: q })));
   }
-  body.append(h("p", { class: "by-code", text: "Found by plain code, checking the invoice line against these terms. No model decided that this money is owed." }));
+  const how = f.rule === "duplicate" ? "comparing each invoice with the ones before it"
+    : f.rule === "arithmetic" ? "adding up the invoice’s own lines"
+    : (f.evidence || []).length ? "checking the invoice line against these terms" : "checking the invoice line against the contract";
+  body.append(h("p", { class: "by-code", text: `Found by plain code, ${how}. No model decided that this money is owed.` }));
 }
 
 const STAMPS = { pending: "Waiting for approval", approved: "Approved · in the outbox", rejected: "Rejected" };
@@ -526,7 +530,7 @@ const STAMPS = { pending: "Waiting for approval", approved: "Approved · in the 
 function renderDrafts(run) {
   const m = state.meta || {};
   const canWrite = m.public_demo || state.admin;
-  const box = h("section", { class: "sheet", "aria-labelledby": "letters" });
+  const box = h("section", { class: "sheet", id: "letters-sheet", "aria-labelledby": "letters" });
   if (!run.drafts.length) {
     box.append(h("div", { class: "sheet-head" }, h("div", {}, h("h2", { id: "letters", text: "Letters to the suppliers" }),
       h("p", { text: m.llm_enabled
@@ -535,7 +539,7 @@ function renderDrafts(run) {
     box.append(h("button", { class: "btn primary", type: "button", disabled: !canWrite || !run.findings.length || null, onclick: async (e) => {
       e.currentTarget.disabled = true;
       e.currentTarget.textContent = "Writing the letters…";
-      try { state.run = await api(`/api/audit/runs/${run.id}/drafts`, { method: "POST" }); renderRun(); } catch (err) { showError(box, err); }
+      try { state.run = await api(`/api/audit/runs/${run.id}/drafts`, { method: "POST" }); refreshLetters(); } catch (err) { showError(box, err); }
     } }, "Write the letters"));
     return box;
   }
@@ -567,6 +571,14 @@ function renderDrafts(run) {
   return box;
 }
 
+// Only the letters change when someone decides, so only they are drawn again: the findings keep their filter,
+// and the page stays where the reader is.
+function refreshLetters() {
+  const old = document.getElementById("letters-sheet");
+  if (old) old.replaceWith(renderDrafts(state.run));
+  else renderRun();
+}
+
 async function decide(id, decision, body) {
   try {
     if (SNAPSHOT) {
@@ -576,7 +588,7 @@ async function decide(id, decision, body) {
       state.run = await api("/api/audit/runs/" + state.run.id);
     }
     state.fresh = id;
-    renderRun();
+    refreshLetters();
   } catch (e) {
     alert(e.message);
   }

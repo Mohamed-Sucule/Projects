@@ -53,6 +53,20 @@ const glide = (p, from, to, ms) => p.evaluate(([from, to, ms]) => new Promise((d
   requestAnimationFrame(step);
 }), [from, to, ms]);
 
+/* Scroll smoothly until an element sits `offset` pixels below the top of the window. */
+const glideTo = (p, selector, ms, offset = 130) => p.evaluate(([selector, ms, offset]) => new Promise((done) => {
+  const from = scrollY;
+  const to = Math.min(document.documentElement.scrollHeight - innerHeight, document.querySelector(selector).getBoundingClientRect().top + scrollY - offset);
+  const t0 = performance.now();
+  const step = (now) => {
+    const k = Math.min(1, (now - t0) / ms);
+    const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+    scrollTo(0, from + (to - from) * e);
+    if (k < 1) requestAnimationFrame(step); else done();
+  };
+  requestAnimationFrame(step);
+}), [selector, ms, offset]);
+
 /* Each clip: where it opens, what to do before recording, and what happens on camera. */
 const CLIPS = {
   ember: {
@@ -119,6 +133,33 @@ const CLIPS = {
     /* The still is the end, the saved ground, which says more than the start. */
     still: 'end',
   },
+  tally: {
+    href: 'apps/tally/index.html#how',
+    dark: true,
+    /* The night audit, in the copy of Tally on this site: from "the model reads, code decides"
+       to what the code found. The total counted and circled in red, one charge opened to the
+       clause it breaks, that supplier's findings, and its letter stamped as approved. */
+    before: async (p) => { await p.waitForTimeout(1200); },
+    during: async (p) => {
+      await p.waitForTimeout(900);
+      await p.click('#t-audit');
+      await p.waitForTimeout(3300);
+      await glideTo(p, '#findings', 1100);
+      await p.waitForTimeout(300);
+      await p.click('button.inv >> text=BW-4007');
+      await p.waitForTimeout(2300);
+      await p.keyboard.press('Escape');
+      await p.waitForTimeout(200);
+      await p.selectOption('select', 'brightwater');
+      await p.waitForTimeout(700);
+      await glideTo(p, '#letters', 900);
+      await p.waitForTimeout(400);
+      await p.locator('.letter .btn.primary').first().click();
+      await p.waitForTimeout(1500);
+    },
+    /* The still is the total, circled. */
+    still: 4.1,
+  },
   'oklch-studio': {
     href: 'projects/oklch-studio/index.html',
     seconds: 8,
@@ -169,7 +210,7 @@ for (const [id, clip] of Object.entries(CLIPS)) {
   const at = from.toFixed(2);
   ffmpeg(['-ss', at, '-i', raw, '-t', String(seconds), '-vf', 'fps=25,scale=1280:-2', '-c:v', 'libx264', '-preset', 'slow', '-crf', '30',
     '-pix_fmt', 'yuv420p', '-movflags', '+faststart', '-an', join(here, `${id}.mp4`)]);
-  const still = clip.still === 'end' ? (from + seconds - 0.2).toFixed(2) : at;
+  const still = clip.still === 'end' ? (from + seconds - 0.2).toFixed(2) : typeof clip.still === 'number' ? (from + clip.still).toFixed(2) : at;
   ffmpeg(['-ss', still, '-i', raw, '-frames:v', '1', '-vf', 'scale=1280:-2', '-c:v', 'libwebp', '-quality', '82', join(here, `${id}.webp`)]);
   console.log(`${id}: ${seconds}s from ${at}s`);
 }
