@@ -125,6 +125,18 @@ test('every picture and recording on the portfolio’s pages is there, and none 
       assert.ok(existsSync(file), `${page} shows ${m[1]}, which is missing`);
       assert.ok(statSync(file).size < 1_000_000, `${m[1]} is ${(statSync(file).size / 1e6).toFixed(1)} MB`);
     }
+    /* A phone is offered the smaller file, so the smaller file has to exist and be smaller. */
+    for (const m of html.matchAll(/srcset="([^"]+)"/g)) {
+      const sizes = m[1].split(',').map((part) => {
+        const [src, w] = part.trim().split(/\s+/);
+        const file = join(dir, src);
+        assert.ok(existsSync(file), `${page} offers ${src}, which is missing`);
+        return [parseInt(w, 10), statSync(file).size, src];
+      }).sort((a, b) => a[0] - b[0]);
+      for (let i = 1; i < sizes.length; i++) {
+        assert.ok(sizes[i - 1][1] < sizes[i][1], `${sizes[i - 1][2]} is no lighter than ${sizes[i][2]}`);
+      }
+    }
   }
 });
 

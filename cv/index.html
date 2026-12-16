@@ -52,6 +52,9 @@
   header .facts, header .links { margin: 0; display: flex; flex-wrap: wrap; gap: 2px 14px; color: var(--soft); font-size: 9.6pt; }
   header .links { margin-top: 2px; }
   header .facts a, header .links a { color: var(--ink); }
+  /* On screen the links get a finger's height to land on (24px, WCAG 2.2),
+     without moving a line of the page: the PDF is printed from this. */
+  @media screen { header .facts > *, header .links > * { padding: 4px 0; } header .facts, header .links { row-gap: 0; } header .links { margin-top: 0; } }
 
   h2 { margin: 10px 0 5px; padding-bottom: 3px; border-bottom: 1.4px solid var(--ink);
     font: 650 9.2pt/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; }
