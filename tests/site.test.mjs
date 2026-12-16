@@ -30,6 +30,10 @@ test('each case study is whole: what it is, the decisions, and the way to the li
     assert.ok(/<ol class="decisions">/.test(html), `${id} does not show its decisions`);
     assert.ok((html.match(/<p class="over">/g) ?? []).length >= 3, `${id} shows fewer than three decisions with what they were chosen over`);
     assert.ok(/<ul class="results">/.test(html), `${id} gives no results`);
+    /* A hiring manager reads the end of a case study for judgement: what is missing, and what comes next. */
+    const next = html.match(/<h2 id="c-next">What I would do next<\/h2>\s*<ul>([\s\S]*?)<\/ul>/);
+    assert.ok(next, `${id} does not say what I would do next`);
+    assert.ok((next[1].match(/<li><strong>/g) ?? []).length >= 3, `${id} names fewer than three next steps`);
     const entry = ATLAS.find((e) => e.id === id);
     const live = /^https?:/.test(entry.href) ? entry.href : `../../${entry.href}`;
     assert.ok(html.includes(`href="${live}"`), `${id} does not link to the thing itself (${live})`);
