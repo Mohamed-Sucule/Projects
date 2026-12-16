@@ -81,7 +81,13 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; line-height: 1.1; }
 .bar nav ul { display: flex; gap: clamp(14px, 2.6vw, 34px); margin: 0; padding: 0; list-style: none; }
 .bar nav a { display: inline-flex; align-items: center; min-height: 44px; font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; color: var(--text); }
 .bar nav a:hover, .bar nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--red-text); }
-@media (max-width: 440px) { .bar nav ul { gap: 16px; } }
+/* Five ways round and the name, on one line at a phone's width. */
+@media (max-width: 440px) {
+  .bar nav ul { gap: 11px; }
+  .bar nav a { letter-spacing: 0.03em; }
+  .mark { gap: 9px; font-size: 14px; white-space: nowrap; }
+}
+@media (max-width: 389px) { .bar nav ul { gap: 8px; } .bar nav a { letter-spacing: 0; } }
 @media (max-width: 374px) { .mark span { display: none; } }
 
 /* Links and the one solid button: no pills, no glass. */

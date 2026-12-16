@@ -178,7 +178,8 @@ test('it is decoration, keeps still with motion off, and has its moments', () =>
 test('night.js gives the owl its scenes, the moon, the firefly, the lightning and the note, and logs what it does', () => {
   assert.ok(/import \{ createOwl \} from '\.\/owl\.js';/.test(night), 'night.js does not use the owl');
   assert.ok(/owl\?\.setScene\(scenes\[on\]\);/.test(night), 'the owl is not told which scene is on stage');
-  assert.ok(/owl\?\.sendTo\(document\.getElementById\(a\.hash\.slice\(1\)\)\);/.test(night), 'picking an hour does not send the owl');
+  assert.ok(/const to = document\.getElementById\(a\.hash\.slice\(1\)\);[\s\S]{0,120}owl\?\.sendTo\(to\);/.test(night), 'picking an hour does not send the owl');
+  assert.ok(/if \(!to\?\.classList\.contains\('scene'\)\) return;/.test(night), 'the owl is sent somewhere that is not a scene, with no perch');
   assert.ok(/moon: \(\) => \(moonShown > 0\.35 && clearSky\(moonEl\.getBoundingClientRect\(\)\)/.test(night), 'the owl crosses the moon while the page is in front of it, or cannot see it');
   assert.ok(/prey: firefly/.test(night), 'the owl has nothing to hunt');
   assert.ok(/owl\?\.lightning\(\);/.test(night), 'the lightning does not show the owl’s outline');

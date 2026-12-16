@@ -766,6 +766,18 @@ body { font-family: var(--sans); font-stretch: 100%; }
 .clock { letter-spacing: .1em; font-size: 11.5px; }
 .tools button, .tools a { border-radius: 2px; min-height: 36px; font: 500 12px/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
 .lights { top: 100%; }
+/* The same ways round as every other page: the work, the lab, about; and a
+   way to get in touch beside the CV. Where the bar runs out of room the three
+   go first (they are all in the night below), then Contact moves into the menu. */
+.top .site { display: flex; align-items: center; gap: 2px; margin-left: clamp(10px, 2.2vw, 34px); }
+.top .site a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 11px; border-radius: 2px; color: inherit; text-decoration: none; font: 500 12px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+.top .site a:hover { opacity: 1; background: color-mix(in srgb, currentColor 12%, transparent); }
+@media (max-width: 1180px) { .top .site { display: none; } }
+.rail > .contact-all { display: none; }
+@media (max-width: 900px) {
+  .tools .contact { display: none; }
+  .rail > .contact-all { display: block; margin: 0 0 6px; padding: 10px 4px 12px; border-bottom: 1px solid rgba(255, 255, 255, .16); color: inherit; font: 500 15px/1.2 var(--sans); text-decoration: none; }
+}
 
 /* The wire: each hour a lamp hanging from it, the hour you are in lit. */
 @media (min-width: 901px) {

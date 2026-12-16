@@ -472,8 +472,10 @@ for (const a of links.values()) {
 rail.addEventListener('click', (e) => {
   const a = e.target.closest('a');
   if (!a || !moving) return;
+  const to = document.getElementById(a.hash.slice(1));
+  if (!to?.classList.contains('scene')) return;
   unname();
-  owl?.sendTo(document.getElementById(a.hash.slice(1)));
+  owl?.sendTo(to);
 });
 
 /* ── the recordings ───────────────────────────────────────────────────── */
