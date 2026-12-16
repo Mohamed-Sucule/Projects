@@ -37,6 +37,9 @@ const tab = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await tab.addInitScript(() => {
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, o) { return get.call(this, type, o && o.failIfMajorPerformanceCaveat ? { ...o, failIfMajorPerformanceCaveat: false } : o); };
+  /* The page also asks the card its name, and gives way to software by name: here it is told a card's. */
+  const param = WebGLRenderingContext.prototype.getParameter;
+  WebGLRenderingContext.prototype.getParameter = function (p) { return p === 0x9246 || p === 0x1F01 ? 'a graphics card, for the photograph' : param.call(this, p); };
   /* Motion off: everything in place at once, nothing halfway through rising. */
   try { localStorage.setItem('night:motion', 'off'); } catch { /* fine */ }
 });
