@@ -316,6 +316,82 @@ p { text-wrap: pretty; }
 .hero .ghost { font: 500 15.5px/1 var(--sans); color: var(--ink); text-decoration-color: color-mix(in srgb, var(--ink) 45%, transparent); }
 .hero .ghost:hover { background: none; text-decoration-color: var(--ink); }
 
+/* Birmingham at nine (assets/skyline), along the bottom of the first screen, behind the wire.
+   On a wide screen it stands to the right of the words, as tall as the screen allows; on a
+   narrower one it comes after them, so it never sits under a line of text. Five of its windows
+   are lit, one for each project, each with its own light, and each opens a preview of it. */
+/* Its width is what is left to the right of the words, so that the Rotunda, the first of the
+   lit buildings, starts clear of them (the lit stretch is 880 of the drawing's 1,120 units), no
+   taller than half the screen. */
+.skyline {
+  --words-right: calc(max(20px, (100vw - 1240px) / 2 + 20px) + 600px);
+  position: absolute; right: 0; bottom: 0; z-index: 0; aspect-ratio: 1120 / 440; pointer-events: none;
+  width: min((100vw - var(--words-right) - 20px) * 1.2727, 46svh * 2.5455, 1425px);
+}
+.skyline:hover, .skyline:focus-within { z-index: 6; }
+.skyline .city { display: block; width: 100%; height: 100%; }
+.skyline ol { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; z-index: 6; }
+.skyline li, .skyline .bt, .skyline .beacon { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); }
+.skyline li { width: calc(var(--w) * 1%); height: calc(var(--h) * 1%); }
+.skyline .bt { width: calc(var(--w) * 1%); height: 1px; }
+/* The red light on the BT Tower's aerial, blinking as aircraft warning lights do. */
+.skyline .beacon { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: #ff5a4a; box-shadow: 0 0 6px 2px rgba(255, 70, 50, .55); }
+.js[data-motion="on"] .skyline .beacon { animation: beacon 2.4s steps(1, end) infinite; }
+@keyframes beacon { 50% { opacity: .12; box-shadow: none; } }
+/* Each window is a link, with a finger's room around the glass to land on. */
+.skyline li a { position: absolute; inset: -14px; border-radius: 8px; pointer-events: auto; color: inherit; text-decoration: none; --glow: #ffd9a0; }
+.skyline li a::before {
+  content: ''; position: absolute; inset: 14px; border-radius: 1px; background: var(--glow);
+  box-shadow: 0 0 5px 1px color-mix(in srgb, var(--glow) 85%, transparent), 0 0 20px 6px color-mix(in srgb, var(--glow) 30%, transparent);
+  transition: box-shadow .3s;
+}
+.skyline li a:hover::before, .skyline li a:focus-visible::before { box-shadow: 0 0 8px 2px var(--glow), 0 0 38px 12px color-mix(in srgb, var(--glow) 45%, transparent); }
+.skyline li a:focus-visible { outline: 2px solid var(--gold); outline-offset: 0; }
+.skyline [data-id="flurdle"] { --glow: #ffb27a; --peek: url(skyline/peek/flurdle.webp); }
+.skyline [data-id="your-place"] { --glow: #f6c97f; --peek: url(skyline/peek/your-place.webp); }
+.skyline [data-id="covers"] { --glow: #e4f1e8; --peek: url(skyline/peek/covers.webp); }
+.skyline [data-id="ember"] { --glow: #ffcf8a; --peek: url(skyline/peek/ember.webp); }
+.skyline [data-id="tally"] { --glow: #ecebe3; --peek: url(skyline/peek/tally.webp); }
+/* A candle in a church tower does not hold still. */
+.js[data-motion="on"] .skyline [data-id="ember"]::before { animation: candle 3.1s ease-in-out infinite; }
+@keyframes candle { 0%, 100% { opacity: 1; } 21% { opacity: .74; } 38% { opacity: .96; } 61% { opacity: .68; } 79% { opacity: .9; } }
+/* The preview: what the window is, and a picture of it. The words are always there for a screen
+   reader (they are the link's name); to the eye they appear on hover and on focus. The picture
+   is only fetched once the pointer or the keyboard comes to the city. */
+.skyline .peek {
+  position: absolute; bottom: calc(100% - 6px); left: 50%; width: 248px; padding: 8px 8px 13px; box-sizing: border-box;
+  background: #0b0f24; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; box-shadow: 0 24px 50px -18px rgba(0, 0, 0, .85);
+  font: 400 13.5px/1.35 var(--sans); color: var(--soft); text-align: left;
+  opacity: 0; translate: -50% 8px; transition: opacity .2s, translate .25s cubic-bezier(.2, .7, .2, 1); pointer-events: none;
+}
+.skyline [data-id="tally"] .peek { left: auto; right: 0; translate: 0 8px; }
+.skyline li a:hover .peek, .skyline li a:focus-visible .peek { opacity: 1; translate: -50% 0; }
+.skyline [data-id="tally"]:hover .peek, .skyline [data-id="tally"]:focus-visible .peek { translate: 0 0; }
+.skyline .shot { display: block; aspect-ratio: 16 / 10; border-radius: 6px; background: #151a36 center / cover no-repeat; }
+.skyline:hover .shot, .skyline:focus-within .shot { background-image: var(--peek); }
+.skyline .when { display: block; margin: 11px 4px 3px; font: 400 11px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--glow); }
+.skyline .peek b { display: block; margin: 0 4px; font: 500 23px/1.1 var(--serif); color: #fff6ea; }
+.skyline .what { display: block; margin: 4px 4px 0; }
+.skyline [data-id="flurdle"] .peek { left: 0; translate: 0 8px; }
+.skyline [data-id="flurdle"]:hover .peek, .skyline [data-id="flurdle"]:focus-visible .peek { translate: 0 0; }
+/* A note in the margin, so the windows are known to be more than windows. */
+.scribble.at-city { left: 32%; top: 7%; --tilt: -3deg; }
+.scribble.at-city svg { left: 52px; top: calc(100% + 2px); width: 22px; height: 56px; }
+/* Narrower than the words and the city side by side: the city comes after the words. */
+@media (max-width: 1199px) {
+  .hero { --city: 270px; padding-bottom: calc(clamp(40px, 7vh, 80px) + var(--city)); }
+  .skyline { width: auto; height: var(--city); }
+}
+/* On a phone, the city is cropped to its five windows and the BT Tower. */
+@media (max-width: 600px) {
+  .hero { --city: 47.1vw; }
+  .skyline { right: auto; left: -19.2vw; width: 120vw; height: auto; }
+  .scribble.at-city { display: none; }
+  /* No room for a preview: a tap goes straight to the project. Its words stay, out of sight, as
+     the link's name. */
+  .skyline .peek { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
 /* ── 03:00 ────────────────────────────────────────────────────────────── */
 
 .sketches { overflow-x: clip; }
@@ -1011,7 +1087,7 @@ footer a { color: var(--ink); }
 /* Flurdle follows the first screen straight away, with no stretch of empty sky between. */
 .scene.lead { align-items: start; padding-top: clamp(40px, 7vh, 88px); }
 @media (max-width: 900px) {
-  .hero { min-height: 0; padding-bottom: 48px; }
+  .hero { min-height: 0; padding-bottom: calc(48px + var(--city, 0px)); }
   .scene.lead { padding-top: 32px; }
 }
 

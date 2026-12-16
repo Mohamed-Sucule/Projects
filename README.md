@@ -40,8 +40,15 @@ am before first light. [`assets/night.js`](assets/night.js) turns the scroll pos
 the sky's eight keyframes in OKLab; [`assets/clouds.js`](assets/clouds.js) paints real clouds on the graphics
 card, silvered by the moon; the index is a wire of lamps, one per hour.
 
+**It starts in Birmingham.** Along the bottom of the first screen is the city at nine:
+[`assets/skyline/skyline.mjs`](assets/skyline/skyline.mjs) draws the Council House clock at nine, the
+Rotunda, the Library's rings, the Cube, St Martin's, Selfridges and the BT Tower from code, into one small SVG.
+Five windows are still lit, one for each project in the order the night tells them, and each is a link that
+opens a preview: a flat in the Rotunda for Flurdle, the Library's gold drum for Your Place, the restaurant on
+top of the Cube for Covers, a candle in St Martin's tower for Ember, and an office on Colmore Row for Tally.
+
 **An owl works nights.** [`assets/owl.js`](assets/owl.js) is one owl that lives in the scenery: each scene has a
-perch (the clock, a phone, the corner of a print) that it stands on and scrolls away with. It flies in when the
+perch (the top of the BT Tower, a phone, the corner of a print) that it stands on and scrolls away with. It flies in when the
 page opens, and wherever you stop it flies to the perch you can see: a few slow wingbeats, a long glide, and
 wings up to land. While you read, it now and then drops off its perch for a turn over the page, and swoops
 back up onto it. It peers down at the map
@@ -73,6 +80,9 @@ over, the result, and the way to the live thing.
   [`tests/play.test.mjs`](tests/play.test.mjs): the owl's perches and flights, the clouds' hours and pixel
   budget, the takeovers, the notes in the margin, the sound, the log and the doors, and that each is decoration
   that keeps still with motion off.
+- [`tests/skyline.test.mjs`](tests/skyline.test.mjs): the city on disk is the city as drawn, each lit window
+  is a link laid exactly over its window, in the night's order and saying its hour, and the owl stands on the
+  BT Tower.
 - [`tests/site.test.mjs`](tests/site.test.mjs): every case study is whole and leads to the next, nothing is
   published that the site does not show, and every text colour on the reading pages is at least 4.5:1.
 - [`tests/a11y/scan.mjs`](tests/a11y/scan.mjs): every page in Chromium, in light and dark mode, with no serious
@@ -101,6 +111,7 @@ assets/night.css          its look
 assets/night.js           the sky, the clock and the wire, all following the scroll bar
 assets/clouds.js          the clouds, painted on the graphics card and edged by the moon
 assets/owl.js             the owl who works nights
+assets/skyline/           Birmingham at nine: the drawing, its five lit windows and their previews
 assets/takeover.js        Ember's dark, the streets in gold, the lighthouse beam
 assets/watch.js           the night watch: the log of what you find, and how each thing works
 assets/xray.js            the workshop: the page marked up in red pencil while it runs (fetched when opened)

@@ -1,8 +1,8 @@
 /* assets/owl.js — the owl who works nights.
 
    One owl keeps the front page company through the night, as part of it rather than stuck on
-   the glass in front of it. Each scene has a perch in its scenery (PERCHES): the clock at
-   nightfall, the top of Flurdle's third phone, the corner of the Zürich print, the top edge of
+   the glass in front of it. Each scene has a perch in its scenery (PERCHES): the top of the BT
+   Tower at nightfall, the top of Flurdle's third phone, the corner of the Zürich print, the top edge of
    the Covers recording, Ember's phones, the top edge of Tally's recording, a print in the lab,
    the paper at five. The owl stands on it and scrolls away with it, like anything else on the
    page.
@@ -40,9 +40,14 @@ export const SIZE = { w: 64, h: 72, footX: 32, footY: 70 };
 
 /** Each scene's perch: an element in it, and how far along that element's top edge to stand. */
 export const PERCHES = {
-  /* On the D of the name: there is sky above it for a bird this size. On a phone the name sits
-     close under the clock, so there it stands on the clock. */
-  nightfall: { on: 'h1', line: true, x: 0.93, y: 0.175, narrow: { on: '.hour time', glyphs: true } },
+  /* On the top of the BT Tower, on the city along the bottom of the first screen, clear of its
+     aerial. Where the city comes after the words instead of beside them it can be out of sight,
+     so there it stands on the D of the name, where there is sky above it for a bird this size;
+     and on a phone, where the name sits close under the clock, on the clock. */
+  nightfall: {
+    on: '.skyline .bt', x: 0.3,
+    narrow: { at: '(max-width: 1199px)', on: 'h1', line: true, x: 0.93, y: 0.175, narrow: { on: '.hour time', glyphs: true } },
+  },
   flurdle: { on: '.phones .screen:nth-of-type(3)', x: 0.7 },
   /* The print is turned 3 degrees, so its top edge falls to the right. */
   'your-place': { on: '.duo .print', x: 0.6, slope: 3 },
@@ -282,8 +287,8 @@ export function createOwl({ moving, rail, sky = null, moon = () => null, prey = 
   function spotOf(sc) {
     if (!sc) return null;
     if (!cache.has(sc)) {
-      const wide = PERCHES[sc.id];
-      const p = wide?.narrow && matchMedia('(max-width: 900px)').matches ? wide.narrow : wide;
+      let p = PERCHES[sc.id];
+      while (p?.narrow && matchMedia(p.narrow.at ?? '(max-width: 900px)').matches) p = p.narrow;
       const on = p && sc.querySelector(p.on);
       cache.set(sc, on ? { perch: p, on } : { perch: ON_THE_HOUR, on: sc.querySelector('.hour time') });
     }

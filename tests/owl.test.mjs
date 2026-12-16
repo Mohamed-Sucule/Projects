@@ -44,8 +44,9 @@ test('every scene has a perch in its scenery, and the page has the thing it perc
   const flat = perchPoint(pic, { x: 0.5 });
   assert.close(flat.x, 400); assert.ok(Math.abs(flat.y - 300) < 2, 'it does not stand on the top edge');
   assert.ok(perchPoint(pic, { x: 0.5, slope: 3 }).y > flat.y + 8, 'on a turned print it floats above the edge');
-  /* On a line of words: near its end, on top of the letters. */
-  const name = perchPoint({ left: 120, top: 210, width: 780, height: 170 }, PERCHES.nightfall);
+  /* On a line of words: near its end, on top of the letters. (At nightfall that is where the city
+     is not beside the words; beside them, it stands on the BT Tower: tests/skyline.test.mjs.) */
+  const name = perchPoint({ left: 120, top: 210, width: 780, height: 170 }, PERCHES.nightfall.narrow);
   assert.ok(name.x > 120 + 780 * 0.85 && name.y < 210 + 170 * 0.2, 'it does not stand on the end of the name');
 });
 
