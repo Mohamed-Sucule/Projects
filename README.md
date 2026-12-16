@@ -69,6 +69,14 @@ Motion button, and none of it starts for someone who has asked for less motion.
 twelve-column grid. The case studies share one template: what it is, the decisions and what each was chosen
 over, the result, and the way to the live thing.
 
+**Each case study opens in its project's world.** It opens on the colour its door filled the screen with,
+and beside the name the project is at work, drawn live by [`assets/worlds/`](assets/worlds/): Fireline's fire
+spreading turn by turn up to a cut line, a Your Place poster of real Zürich drawing itself in the app's Noir &
+gold, the Covers floor running from 19:42 on a Saturday, Ember's dark lit by the pointer, and Tally's ledger
+ringing real over-charges from its demo books. The lab opens on a bench with one specimen of each experiment.
+They start after the page has loaded, run only while seen, stand still for less motion, and every page stays
+at 100 in Lighthouse.
+
 **Checked on every change.** Nothing reaches the site without passing:
 
 - [`tests/front.test.mjs`](tests/front.test.mjs): the night runs in order with Flurdle first; every hour agrees
@@ -83,6 +91,9 @@ over, the result, and the way to the live thing.
 - [`tests/skyline.test.mjs`](tests/skyline.test.mjs): the city on disk is the city as drawn, each lit window
   is a link laid exactly over its window, in the night's order and saying its hour, and the owl stands on the
   BT Tower.
+- [`tests/worlds.test.mjs`](tests/worlds.test.mjs): each case study opens on its door's colour with words
+  readable on it, the worlds keep still for less motion, Fireline's fire spreads by the game's rules, and every
+  line of Tally's ledger, and its total, is in Tally's own books.
 - [`tests/site.test.mjs`](tests/site.test.mjs): every case study is whole and leads to the next, nothing is
   published that the site does not show, and every text colour on the reading pages is at least 4.5:1.
 - [`tests/a11y/scan.mjs`](tests/a11y/scan.mjs): every page in Chromium, in light and dark mode, with no serious
@@ -118,6 +129,7 @@ assets/xray.js            the workshop: the page marked up in red pencil while i
 assets/sound.js           the night's sound, made as it plays (fetched when turned on)
 assets/doors.js · lights.js · firefly.js   the doors into the projects, the cord, the firefly
 work/<case>/              the five case studies
+assets/worlds.js · worlds/   the world each case study opens in, and the lab's bench
 lab/                      the lab
 assets/site.css           the reading pages' look
 shared/atlas.js           the catalogue: the case studies and the lab, in order
