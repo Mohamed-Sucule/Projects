@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { test, assert } from './harness.mjs';
 import { wireNote, ambience, thunderAfter } from '../assets/sound.js';
 import { FINDS, WORKSHOP_AT, LETTER_AT, parse, opened } from '../assets/watch.js';
-import { DOORS, opensDoor } from '../assets/doors.js';
+import { DOORS, opensDoor, DOOR_MS, doorWait } from '../assets/doors.js';
 import { SAYS, sayFor } from '../assets/firefly.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -126,6 +126,18 @@ test('a door only opens for a plain click', () => {
   assert.ok(/if \(!moving\(\) \|\| !opensDoor\(e, a\)\) return;/.test(doors), 'a door opens with motion off');
   assert.ok(/pageshow[\s\S]*persisted[\s\S]*classList\.remove\('open'\)/.test(doors), 'coming back finds the door still shut over the page');
   assert.ok(doors.includes("door.setAttribute('aria-hidden', 'true')"));
+});
+
+test('the first door of a visit is the whole ceremony, and the rest are quick', () => {
+  assert.equal(doorWait(false), DOOR_MS.first);
+  assert.equal(doorWait(true), DOOR_MS.again);
+  assert.ok(DOOR_MS.again <= 400 && DOOR_MS.first >= 2 * DOOR_MS.again, `doors after the first take ${DOOR_MS.again} ms of ${DOOR_MS.first}`);
+  const doors = read('assets/doors.js');
+  assert.ok(/setTimeout\(\(\) => location\.assign\(a\.href\), doorWait\(again\)\)/.test(doors), 'the wait is not the one chosen');
+  assert.ok(/try \{ return sessionStorage\.getItem/.test(doors) && /try \{ sessionStorage\.setItem/.test(doors), 'a private window would throw');
+  /* The quick door's opening has to finish inside the quick wait, or the page leaves mid-swing. */
+  const quick = css.match(/\.door\.open\.quick \{ animation-duration: ([\d.]+)s; \}/);
+  assert.ok(quick && Number(quick[1]) * 1000 <= DOOR_MS.again + 40, 'the quick door is drawn slower than it waits');
 });
 
 /* ── the firefly, the lights and the storm ────────────────────────────── */
