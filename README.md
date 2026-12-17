@@ -5,10 +5,6 @@ I design product interfaces and build them to production. Five years building we
 
 This repository is my portfolio: five case studies, a lab of smaller experiments, and the write-ups behind them.
 
-Most of its code is written by Claude, in Claude Code, from my briefs, and nothing is published until the tests,
-axe and Lighthouse pass and I have said yes. [How I build with AI](writing/how-i-build-with-ai/) says what I hand over,
-what I keep, and what the checks caught.
-
 **[Portfolio](https://mohamed-sucule.github.io/Projects/)** ·
 **[CV (PDF)](https://mohamed-sucule.github.io/Projects/cv/Mohamed-Sucule-CV.pdf)** ·
 **[LinkedIn](https://www.linkedin.com/in/mohamed-sucule-bb8747439)** ·
@@ -18,7 +14,7 @@ what I keep, and what the checks caught.
 
 | | What it is | Case study | Live |
 |---|---|---|---|
-| **Flurdle** | A daily puzzle site I designed, built, launched and run: nearly 3,000 players, 70 back every day, sign-in by email link and a £4 membership through Stripe. Cloudflare Workers, Supabase, Stripe, Resend. Its code lives in its own repository. | [Read](https://mohamed-sucule.github.io/Projects/work/flurdle/) | [flurdle.com](https://flurdle.com/) |
+| **Flurdle** | A daily puzzle site I designed, built, launched and run: nearly 3,000 visitors and about 70 a day by Cloudflare’s count, sign-in by email link and a £4 membership through Stripe. Cloudflare Workers, Supabase, Stripe, Resend. Its code lives in its own repository. | [Read](https://mohamed-sucule.github.io/Projects/work/flurdle/) | [flurdle.com](https://flurdle.com/) |
 | **Your Place** | Any place on Earth as a print-ready map poster, drawn in the browser from vector tiles. The first poster went from 41.7 s to 0.39 s. React, TypeScript, Web Workers. | [Read](https://mohamed-sucule.github.io/Projects/work/your-place/) | [Make one](your-place/) |
 | **Covers** | A restaurant floor plan and booking system that opens mid-service, where every refusal says why and offers a way forward. With **Front Desk**, a receptionist that books against the same plan: a tested parser first, a small on-device model second. | [Read](https://mohamed-sucule.github.io/Projects/work/covers/) | [Covers](apps/covers/) · [Front Desk](apps/frontdesk/) |
 | **Ember** | An action game in the dark where your light is your life, with tests that play the whole game and fail if any blow gives less than 0.3 s of warning. Canvas 2D, Web Audio, no asset files. | [Read](https://mohamed-sucule.github.io/Projects/work/ember/) | [Play](play/ember/) |
@@ -32,9 +28,9 @@ checked against WCAG 2.1 and APCA), [Cells](cells/) (a spreadsheet engine, recal
 [Nightshift](apps/nightshift/) (stories told by scrolling), [The Room](apps/room/) (a locked-room mystery),
 [Mercury](apps/mercury/), [Islandsmith](play/island/) and [Beat Lab](play/beats/).
 
-Write-ups: [How I build with AI](writing/how-i-build-with-ai/) · [Designing Fireline](writing/designing-fireline/) ·
-[From 41.7 seconds to 0.39](writing/fast-map-posters/) · [Designing Ember](writing/designing-ember/) ·
-[Recalculating a spreadsheet](writing/recalculating-a-spreadsheet/) · [Turning the sky](writing/turning-the-sky/).
+Write-ups: [Designing Fireline](writing/designing-fireline/) · [From 41.7 seconds to 0.39](writing/fast-map-posters/) ·
+[Designing Ember](writing/designing-ember/) · [Recalculating a spreadsheet](writing/recalculating-a-spreadsheet/) ·
+[Turning the sky](writing/turning-the-sky/).
 
 ## The site itself
 
@@ -154,8 +150,6 @@ assets/doors.js · lights.js · firefly.js   the doors into the projects, the co
 work/<case>/              the five case studies
 assets/worlds.js · worlds/   the world each case study opens in, and the lab's bench
 assets/close/             the close-ups on the case studies, and where their pins go
-assets/then/              the front page as it was, unpacked from the history and photographed again
-writing/                  the write-ups, How I build with AI first
 lab/                      the lab
 assets/site.css           the reading pages' look
 shared/atlas.js           the catalogue: the case studies and the lab, in order

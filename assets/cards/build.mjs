@@ -27,7 +27,7 @@ const NIGHT = { bg: '#0b1026', ink: '#ffcf8a' };
 /** Every card: where it goes, what it says, and what it shows. */
 export const CARDS = [
   { id: 'flurdle', page: 'work/flurdle/', ...DOORS.flurdle, label: '01 / Case study · Live product', title: 'Flurdle',
-    line: 'Four daily puzzles, nearly 3,000 players and a £4 membership: designed, built and run end to end.',
+    line: 'Four daily puzzles, nearly 3,000 visitors and a £4 membership: designed, built and run end to end.',
     show: { kind: 'screen', src: 'assets/media/flurdle.webp', focus: '18% 40%' } },
   { id: 'your-place', page: 'work/your-place/', ...DOORS['your-place'], label: '02 / Case study · Product', title: 'Your Place',
     line: 'Any place on Earth, as a poster you would hang. The first one took 41.7 seconds; now it takes 0.39.',
@@ -62,9 +62,6 @@ export const CARDS = [
   { id: 'turning-the-sky', page: 'writing/turning-the-sky/', ...NIGHT, label: 'Write-up · Your Sky', title: 'Turning the sky',
     line: 'One rotation, 5,044 stars and the clocks of every country: why “21:30 in Paris” is harder than it looks.',
     show: { kind: 'screen', src: 'assets/shots/your-sky-960.webp', focus: '20% 50%' }, small: true },
-  { id: 'how-i-build-with-ai', page: 'writing/how-i-build-with-ai/', ...NIGHT, label: 'Write-up · Working with AI', title: 'How I build with AI',
-    line: 'What Claude does, what I keep, what the checks caught, and a front page that went from thirty things to five.',
-    show: { kind: 'screen', src: 'assets/then/proof.webp', focus: '22% 45%' }, small: true },
 ];
 
 const css = (c) => `
