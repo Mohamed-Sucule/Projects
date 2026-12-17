@@ -5,6 +5,10 @@ I design product interfaces and build them to production. Five years building we
 
 This repository is my portfolio: five case studies, a lab of smaller experiments, and the write-ups behind them.
 
+Most of its code is written by Claude, in Claude Code, from my briefs, and nothing is published until the tests,
+axe and Lighthouse pass and I have said yes. [How I build with AI](writing/how-i-build-with-ai/) says what I hand over,
+what I keep, and what the checks caught.
+
 **[Portfolio](https://mohamed-sucule.github.io/Projects/)** ·
 **[CV (PDF)](https://mohamed-sucule.github.io/Projects/cv/Mohamed-Sucule-CV.pdf)** ·
 **[LinkedIn](https://www.linkedin.com/in/mohamed-sucule-bb8747439)** ·
@@ -28,9 +32,9 @@ checked against WCAG 2.1 and APCA), [Cells](cells/) (a spreadsheet engine, recal
 [Nightshift](apps/nightshift/) (stories told by scrolling), [The Room](apps/room/) (a locked-room mystery),
 [Mercury](apps/mercury/), [Islandsmith](play/island/) and [Beat Lab](play/beats/).
 
-Write-ups: [Designing Fireline](writing/designing-fireline/) · [From 41.7 seconds to 0.39](writing/fast-map-posters/) ·
-[Designing Ember](writing/designing-ember/) · [Recalculating a spreadsheet](writing/recalculating-a-spreadsheet/) ·
-[Turning the sky](writing/turning-the-sky/).
+Write-ups: [How I build with AI](writing/how-i-build-with-ai/) · [Designing Fireline](writing/designing-fireline/) ·
+[From 41.7 seconds to 0.39](writing/fast-map-posters/) · [Designing Ember](writing/designing-ember/) ·
+[Recalculating a spreadsheet](writing/recalculating-a-spreadsheet/) · [Turning the sky](writing/turning-the-sky/).
 
 ## The site itself
 
@@ -143,6 +147,8 @@ assets/doors.js · lights.js · firefly.js   the doors into the projects, the co
 work/<case>/              the five case studies
 assets/worlds.js · worlds/   the world each case study opens in, and the lab's bench
 assets/close/             the close-ups on the case studies, and where their pins go
+assets/then/              the front page as it was, unpacked from the history and photographed again
+writing/                  the write-ups, How I build with AI first
 lab/                      the lab
 assets/site.css           the reading pages' look
 shared/atlas.js           the catalogue: the case studies and the lab, in order
