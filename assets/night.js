@@ -43,6 +43,10 @@ import { startLights } from './lights.js';
 import { startDoors } from './doors.js';
 import { startFirefly } from './firefly.js';
 import { startClouds } from './clouds.js';
+import { tailor } from './for.js';
+
+/* A link can say who it is for (?for=ai): the short way round names their work. */
+tailor(document, location.search);
 
 const root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');

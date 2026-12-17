@@ -119,8 +119,15 @@ renderer where each thing is.
 Over 300 tests run in CI before anything here is published, on top of each React app's own suites.
 
 **The CV is built from a web page** ([`cv/`](cv/)), so the PDF, the Word file and the page never disagree, and
-its text is real text that screening software can read. The picture a shared link shows is the front page
-itself, photographed by [`assets/build-card.mjs`](assets/build-card.mjs).
+its text is real text that screening software can read. The picture a shared link shows is the page's own:
+the front page's is a photograph of its first screen ([`assets/build-card.mjs`](assets/build-card.mjs)), and
+every other page has a card with a picture of the work, in that project's colours
+([`assets/cards/build.mjs`](assets/cards/build.mjs)).
+
+**A link can say who it is for.** `?for=ai`, `?for=frontend`, `?for=design` or `?for=games` after the front
+page's address changes one line, the short way round under the introduction, to the work that reader should
+see first ([`assets/for.js`](assets/for.js)). Anything else is ignored, nothing is stored, and
+[`tests/for.test.mjs`](tests/for.test.mjs) holds every one of those links to work that exists.
 
 ## How it's built
 
