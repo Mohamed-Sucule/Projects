@@ -44,8 +44,9 @@ test('every scene has a perch in its scenery, and the page has the thing it perc
   const flat = perchPoint(pic, { x: 0.5 });
   assert.close(flat.x, 400); assert.ok(Math.abs(flat.y - 300) < 2, 'it does not stand on the top edge');
   assert.ok(perchPoint(pic, { x: 0.5, slope: 3 }).y > flat.y + 8, 'on a turned print it floats above the edge');
-  /* On a line of words: near its end, on top of the letters. */
-  const name = perchPoint({ left: 120, top: 210, width: 780, height: 170 }, PERCHES.nightfall);
+  /* On a line of words: near its end, on top of the letters. (At nightfall that is where the city
+     is not beside the words; beside them, it stands on the BT Tower: tests/skyline.test.mjs.) */
+  const name = perchPoint({ left: 120, top: 210, width: 780, height: 170 }, PERCHES.nightfall.narrow);
   assert.ok(name.x > 120 + 780 * 0.85 && name.y < 210 + 170 * 0.2, 'it does not stand on the end of the name');
 });
 
@@ -178,7 +179,8 @@ test('it is decoration, keeps still with motion off, and has its moments', () =>
 test('night.js gives the owl its scenes, the moon, the firefly, the lightning and the note, and logs what it does', () => {
   assert.ok(/import \{ createOwl \} from '\.\/owl\.js';/.test(night), 'night.js does not use the owl');
   assert.ok(/owl\?\.setScene\(scenes\[on\]\);/.test(night), 'the owl is not told which scene is on stage');
-  assert.ok(/owl\?\.sendTo\(document\.getElementById\(a\.hash\.slice\(1\)\)\);/.test(night), 'picking an hour does not send the owl');
+  assert.ok(/const to = document\.getElementById\(a\.hash\.slice\(1\)\);[\s\S]{0,120}owl\?\.sendTo\(to\);/.test(night), 'picking an hour does not send the owl');
+  assert.ok(/if \(!to\?\.classList\.contains\('scene'\)\) return;/.test(night), 'the owl is sent somewhere that is not a scene, with no perch');
   assert.ok(/moon: \(\) => \(moonShown > 0\.35 && clearSky\(moonEl\.getBoundingClientRect\(\)\)/.test(night), 'the owl crosses the moon while the page is in front of it, or cannot see it');
   assert.ok(/prey: firefly/.test(night), 'the owl has nothing to hunt');
   assert.ok(/owl\?\.lightning\(\);/.test(night), 'the lightning does not show the owl’s outline');

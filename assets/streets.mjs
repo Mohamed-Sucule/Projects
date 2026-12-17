@@ -3,6 +3,10 @@
 
      node assets/streets.mjs                       Zürich, from the tile Your Place's tests keep
      node assets/streets.mjs 52.4797,-1.9026 3x2   any place: live tiles, 3 across and 2 down
+     node assets/streets.mjs 47.3745,8.5410 3x4 assets/worlds/zurich.svg 6 major,mid,minor 90
+                                                   and where to write it, how loosely to draw it,
+                                                   which streets and the shortest side street
+                                                   kept: the poster Your Place's case study opens on
 
    When the front page reaches Your Place, a city's streets draw across the night
    in gold, from the middle outwards, the way the poster beside them was drawn.
@@ -20,7 +24,9 @@ import { VectorTile } from '@mapbox/vector-tile';
 import { PbfReader } from 'pbf';
 
 const here = new URL('.', import.meta.url);
-const out = new URL('streets.svg', here);
+const [, , , , OUT, TOLERANCE = '0.6', KINDS = 'fine,minor,mid,major', SHORTEST = '0'] = process.argv;
+const out = OUT ? new URL(OUT, `file://${process.cwd()}/`) : new URL('streets.svg', here);
+const KEEP = KINDS.split(',');
 const Z = 14;
 const SIZE = 1000;   // each tile is drawn 1000 units across
 const BANDS = 8;     // rings of distance from the middle, drawn one after another
@@ -77,7 +83,8 @@ const { cols, rows, list } = await tiles();
 const W = cols * SIZE, H = rows * SIZE;
 const lines = { major: [], mid: [], minor: [], fine: [] };
 const water = [];
-const f1 = (v) => (Math.round(v * 10) / 10).toString();
+/* Drawn loosely, to whole units: a poster a few hundred pixels wide needs no tenths. */
+const f1 = Number(TOLERANCE) >= 2 ? (v) => Math.round(v).toString() : (v) => (Math.round(v * 10) / 10).toString();
 const d = (pts, close) => 'M' + pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join('L') + (close ? 'Z' : '');
 
 for (const { dx, dy, data } of list) {
@@ -90,8 +97,13 @@ for (const { dx, dy, data } of list) {
     if (f.type !== 2 || !kind || f.properties.brunnel === 'tunnel') continue;
     const s = scale(road);
     for (const ring of f.loadGeometry()) {
-      const pts = simplify(ring.map((p) => [dx * SIZE + p.x * s, dy * SIZE + p.y * s]), 0.6);
+      const pts = simplify(ring.map((p) => [dx * SIZE + p.x * s, dy * SIZE + p.y * s]), Number(TOLERANCE));
       if (pts.length < 2) continue;
+      /* Side streets shorter than SHORTEST units are left out: at a poster's size they are specks. */
+      if (kind === 'minor' || kind === 'fine') {
+        let len = 0; for (let k = 1; k < pts.length; k++) len += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+        if (len < Number(SHORTEST)) continue;
+      }
       const [mx, my] = pts[pts.length >> 1];
       lines[kind].push({ pts, far: Math.hypot(mx - W / 2, my - H / 2) });
     }
@@ -112,7 +124,7 @@ all.forEach((l, i) => { l.band = Math.floor((i / all.length) * BANDS); });
 let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">`;
 if (water.length) svg += `<path class="water" d="${water.join('')}"/>`;
 let count = 0;
-for (const kind of ['fine', 'minor', 'mid', 'major']) {
+for (const kind of ['fine', 'minor', 'mid', 'major'].filter((k) => KEEP.includes(k))) {
   for (let band = 0; band < BANDS; band++) {
     const these = lines[kind].filter((l) => l.band === band);
     if (!these.length) continue;

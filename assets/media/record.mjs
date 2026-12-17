@@ -189,15 +189,18 @@ const ffmpeg = (args) => execFileSync('ffmpeg', ['-hide_banner', '-loglevel', 'e
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || undefined,
   args: ['--autoplay-policy=no-user-gesture-required'],
-  proxy: process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: '127.0.0.1,localhost' } : undefined,
 });
+/* Only a clip from the live web goes through the proxy. Given to the whole browser, the proxy also took the
+   requests for this repository's own pages, whatever the bypass list said, and answered them 405. */
+const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY } : undefined;
 const tmp = await mkdtemp(join(tmpdir(), 'clips-'));
 for (const [id, clip] of Object.entries(CLIPS)) {
   if (only.length && !only.includes(id)) continue;
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: clip.dark ? 'dark' : 'light', recordVideo: { dir: tmp, size: { width: 1280, height: 800 } } });
+  const remote = /^https?:/.test(clip.href);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, colorScheme: clip.dark ? 'dark' : 'light', recordVideo: { dir: tmp, size: { width: 1280, height: 800 } }, proxy: remote ? proxy : undefined });
   const page = await ctx.newPage();
   const t0 = Date.now();
-  await page.goto(/^https?:/.test(clip.href) ? clip.href : `${base}/${clip.href}`, { waitUntil: clip.dark ? 'networkidle' : 'load' });
+  await page.goto(remote ? clip.href : `${base}/${clip.href}`, { waitUntil: clip.dark ? 'networkidle' : 'load' });
   await page.addStyleTag({ content: '[data-navigator] { display: none !important; }' });
   await clip.before(page);
   const from = (Date.now() - t0) / 1000;

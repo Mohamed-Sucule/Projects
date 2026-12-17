@@ -81,7 +81,13 @@ h1, h2, h3, h4 { margin: 0; font-weight: 600; line-height: 1.1; }
 .bar nav ul { display: flex; gap: clamp(14px, 2.6vw, 34px); margin: 0; padding: 0; list-style: none; }
 .bar nav a { display: inline-flex; align-items: center; min-height: 44px; font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; color: var(--text); }
 .bar nav a:hover, .bar nav a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--red-text); }
-@media (max-width: 440px) { .bar nav ul { gap: 16px; } }
+/* Five ways round and the name, on one line at a phone's width. */
+@media (max-width: 440px) {
+  .bar nav ul { gap: 11px; }
+  .bar nav a { letter-spacing: 0.03em; }
+  .mark { gap: 9px; font-size: 14px; white-space: nowrap; }
+}
+@media (max-width: 389px) { .bar nav ul { gap: 8px; } .bar nav a { letter-spacing: 0; } }
 @media (max-width: 374px) { .mark span { display: none; } }
 
 /* Links and the one solid button: no pills, no glass. */
@@ -132,6 +138,60 @@ section { scroll-margin-top: 24px; }
 .meta dd { margin: 0; font-size: 15px; color: var(--text); }
 @media (max-width: 720px) { .meta { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; } }
 .case-hero { margin-top: clamp(40px, 6vw, 72px); }
+
+/* The world a case study opens in (assets/worlds.js). Each opens on the colour
+   its door on the front page filled the screen with, and the project is at
+   work beside the words: or, on a narrow screen, in a band above them. The
+   picture fades out before it reaches the words and the top bar. */
+.case-top[data-world] { --fall: clamp(56px, 7vw, 104px); padding-bottom: var(--fall); background: linear-gradient(to bottom, var(--world) 0, var(--world) calc(100% - var(--fall) - 12px), var(--ground)); }
+.case-top[data-world] + .case-hero { margin-top: 0; }
+.case-top[data-world] + .section { padding-top: clamp(32px, 5vw, 64px); }
+.case-top[data-world] .meta { border-color: rgba(236, 230, 216, .14); }
+.case-top[data-world="flurdle"] { --world: #1b120d; }
+.case-top[data-world="your-place"] { --world: #0e0d16; }
+.case-top[data-world="covers"] { --world: #0d1714; }
+.case-top[data-world="ember"] { --world: #070504; }
+.case-top[data-world="tally"] { --world: #121512; }
+.case-top[data-world="lab"] { --world: var(--sky-high); }
+.case-top > .wrap { position: relative; z-index: 1; }
+.world {
+  position: absolute; z-index: 0; top: 0; right: 0; left: 0; pointer-events: none;
+  opacity: 0; transition: opacity 1.2s ease;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 150px), linear-gradient(to bottom, transparent 36px, #000 92px, #000 calc(100% - 40px), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 150px), linear-gradient(to bottom, transparent 36px, #000 92px, #000 calc(100% - 40px), transparent);
+  mask-composite: intersect;
+}
+.world.on { opacity: 1; }
+.world > canvas, .world > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+@media (prefers-reduced-motion: reduce) { .world { transition: none; } }
+/* Your Place: a poster of Zürich on the wall its door was papered with, under a picture light. */
+.world .wall {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 360px 440px at var(--cx, 70%) var(--cy, 45%), rgba(246, 201, 127, .1), transparent 72%),
+    repeating-radial-gradient(ellipse at 38% 62%, transparent 0 26px, rgba(246, 201, 127, .07) 26px 27px),
+    repeating-radial-gradient(ellipse at 74% 30%, transparent 0 34px, rgba(246, 201, 127, .05) 34px 35px);
+}
+.world .poster { position: absolute; background: #0b0c10; box-shadow: 0 0 0 7px #060609, 0 0 0 8px rgba(246, 201, 127, .18), 0 40px 70px -20px rgba(0, 0, 0, .9); }
+.world .poster svg { display: block; width: 100%; height: 100%; }
+.world .poster path { fill: none; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.world .poster .water { fill: #0f1923; stroke: none; stroke-dasharray: none; opacity: 0; }
+.world .poster .major { stroke: #f3cf9f; stroke-width: 1.4px; }
+.world .poster .mid { stroke: #e2b17d; stroke-width: .9px; }
+.world .poster .minor { stroke: #b98d63; stroke-width: .5px; opacity: .78; }
+.world .poster .words { opacity: 0; }
+.world .poster.drawn path { stroke-dashoffset: 0; transition: stroke-dashoffset 1.6s cubic-bezier(.35, .1, .25, 1) calc(var(--b, 0) * .34s + .2s); }
+.world .poster.drawn .water { opacity: 1; transition: opacity 1.4s ease 2.3s; }
+.world .poster.drawn .words { opacity: 1; transition: opacity 1.2s ease 3.3s; }
+.world .poster.still, .world .poster.still * { transition: none !important; }
+.world .lamp { position: absolute; height: 7px; translate: -50% 0; border-radius: 4px; background: linear-gradient(#4a3f2f, #17130e); box-shadow: inset 0 1px 0 rgba(255, 220, 160, .3), 0 2px 6px rgba(0, 0, 0, .6); }
+.world .lamp::after { content: ''; position: absolute; left: -40%; right: -40%; top: 6px; height: 190px; background: radial-gradient(ellipse 50% 100% at 50% 0, rgba(255, 214, 150, .17), transparent 72%); }
+/* As a band: kept in step with BAND in assets/worlds.js. */
+@media (max-width: 860px) {
+  .case-top[data-world] { --band: clamp(340px, 70vw, 420px); padding-top: calc(var(--band) - 8px); }
+  .world { height: var(--band); -webkit-mask-image: linear-gradient(to bottom, transparent 30px, #000 90px, #000 calc(100% - 64px), transparent); mask-image: linear-gradient(to bottom, transparent 30px, #000 90px, #000 calc(100% - 64px), transparent); }
+}
 .chapter { padding-top: clamp(72px, 9vw, 128px); }
 .chapter > .wrap > .grid > .label { grid-column: 1 / span 3; padding-top: 10px; }
 .chapter .body { grid-column: 4 / span 7; }
@@ -159,6 +219,51 @@ section { scroll-margin-top: 24px; }
 .results b { display: block; font-size: clamp(30px, 3.4vw, 46px); font-weight: 500; font-stretch: 118%; line-height: 1.05; margin-bottom: 8px; }
 .results span { color: var(--text-2); font-size: 15px; }
 @media (max-width: 720px) { .results { grid-template-columns: 1fr; row-gap: 22px; } }
+/* Up close: a part of the real thing, larger than the recording shows it, with numbered notes
+   beside it. The pins are cream squares, so they are never mistaken for the work's own markers
+   (Flurdle numbers its cells in circles), and each is the number of the note it goes with.
+   assets/media/closeups.mjs takes the pictures and works out where the pins go. */
+.closes { grid-column: 1 / -1; display: grid; row-gap: clamp(64px, 8vw, 112px); margin-top: clamp(36px, 4.5vw, 56px); }
+.close { margin: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: center; }
+.close .pic { position: relative; grid-column: 1 / span 8; grid-row: 1; }
+.close figcaption { grid-column: 9 / -1; grid-row: 1; }
+.close.flip .pic { grid-column: 5 / -1; }
+.close.flip figcaption { grid-column: 1 / span 4; }
+.close.tall .pic { grid-column: 2 / span 4; }
+.close.tall figcaption { grid-column: 7 / span 5; }
+.close.wide .pan { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
+.close.wide figcaption { grid-column: 1 / -1; grid-row: 2; margin-top: 28px; }
+.close .swipe { display: none; }
+.close.wide .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); }
+.close.wide .notes li:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--line); }
+.close img { width: 100%; border: 1px solid var(--line-strong); background: var(--panel); }
+.close figcaption > .label { margin-bottom: 16px; }
+.pin {
+  position: absolute; left: var(--x); top: var(--y); translate: -50% -50%;
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 3px;
+  background: var(--moon); color: var(--ground); font: 700 12px/1 var(--mono);
+  box-shadow: 0 0 0 2px var(--ground), 0 0 0 3.5px rgba(239, 231, 212, .5), 0 6px 14px rgba(0, 0, 0, .45);
+}
+.notes { list-style: none; margin: 0; padding: 0; counter-reset: note; }
+.notes li { counter-increment: note; position: relative; padding: 14px 0 15px 42px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 16px; line-height: 1.55; }
+.notes li:last-child { border-bottom: 1px solid var(--line); }
+.notes li::before { content: counter(note); position: absolute; left: 0; top: 15px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 3px; background: var(--moon); color: var(--ground); font: 700 12px/1 var(--mono); }
+.notes strong { color: var(--text); font-weight: 600; }
+@media (max-width: 960px) {
+  .close .pic, .close figcaption, .close.flip .pic, .close.flip figcaption, .close.tall .pic, .close.tall figcaption, .close.wide figcaption { grid-column: 1 / -1; grid-row: auto; }
+  .close figcaption, .close.wide figcaption { margin-top: 24px; }
+  .close.tall .pic { width: min(100%, 400px); }
+}
+/* A wide close-up shrunk to a phone's width would be too small to read, so there it keeps a
+   readable size and pans sideways (assets/site.js lets the keyboard reach it while it does). */
+@media (max-width: 720px) {
+  .close.wide .notes { grid-template-columns: 1fr; }
+  .close.wide .notes li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .close.wide .pan { overflow-x: auto; overscroll-behavior-x: contain; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .close.wide .pan .pic { width: 680px; }
+  .close .swipe { display: inline; }
+}
+@media (max-width: 600px) { .pin { width: 20px; height: 20px; font-size: 10px; box-shadow: 0 0 0 1.5px var(--ground), 0 0 0 3px rgba(239, 231, 212, .5), 0 4px 10px rgba(0, 0, 0, .45); } }
 .next { margin-top: var(--section); border-top: 1px solid var(--line); }
 .next a { display: block; padding: 48px 0; text-decoration: none; }
 .next .name { display: block; margin-top: 12px; font-size: clamp(34px, 5vw, 64px); font-weight: 600; font-stretch: 125%; text-transform: uppercase; }

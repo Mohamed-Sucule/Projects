@@ -54,6 +54,11 @@
 
 <header class="top">
   <a class="mark" href="#nightfall">Mohamed Sucule</a>
+  <nav class="site" aria-label="Site">
+    <a href="#flurdle">Work</a>
+    <a href="lab/">Lab</a>
+    <a href="#first-light">About</a>
+  </nav>
   <span class="clock" aria-hidden="true"><time>21:00</time><span class="now">Nightfall</span></span>
   <div class="tools">
     <button class="motion" type="button" aria-pressed="true" aria-label="Motion" title="Turn the moving parts of this page on or off">
@@ -66,6 +71,7 @@
     <button class="index" type="button" aria-expanded="false" aria-controls="night" aria-label="The night"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10"/></svg><span class="word">The night</span></button>
     <button class="find" type="button" aria-label="Find anything" title="Find anything (⌘K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="watch" type="button" aria-haspopup="dialog" aria-label="The night watch: 0/8 found" title="The night watch: a log of what you find"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6 3.5h11.5v17H6a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 6 3.5Z"/><path fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" d="M8.5 8h6M8.5 11.5h6M8.5 15h3.5"/></svg><span class="n">0/8</span></button>
+    <a class="contact" href="#contact">Contact</a>
     <a class="cv" href="cv/">CV</a>
   </div>
   <!-- A cord hanging under the bar. Pull it. -->
@@ -76,6 +82,7 @@
   <button class="find-all" type="button">Find anything…</button>
   <button class="sound-all" type="button" aria-pressed="false">Sound</button>
   <button class="watch-all" type="button" aria-haspopup="dialog" aria-label="The night watch: 0/8 found">The night watch <span class="n">0/8</span></button>
+  <a class="contact-all" href="#contact">Contact</a>
   <svg class="wire" aria-hidden="true" focusable="false"><path class="line" d="" /><path class="lit" d="" pathLength="1" /></svg>
   <ol>
     <li><a href="#nightfall"><time>21:00</time><span>Nightfall</span></a></li>
@@ -102,13 +109,27 @@
       <div class="intro rise">
         <p class="lede">I design product interfaces and build them, from the first sketch to the code that runs in production.</p>
         <p>Five projects I designed and built, led by Flurdle, a daily puzzle site with nearly 3,000 players, and a lab of smaller experiments. Every one runs live in your browser. Scroll, and the night goes on.</p>
-        <p class="short">Two minutes? Start with <a href="#flurdle">Flurdle</a>, then <a href="#covers">Covers</a>.</p>
+        <p class="short">Two minutes? Start with <a href="#flurdle">Flurdle</a>, then <a href="#covers">Covers</a>. Hiring for AI? Start with <a href="#tally">Tally</a>.</p>
         <div class="ctas">
           <a class="go" href="#flurdle">See the work <span aria-hidden="true">↓</span></a>
           <a class="ghost" href="#experience">My experience</a>
         </div>
       </div>
     </div>
+    <!-- Birmingham at nine (assets/skyline): five windows lit, one for each project, in the order the night tells them. -->
+    <nav class="skyline" aria-label="The projects, as five lit windows in the city">
+      <img class="city" src="assets/skyline/skyline.svg" alt="" width="1120" height="440" decoding="async" />
+      <span class="bt" style="--x: 92.86; --y: 16.82; --w: 2.86" aria-hidden="true"></span>
+      <span class="beacon" style="--x: 94.91; --y: 8.64" aria-hidden="true"></span>
+      <p class="scribble at-city rise" aria-hidden="true"><svg viewBox="0 0 22 56"><path pathLength="1" d="M4 2C1 20 6 38 16 53M16 53l-8.2-3.4M16 53l.6-8.8"/></svg>five windows still lit: one for each project</p>
+      <ol>
+        <li style="--x: 22.32; --y: 65; --w: 0.98; --h: 1.48"><a href="#flurdle" data-id="flurdle"><span class="peek"><span class="shot"></span><span class="when">22:00 · Live product</span><b>Flurdle</b><span class="what">Four puzzles a day, and nearly 3,000 players.</span></span></a></li>
+        <li style="--x: 37.5; --y: 48.18; --w: 2.14; --h: 2.05"><a href="#your-place" data-id="your-place"><span class="peek"><span class="shot"></span><span class="when">23:00 · City lights</span><b>Your Place</b><span class="what">Any place on Earth, as a poster you would hang.</span></span></a></li>
+        <li style="--x: 51.88; --y: 47.73; --w: 5.18; --h: 2.05"><a href="#covers" data-id="covers"><span class="peek"><span class="shot"></span><span class="when">00:00 · Last orders</span><b>Covers</b><span class="what">A restaurant’s floor plan and bookings, at 19:42 on a Saturday.</span></span></a></li>
+        <li style="--x: 64.64; --y: 75.68; --w: 0.89; --h: 4.32"><a href="#ember" data-id="ember"><span class="peek"><span class="shot"></span><span class="when">01:00 · The dark hour</span><b>Ember</b><span class="what">An action game where your flame is your light and your life.</span></span></a></li>
+        <li style="--x: 83.66; --y: 44.55; --w: 1.61; --h: 1.59"><a href="#tally" data-id="tally"><span class="peek"><span class="shot"></span><span class="when">02:00 · The night audit</span><b>Tally</b><span class="what">An AI that finds every invoice that broke its contract.</span></span></a></li>
+      </ol>
+    </nav>
   </section>
 
   <!-- 22:00 -->
@@ -135,9 +156,9 @@
       </div>
       <figure class="frame phones rise">
         <p class="scribble on-frame" aria-hidden="true"><svg viewBox="0 0 44 46"><path pathLength="1" d="M40 4C26 6 12 16 8 38M8 38l-4-9M8 38l8-6"/></svg>a new fire every day</p>
-        <a class="screen" href="https://flurdle.com/" tabindex="-1" aria-hidden="true"><img src="assets/media/flurdle-front.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-        <a class="screen" href="https://flurdle.com/puzzles/" tabindex="-1" aria-hidden="true"><img src="assets/media/flurdle-puzzles.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-        <a class="screen" href="work/flurdle/" tabindex="-1" aria-hidden="true"><img src="assets/media/flurdle-plus.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+        <a class="screen" href="https://flurdle.com/" tabindex="-1" aria-hidden="true"><img src="assets/media/flurdle-front.webp" srcset="assets/media/flurdle-front-400.webp 400w, assets/media/flurdle-front.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+        <a class="screen" href="https://flurdle.com/puzzles/" tabindex="-1" aria-hidden="true"><img src="assets/media/flurdle-puzzles.webp" srcset="assets/media/flurdle-puzzles-400.webp 400w, assets/media/flurdle-puzzles.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+        <a class="screen" href="work/flurdle/" tabindex="-1" aria-hidden="true"><img src="assets/media/flurdle-plus.webp" srcset="assets/media/flurdle-plus-400.webp 400w, assets/media/flurdle-plus.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
         <figcaption>On flurdle.com: the front door, today’s four, and membership in one sheet</figcaption>
       </figure>
     </div>
@@ -166,12 +187,12 @@
         <a class="screen" href="your-place/index.html" tabindex="-1" aria-hidden="true">
           <img src="assets/shots/your-place-960.webp" srcset="assets/shots/your-place-960.webp 960w, assets/shots/your-place-1920.webp 1920w" sizes="(min-width: 1000px) 620px, 92vw" width="960" height="600" alt="" loading="lazy" decoding="async" />
         </a>
-        <img class="print" src="assets/your-place-poster.webp" width="680" height="962" alt="A poster of Zürich made with Your Place: the streets in gold on black, and the city’s name below" loading="lazy" decoding="async" />
+        <img class="print" src="assets/your-place-poster.webp" srcset="assets/your-place-poster-400.webp 400w, assets/your-place-poster.webp 680w" sizes="(max-width: 600px) 41vw, 330px" width="680" height="962" alt="A poster of Zürich made with Your Place: the streets in gold on black, and the city’s name below" loading="lazy" decoding="async" />
         </div>
         <div class="strip">
-          <a class="screen" href="your-place/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/your-place-styles.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-          <a class="screen" href="your-place/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/your-place-checkout.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-          <a class="screen" href="your-place/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/your-place-posted.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="your-place/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/your-place-styles.webp" srcset="assets/media/your-place-styles-400.webp 400w, assets/media/your-place-styles.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="your-place/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/your-place-checkout.webp" srcset="assets/media/your-place-checkout-400.webp 400w, assets/media/your-place-checkout.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="your-place/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/your-place-posted.webp" srcset="assets/media/your-place-posted-400.webp 400w, assets/media/your-place-posted.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
         </div>
         <figcaption>Zürich in Noir &amp; gold, as it comes out of the app. On a phone: seven styles, and a print ordered in the concept shop</figcaption>
       </figure>
@@ -202,9 +223,9 @@
           <video muted loop playsinline preload="none" width="1280" height="800" poster="assets/media/covers.webp"><source src="assets/media/covers.mp4" type="video/mp4" /></video>
         </a>
         <div class="strip">
-          <a class="screen" href="apps/covers/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/covers-service.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-          <a class="screen" href="apps/covers/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/covers-clash.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-          <a class="screen" href="apps/frontdesk/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/frontdesk-call.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="apps/covers/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/covers-service.webp" srcset="assets/media/covers-service-400.webp 400w, assets/media/covers-service.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="apps/covers/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/covers-clash.webp" srcset="assets/media/covers-clash-400.webp 400w, assets/media/covers-clash.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="apps/frontdesk/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/frontdesk-call.webp" srcset="assets/media/frontdesk-call-400.webp 400w, assets/media/frontdesk-call.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
         </div>
         <figcaption>Recorded in the app: Saturday service running on its own. On a phone: the night’s list, a double booking with its fix, and Front Desk on a call</figcaption>
       </figure>
@@ -220,9 +241,9 @@
           <video muted loop playsinline preload="none" width="1280" height="800" poster="assets/media/ember.webp"><source src="assets/media/ember.mp4" type="video/mp4" /></video>
         </a>
         <div class="strip">
-          <a class="screen" href="play/ember/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/ember-title.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-          <a class="screen" href="play/ember/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/ember-first-room.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-          <a class="screen" href="play/ember/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/ember-warden.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="play/ember/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/ember-title.webp" srcset="assets/media/ember-title-400.webp 400w, assets/media/ember-title.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="play/ember/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/ember-first-room.webp" srcset="assets/media/ember-first-room-400.webp 400w, assets/media/ember-first-room.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="play/ember/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/ember-warden.webp" srcset="assets/media/ember-warden-400.webp 400w, assets/media/ember-warden.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
         </div>
         <figcaption>Recorded in the game: the second boss, the Choir, and its rings of light. On a phone: the title, the first room, and the Warden</figcaption>
       </figure>
@@ -269,9 +290,9 @@
           <video muted loop playsinline preload="none" width="1280" height="800" poster="assets/media/tally.webp"><source src="assets/media/tally.mp4" type="video/mp4" /></video>
         </a>
         <div class="strip">
-          <a class="screen" href="apps/tally/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/tally-hidden.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-          <a class="screen" href="apps/tally/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/tally-letter.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
-          <a class="screen" href="apps/tally/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/tally-evals.webp" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="apps/tally/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/tally-hidden.webp" srcset="assets/media/tally-hidden-400.webp 400w, assets/media/tally-hidden.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="apps/tally/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/tally-letter.webp" srcset="assets/media/tally-letter-400.webp 400w, assets/media/tally-letter.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
+          <a class="screen" href="apps/tally/index.html" tabindex="-1" aria-hidden="true"><img src="assets/media/tally-evals.webp" srcset="assets/media/tally-evals-400.webp 400w, assets/media/tally-evals.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="" loading="lazy" decoding="async" /></a>
         </div>
         <figcaption>Recorded in the copy on this site: the audit added up and circled, one charge opened to the clause it breaks, and its letter approved. On a phone: the hidden instruction, the outbox, and the evals</figcaption>
       </figure>
@@ -289,7 +310,7 @@
       <ul class="polaroids">
         <li class="rise">
           <a href="projects/oklch-studio/index.html">
-            <img src="assets/shots/oklch-studio-960.webp" width="960" height="600" alt="OKLCH Studio: rows of colour swatches from light to dark, with every pairing scored for contrast" loading="lazy" decoding="async" />
+            <img src="assets/shots/oklch-studio-960.webp" srcset="assets/shots/oklch-studio-640.webp 640w, assets/shots/oklch-studio-960.webp 960w" sizes="(max-width: 900px) 86vw, 360px" width="960" height="600" alt="OKLCH Studio: rows of colour swatches from light to dark, with every pairing scored for contrast" loading="lazy" decoding="async" />
             <b>OKLCH Studio</b>
             <span class="hand">a palette that passes its own audit.</span>
             <span class="fine">Every pair of colours scored against WCAG 2.1 and APCA.</span>
@@ -297,7 +318,7 @@
         </li>
         <li class="rise">
           <a href="cells/index.html">
-            <img src="assets/shots/cells-960.webp" width="960" height="600" alt="Cells: a spreadsheet of sales figures with a formula being typed" loading="lazy" decoding="async" />
+            <img src="assets/shots/cells-960.webp" srcset="assets/shots/cells-640.webp 640w, assets/shots/cells-960.webp 960w" sizes="(max-width: 900px) 86vw, 360px" width="960" height="600" alt="Cells: a spreadsheet of sales figures with a formula being typed" loading="lazy" decoding="async" />
             <b>Cells</b>
             <span class="hand">a spreadsheet, from scratch.</span>
             <span class="fine">Its own formula engine, recalculation profiled from 681 ms to 133.</span>
@@ -305,14 +326,14 @@
         </li>
         <li class="rise">
           <a href="apps/lamplighter/index.html">
-            <img src="assets/shots/lamplighter-960.webp" width="960" height="600" alt="The Lamplighter: a lighthouse on a rock at dusk, its beam out over the sea" loading="lazy" decoding="async" />
+            <img src="assets/shots/lamplighter-960.webp" srcset="assets/shots/lamplighter-640.webp 640w, assets/shots/lamplighter-960.webp 960w" sizes="(max-width: 900px) 86vw, 360px" width="960" height="600" alt="The Lamplighter: a lighthouse on a rock at dusk, its beam out over the sea" loading="lazy" decoding="async" />
             <b>The Lamplighter</b>
             <span class="hand">a story told by scrolling.</span>
             <span class="fine">The scroll bar is the hour of the night. This page borrows the idea.</span>
           </a>
         </li>
       </ul>
-      <p class="more rise"><a class="go" href="lab/">Everything in the lab <span aria-hidden="true">→</span></a> <span class="takes">nine experiments and five write-ups</span></p>
+      <p class="more rise"><a class="go" href="lab/">Everything in the lab <span aria-hidden="true">→</span></a> <span class="takes">nine experiments and six write-ups</span></p>
     </div>
   </section>
 
@@ -333,9 +354,8 @@
                 Download my CV
               </a>
               <a class="ghost" href="cv/">Read it here</a>
-              <a class="ghost" href="https://www.linkedin.com/in/mohamed-sucule-bb8747439">LinkedIn</a>
-              <a class="ghost" href="https://github.com/Mohamed-Sucule/Projects">GitHub</a>
             </div>
+            <p class="elsewhere"><a href="https://www.linkedin.com/in/mohamed-sucule-bb8747439">LinkedIn <span aria-hidden="true">↗</span></a><a href="https://github.com/Mohamed-Sucule/Projects">GitHub <span aria-hidden="true">↗</span></a></p>
             <ul class="facts" aria-label="At a glance">
               <li>5 years’ commercial experience</li>
               <li>SC security cleared</li>
@@ -371,7 +391,7 @@
 
         <aside class="under" id="under" aria-labelledby="under-title">
           <h3 id="under-title" class="label">How the work was made</h3>
-          <p class="posts">Write-ups: <a href="writing/designing-fireline/">Designing Fireline, Flurdle’s daily wildfire</a> · <a href="writing/fast-map-posters/">From 41.7 seconds to 0.39, making a map poster fast</a> · <a href="writing/designing-ember/">Designing Ember, an action game where your light is your life</a> · <a href="writing/recalculating-a-spreadsheet/">From 681 ms to 133, recalculating a spreadsheet</a> · <a href="writing/turning-the-sky/">Turning the sky, for Your Sky</a></p>
+          <p class="posts">Write-ups: <a href="writing/how-i-build-with-ai/">How I build with AI, and what the checks caught</a> · <a href="writing/designing-fireline/">Designing Fireline, Flurdle’s daily wildfire</a> · <a href="writing/fast-map-posters/">From 41.7 seconds to 0.39, making a map poster fast</a> · <a href="writing/designing-ember/">Designing Ember, an action game where your light is your life</a> · <a href="writing/recalculating-a-spreadsheet/">From 681 ms to 133, recalculating a spreadsheet</a> · <a href="writing/turning-the-sky/">Turning the sky, for Your Sky</a></p>
         </aside>
 
       </div>

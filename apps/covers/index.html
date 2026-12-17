@@ -359,10 +359,14 @@
   .toast.on { opacity: 1; transform: translateX(-50%) translateY(-6px); }
   .toast.bad { border-color: rgba(255,107,107,.5); }
 
-  .back { position: fixed; left: 8px; bottom: 54px; z-index: 50; font: 600 10px/1 var(--mono);
-    letter-spacing: .1em; color: var(--mute); text-decoration: none; padding: 6px 8px;
-    border-radius: 6px; }
-  .back:hover { opacity: 1; background: rgba(255,255,255,.07); }
+  /* The way back to the portfolio is docked under the service list, on the
+     panel's own colour, so the list ends above it instead of running under it. */
+  .back { position: fixed; left: 0; bottom: 46px; z-index: 50; width: var(--rail);
+    box-sizing: border-box; padding: 11px 16px; font: 600 10px/1 var(--mono);
+    letter-spacing: .1em; color: var(--mute); text-decoration: none;
+    background: var(--panel); border-top: 1px solid var(--line); border-right: 1px solid var(--line); }
+  .back:hover { color: var(--fg); }
+  .rail { padding-bottom: 40px; }
 
   /* ── a phone is the host stand, not a shrunken desktop ─────────────────── */
   @media (max-width: 1080px) { :root { --rail: 228px; --insp: 268px; } }

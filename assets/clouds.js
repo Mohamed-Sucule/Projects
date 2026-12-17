@@ -69,6 +69,18 @@ export function struggling(gaps) {
   return sorted[sorted.length >> 1] > 40;
 }
 
+/** Whether a graphics card's name says there is no card at all: the browser
+    drawing in software. Asking for no "major performance caveat" was meant to
+    refuse these, but Chrome hands out its SwiftShader to that request without
+    a word, and there one frame of cloud costs a phone's main thread a fifth of
+    a second. Test machines (Lighthouse, PageSpeed Insights) draw like this. */
+export const SOFTWARE = /swiftshader|llvmpipe|softpipe|lavapipe|software|basic render/i;
+export function inSoftware(gl) {
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  const name = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+  return SOFTWARE.test(String(name ?? ''));
+}
+
 /** How dark the sky is, from the brightness of its middle (0 at dusk, 1 at night),
     and how much it is day, from the brightness of its top. */
 export const darkness = (midLuminance) => 1 - Math.min(1, Math.max(0, (midLuminance - 0.004) / 0.09));
@@ -240,6 +252,7 @@ export function startClouds({ sky, moving }) {
   const opts = { alpha: false, antialias: false, depth: false, stencil: false, premultipliedAlpha: false, preserveDrawingBuffer: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true };
   const gl = canvas.getContext('webgl', opts);
   if (!gl) return null;
+  if (inSoftware(gl)) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return null; }
   const sunEl = sky.querySelector('.sun');
   const moonEl = sky.querySelector('.moon');
   /* A phone's card gets one octave fewer: it is a small screen and a warm pocket. */

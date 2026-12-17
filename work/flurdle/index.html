@@ -6,12 +6,19 @@
 <title>Flurdle, a case study — Mohamed Sucule</title>
 <meta name="description" content="How I designed, built and launched Flurdle: four daily puzzles, nearly 3,000 players, sign-in by email link, and a £4 membership through Stripe, on Cloudflare and Supabase." />
 <link rel="icon" href="../../favicon.svg" />
-<meta name="theme-color" content="#121c34" />
+<meta name="theme-color" content="#1b120d" />
 <meta property="og:type" content="article" />
 <meta property="og:title" content="Flurdle, a case study — Mohamed Sucule" />
 <meta property="og:description" content="Four daily puzzles, nearly 3,000 players and a £4 membership: designed, built and run end to end." />
 <meta property="og:url" content="https://mohamed-sucule.github.io/Projects/work/flurdle/" />
-<meta property="og:image" content="https://mohamed-sucule.github.io/Projects/assets/og-card.png" />
+<meta property="og:image" content="https://mohamed-sucule.github.io/Projects/assets/cards/flurdle.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Flurdle: Four daily puzzles, nearly 3,000 players and a £4 membership: designed, built and run end to end." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Flurdle, a case study — Mohamed Sucule" />
+<meta name="twitter:description" content="Four daily puzzles, nearly 3,000 players and a £4 membership: designed, built and run end to end." />
+<meta name="twitter:image" content="https://mohamed-sucule.github.io/Projects/assets/cards/flurdle.png" />
 <link rel="canonical" href="https://mohamed-sucule.github.io/Projects/work/flurdle/" />
 <link rel="preload" href="../../assets/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="../../assets/site.css" />
@@ -27,6 +34,7 @@
         <li><a href="../../#flurdle" aria-current="page">Work</a></li>
         <li><a href="../../lab/">Lab</a></li>
         <li><a href="../../#first-light">About</a></li>
+        <li><a href="../../#contact">Contact</a></li>
         <li><a href="../../cv/">CV</a></li>
       </ul>
     </nav>
@@ -34,7 +42,7 @@
 </header>
 
 <main id="main">
-  <div class="case-top">
+  <div class="case-top" data-world="flurdle">
     <div class="wrap">
       <a class="link back" href="../../#flurdle"><span class="arrow" aria-hidden="true">←</span> All work</a>
       <p class="label"><span class="no">01</span> / Case study · Live product</p>
@@ -51,10 +59,10 @@
 
   <div class="wrap case-hero">
     <div class="figures">
-      <figure class="phone"><img src="../../assets/media/flurdle-front.webp" width="520" height="1125" alt="The front door: today’s fire, the Marten Knob fire, very high danger, with Play today’s fire" decoding="async" /><figcaption class="label">The front door</figcaption></figure>
-      <figure class="phone"><img src="../../assets/media/flurdle-puzzles.webp" width="520" height="1125" alt="Today’s four: Fireline, Riddle, Orchard and Pour, each with Play, and the Flurdle Plus card" decoding="async" /><figcaption class="label">Today’s four</figcaption></figure>
-      <figure class="phone"><img src="../../assets/media/flurdle-plus.webp" width="520" height="1125" alt="The membership sheet: every past day for members, £4 once, Join for £4, Already a member? Sign in, and Not now" decoding="async" /><figcaption class="label">Membership, in one sheet</figcaption></figure>
-      <figure class="phone"><img src="../../assets/media/flurdle-account.webp" width="520" height="1125" alt="Your account: sign in with your email, no password, with Send me a link" decoding="async" /><figcaption class="label">Sign in, no password</figcaption></figure>
+      <figure class="phone"><img src="../../assets/media/flurdle-front.webp" srcset="../../assets/media/flurdle-front-400.webp 400w, ../../assets/media/flurdle-front.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="The front door: today’s fire, the Marten Knob fire, very high danger, with Play today’s fire" decoding="async" /><figcaption class="label">The front door</figcaption></figure>
+      <figure class="phone"><img src="../../assets/media/flurdle-puzzles.webp" srcset="../../assets/media/flurdle-puzzles-400.webp 400w, ../../assets/media/flurdle-puzzles.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="Today’s four: Fireline, Riddle, Orchard and Pour, each with Play, and the Flurdle Plus card" decoding="async" /><figcaption class="label">Today’s four</figcaption></figure>
+      <figure class="phone"><img src="../../assets/media/flurdle-plus.webp" srcset="../../assets/media/flurdle-plus-400.webp 400w, ../../assets/media/flurdle-plus.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="The membership sheet: every past day for members, £4 once, Join for £4, Already a member? Sign in, and Not now" decoding="async" /><figcaption class="label">Membership, in one sheet</figcaption></figure>
+      <figure class="phone"><img src="../../assets/media/flurdle-account.webp" srcset="../../assets/media/flurdle-account-400.webp 400w, ../../assets/media/flurdle-account.webp 520w" sizes="(max-width: 600px) 32vw, 290px" width="520" height="1125" alt="Your account: sign in with your email, no password, with Send me a link" decoding="async" /><figcaption class="label">Sign in, no password</figcaption></figure>
     </div>
   </div>
 
@@ -125,6 +133,56 @@
     </div></div>
   </section>
 
+  <section class="chapter" aria-labelledby="c-close">
+    <div class="wrap"><div class="grid">
+      <p class="label">Up close</p>
+      <div class="body">
+        <h2 id="c-close">One fire, while it burns and when it is out</h2>
+        <p>The same corner of one day’s map on flurdle.com, with the solver’s best line played on it: at its fourth turn, and at the end.</p>
+      </div>
+      <div class="closes">
+        <figure class="close">
+          <div class="pic">
+            <img src="../../assets/close/flurdle-turn.webp" srcset="../../assets/close/flurdle-turn-half.webp 840w, ../../assets/close/flurdle-turn.webp 1680w" sizes="(max-width: 960px) 94vw, 820px" width="1680" height="1232" alt="Part of a Fireline map at turn four: four cells on fire inside a red line, numbered cells around them, two firebreaks drawn as stitches, and a wide burnt-out wall of seven cells" loading="lazy" decoding="async" />
+            <span class="pin" style="--x: 63.9%; --y: 54.6%" aria-hidden="true">1</span>
+            <span class="pin" style="--x: 64.2%; --y: 31.3%" aria-hidden="true">2</span>
+            <span class="pin" style="--x: 45.2%; --y: 56.6%" aria-hidden="true">3</span>
+            <span class="pin" style="--x: 16.5%; --y: 31%" aria-hidden="true">4</span>
+            <span class="pin" style="--x: 35.8%; --y: 10.1%" aria-hidden="true">5</span>
+          </div>
+          <figcaption>
+            <p class="label">flurdle.com · Fire #45, Hidden Lookout · turn 4</p>
+            <ol class="notes" role="list">
+              <li><strong>The fire, and its edge.</strong> The cells burning now, and a red line round the fire where it has got to.</li>
+              <li><strong>How long each cell has.</strong> The number on a cell is how many turns until the fire gets there. The next to go are picked out, red for one turn and orange for two.</li>
+              <li><strong>A firebreak.</strong> A cut, drawn as a line of stitches across the cell, that the fire cannot cross.</li>
+              <li><strong>Today’s backburn.</strong> A cell and the ground around it burnt out on purpose: a wide wall, paid for in acres.</li>
+              <li><strong>A mark as well as a colour.</strong> Rock has peaks, forest has trees, grass has tufts, meadow has reeds and water has waves, so the ground can be told apart without telling colours apart.</li>
+            </ol>
+          </figcaption>
+        </figure>
+        <figure class="close flip">
+          <div class="pic">
+            <img src="../../assets/close/flurdle-out.webp" srcset="../../assets/close/flurdle-out-half.webp 840w, ../../assets/close/flurdle-out.webp 1680w" sizes="(max-width: 960px) 94vw, 820px" width="1680" height="1232" alt="The same part of the map with the fire out: a green line around the ground that was saved, the firebreaks that held, dark burnt cells, and a stamp reading Best 45" loading="lazy" decoding="async" />
+            <span class="pin" style="--x: 35.8%; --y: 60.5%" aria-hidden="true">1</span>
+            <span class="pin" style="--x: 71.6%; --y: 41.9%" aria-hidden="true">2</span>
+            <span class="pin" style="--x: 62.5%; --y: 71.3%" aria-hidden="true">3</span>
+            <span class="pin" style="--x: 61.1%; --y: 21.7%" aria-hidden="true">4</span>
+          </div>
+          <figcaption>
+            <p class="label">The same corner, with the fire out</p>
+            <ol class="notes" role="list">
+              <li><strong>The green line.</strong> Ground the fire can no longer reach. Everything inside it is saved.</li>
+              <li><strong>The cuts that held.</strong> The firebreaks the crews cut, where the fire was turned.</li>
+              <li><strong>What it took.</strong> Burnt cells go dark, flecked with ash.</li>
+              <li><strong>The best there was.</strong> The solver’s line saves 45 of the 69 acres at risk, and every player’s score is shown against it.</li>
+            </ol>
+          </figcaption>
+        </figure>
+      </div>
+    </div></div>
+  </section>
+
   <section class="chapter" aria-labelledby="c-rules">
     <div class="wrap"><div class="grid">
       <p class="label">Design system</p>
@@ -168,10 +226,14 @@
 
   <section class="chapter" aria-labelledby="c-next">
     <div class="wrap"><div class="grid">
-      <p class="label">What’s next</p>
+      <p class="label">Next</p>
       <div class="body">
-        <h2 id="c-next">Rankings for the fire</h2>
-        <p>Fireline’s results are moving onto Supabase, in tables shaped like the riddle’s, so real rankings can appear once enough people play.</p>
+        <h2 id="c-next">What I would do next</h2>
+        <ul>
+          <li><strong>Rankings for the fire.</strong> Fireline’s results are moving onto Supabase, in tables shaped like the riddle’s, so real rankings can appear once enough people play.</li>
+          <li><strong>Say what everyone else did, once it is true.</strong> “41% matched the best line today” was left out because nothing stood behind it. With every fire’s result stored, a line like that can be counted rather than made up.</li>
+          <li><strong>Read a month of one price.</strong> Membership has been a single £4 since 24 November. Before changing the offer again, I would read its first full month against the eight days of subscriptions, in the weekly report.</li>
+        </ul>
         <p><a class="link" href="https://flurdle.com/">Play today’s puzzles <span class="arrow" aria-hidden="true">↗</span></a> &nbsp; <a class="link" href="../../writing/designing-fireline/">How I designed Fireline <span class="arrow" aria-hidden="true">→</span></a></p>
       </div>
     </div></div>
@@ -194,5 +256,6 @@
   </div>
 </footer>
 <script type="module" src="../../assets/site.js"></script>
+<script type="module" src="../../assets/worlds.js"></script>
 </body>
 </html>

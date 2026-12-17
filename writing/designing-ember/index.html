@@ -11,7 +11,14 @@
 <meta property="og:title" content="Designing Ember: an action game where your light is your life" />
 <meta property="og:description" content="One number for health and sight, light cast from the flame every frame, bosses written as scripts, and tests that prove every blow is shown before it lands." />
 <meta property="og:url" content="https://mohamed-sucule.github.io/Projects/writing/designing-ember/" />
-<meta property="og:image" content="https://mohamed-sucule.github.io/Projects/assets/media/ember.webp" />
+<meta property="og:image" content="https://mohamed-sucule.github.io/Projects/assets/cards/designing-ember.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Designing Ember: One number for health and sight, light cast from the flame every frame, bosses written as scripts, and tests that prove every blow is shown before it lands." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Designing Ember: an action game where your light is your life" />
+<meta name="twitter:description" content="One number for health and sight, light cast from the flame every frame, bosses written as scripts, and tests that prove every blow is shown before it lands." />
+<meta name="twitter:image" content="https://mohamed-sucule.github.io/Projects/assets/cards/designing-ember.png" />
 <link rel="canonical" href="https://mohamed-sucule.github.io/Projects/writing/designing-ember/" />
 <link rel="stylesheet" href="../writing.css" />
 <style>
@@ -37,6 +44,7 @@
       <a href="../../#flurdle">Work</a>
       <a href="../../lab/">Lab</a>
       <a href="../../#first-light">About</a>
+      <a href="../../#contact">Contact</a>
       <a href="../../cv/">CV</a>
     </nav>
   </div>
@@ -73,7 +81,7 @@
   <p>You feel how hurt you are before you read it on the meter, in how far you can see: the room tells you first.</p>
 
   <h2>Light you can feel</h2>
-  <p>The light is a visibility polygon. Rays are cast from the flame to every wall corner within reach, the nearest hit on each is kept, and the shape they make is punched out of a layer of darkness with a radial gradient. So every wall and pillar casts a real shadow, and the shadows swing as you move. The braziers' shadows never move, so they are worked out once and kept; yours are worked out again every frame.</p>
+  <p>The light is a visibility polygon. Rays are cast from the flame to every wall corner within reach, the nearest hit on each is kept, and the shape they make is painted, in the flame’s own colour and hottest at the middle, onto a light map that starts as the act’s own dark; the world is then multiplied by it. So every wall and pillar casts a real shadow, and the shadows swing as you move. The braziers' shadows never move, so they are worked out once and kept; yours are worked out again every frame.</p>
   <p>The tests check the light the way a player would: light stops at walls, and the floor behind a pillar is dark while the floor in front of it is lit.</p>
 
   <h2>Fair by construction</h2>

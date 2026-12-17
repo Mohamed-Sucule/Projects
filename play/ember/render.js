@@ -11,10 +11,16 @@ const hash = (x, y) => {
 };
 
 export const STYLE = {
-  1: { floor: ['#2b2723', '#2e2925', '#282420', '#312b26'], seam: '#1b1815', top: '#131110', face: '#3b352f', faceLine: '#26221d', ambient: [3, 2, 4, 0.955], void: '#050405', water: '#15282c', moteColor: '255,210,160' },
-  2: { floor: ['#1f292b', '#222e2e', '#1c2527', '#253130'], seam: '#131c1d', top: '#0d1314', face: '#2d3c3d', faceLine: '#1b2627', ambient: [2, 5, 10, 0.94], void: '#030608', water: '#0f3239', moteColor: '170,220,255' },
-  3: { floor: ['#241918', '#281b19', '#211615', '#2c1d1a'], seam: '#140c0b', top: '#0e0808', face: '#3a2420', faceLine: '#261614', ambient: [6, 2, 2, 0.958], void: '#070303', water: '#2a1512', moteColor: '255,140,90' },
+  1: { floor: ['#5d5751', '#625b55', '#58524c', '#686058'], seam: '#2b2724', top: '#161413', face: '#5a5149', faceLine: '#3a342e', shade: [22, 27, 48], void: '#030406', water: '#1d434a', moteColor: '255,210,160' },
+  2: { floor: ['#4a535d', '#4f5862', '#454e58', '#555e69'], seam: '#1e252c', top: '#0d1216', face: '#455460', faceLine: '#2a343d', shade: [12, 32, 50], void: '#020507', water: '#164a66', moteColor: '170,220,255' },
+  3: { floor: ['#5a423d', '#5f4641', '#553e39', '#664b45'], seam: '#281815', top: '#120a0a', face: '#5c3c35', faceLine: '#3a2420', shade: [42, 14, 32], void: '#060203', water: '#3d1f19', moteColor: '255,140,90' },
 };
+
+/* Light is colour. Each flame lifts the light map to these at its heart, a quarter, a half and three quarters of its reach. */
+const FLAME = [[255, 232, 192], [255, 204, 140], [238, 156, 80], [130, 64, 30]];
+const FIRE = [[255, 220, 160], [252, 178, 100], [214, 110, 50], [100, 44, 18]];
+const tone = (r, g, b) => [[r, g, b], [r * 0.82, g * 0.82, b * 0.82], [r * 0.5, g * 0.5, b * 0.5], [r * 0.2, g * 0.2, b * 0.2]];
+const RUNE = tone(150, 196, 255), PALE = tone(255, 236, 200), VIOLET = tone(200, 150, 255), CYAN = tone(120, 220, 255);
 
 function sprite(w, h, draw) {
   const c = document.createElement('canvas');
@@ -29,16 +35,28 @@ function buildSprites(act) {
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const floors = S.floor.map((base, v) => sprite(T, T, (c) => {
     c.fillStyle = base; c.fillRect(0, 0, T, T);
-    for (let i = 0; i < 26; i++) {
-      c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.025)' : 'rgba(0,0,0,.08)';
-      c.fillRect(rnd() * T, rnd() * T, 1 + rnd() * 3, 1 + rnd() * 2);
+    for (let i = 0; i < 5; i++) {
+      c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.035)' : 'rgba(0,0,0,.07)';
+      c.beginPath(); c.ellipse(rnd() * T, rnd() * T, 3 + rnd() * 7, 2 + rnd() * 5, rnd() * TAU, 0, TAU); c.fill();
     }
+    for (let i = 0; i < 34; i++) {
+      c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.13)';
+      c.fillRect(rnd() * T, rnd() * T, 1 + rnd() * 2, 1 + rnd() * 2);
+    }
+    c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(1, 1, T - 2, 1); c.fillRect(1, 1, 1, T - 2);
+    c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(1, T - 2, T - 2, 1); c.fillRect(T - 2, 1, 1, T - 2);
     c.fillStyle = S.seam;
     c.fillRect(0, 0, T, 1); c.fillRect(0, 0, 1, T);
-    if (v % 2) c.fillRect(T / 2, 0, 1, T / 2);
+    if (v % 2) {
+      c.fillRect(T / 2, 0, 1, T / 2);
+      c.fillStyle = 'rgba(0,0,0,.22)'; c.fillRect(T / 2 - 1, 1, 1, T / 2 - 1);
+      c.fillStyle = 'rgba(255,255,255,.07)'; c.fillRect(T / 2 + 1, 1, 1, T / 2 - 1);
+    }
     if (v === 3) {
-      c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 1;
+      c.strokeStyle = 'rgba(0,0,0,.4)'; c.lineWidth = 1;
       c.beginPath(); c.moveTo(6, 22); c.lineTo(13, 17); c.lineTo(19, 19); c.lineTo(27, 11); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.06)';
+      c.beginPath(); c.moveTo(6, 23); c.lineTo(13, 18); c.lineTo(19, 20); c.lineTo(27, 12); c.stroke();
     }
   }));
   const face = sprite(T, T, (c) => {
@@ -47,8 +65,9 @@ function buildSprites(act) {
     c.fillStyle = S.faceLine;
     c.fillRect(0, 12, T, 1); c.fillRect(0, 22, T, 1);
     c.fillRect(10, 12, 1, 10); c.fillRect(25, 22, 1, 10);
-    c.fillStyle = 'rgba(255,255,255,.06)'; c.fillRect(0, 12, T, 2);
-    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, T - 3, T, 3);
+    for (let i = 0; i < 14; i++) { c.fillStyle = rnd() < 0.5 ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.12)'; c.fillRect(rnd() * T, 13 + rnd() * (T - 16), 1 + rnd() * 2, 1); }
+    c.fillStyle = 'rgba(255,255,255,.1)'; c.fillRect(0, 12, T, 2);
+    c.fillStyle = 'rgba(0,0,0,.4)'; c.fillRect(0, T - 3, T, 3);
   });
   const top = sprite(T, T, (c) => {
     c.fillStyle = S.top; c.fillRect(0, 0, T, T);
@@ -213,7 +232,7 @@ export class Renderer {
         if (t === TILE.WATER) {
           ctx.fillStyle = S.water; ctx.fillRect(px, py, T, T);
           const ph = now * 1.6 + (x * 0.7 + y * 1.3);
-          ctx.fillStyle = 'rgba(160,220,230,.07)';
+          ctx.fillStyle = 'rgba(170,230,240,.12)';
           ctx.fillRect(px + 4 + Math.sin(ph) * 3, py + 9, 12, 1);
           ctx.fillRect(px + 14 + Math.cos(ph * 0.8) * 4, py + 22, 10, 1);
         } else {
@@ -270,44 +289,44 @@ export class Renderer {
       if (b.gone) continue;
       ctx.fillStyle = 'rgba(0,0,0,.45)';
       ctx.beginPath(); ctx.ellipse(b.x + 3, b.y + 5, 13, 9, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#2a2521';
+      ctx.fillStyle = '#3a332e';
       ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, TAU); ctx.fill();
-      ctx.strokeStyle = '#4a4038'; ctx.lineWidth = 2;
+      ctx.strokeStyle = '#7a6a5c'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(b.x, b.y, 11, 0, TAU); ctx.stroke();
-      ctx.fillStyle = b.lit ? '#ff7a2a' : '#1a1512';
+      ctx.fillStyle = b.lit ? '#ff7a2a' : '#1e1915';
       ctx.beginPath(); ctx.arc(b.x, b.y, 7, 0, TAU); ctx.fill();
     }
     if (g.act === 3) {
       const r = m.boss, bx = r.mx * T + T / 2, by = r.my * T + T / 2;
       ctx.fillStyle = 'rgba(0,0,0,.5)';
       ctx.beginPath(); ctx.ellipse(bx + 6, by + 10, 50, 40, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#2b2322';
+      ctx.fillStyle = '#4a3c3a';
       ctx.beginPath(); ctx.arc(bx, by, 44, 0, TAU); ctx.fill();
-      ctx.strokeStyle = '#46393a'; ctx.lineWidth = 4;
+      ctx.strokeStyle = '#6e5a58'; ctx.lineWidth = 4;
       ctx.beginPath(); ctx.arc(bx, by, 42, 0, TAU); ctx.stroke();
       ctx.fillStyle = '#0d0a0a';
       ctx.beginPath(); ctx.arc(bx, by, 30, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(80,70,70,.35)';
+      ctx.fillStyle = 'rgba(150,130,125,.4)';
       for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; ctx.fillRect(bx + Math.cos(a) * 36 - 1.5, by + Math.sin(a) * 36 - 1.5, 3, 3); }
     }
     const sh = m.shrine;
     if (sh?.altar) {
       const { x, y } = sh.altar;
       ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.fillRect(x - 18, y - 10, 40, 26);
-      ctx.fillStyle = '#3a3531'; ctx.fillRect(x - 20, y - 14, 40, 26);
-      ctx.fillStyle = '#4b4540'; ctx.fillRect(x - 20, y - 14, 40, 5);
+      ctx.fillStyle = '#625a53'; ctx.fillRect(x - 20, y - 14, 40, 26);
+      ctx.fillStyle = '#80776e'; ctx.fillRect(x - 20, y - 14, 40, 5);
     }
     for (const s of m.stones) {
       ctx.fillStyle = 'rgba(0,0,0,.4)';
       ctx.beginPath(); ctx.ellipse(s.x + 3, s.y + 8, 9, 5, 0, 0, TAU); ctx.fill();
-      ctx.fillStyle = '#34302e';
+      ctx.fillStyle = '#5a5450';
       ctx.beginPath(); ctx.moveTo(s.x - 8, s.y + 8); ctx.lineTo(s.x - 7, s.y - 10); ctx.quadraticCurveTo(s.x, s.y - 17, s.x + 7, s.y - 10); ctx.lineTo(s.x + 8, s.y + 8); ctx.closePath(); ctx.fill();
     }
     if (m.exit) {
       const { x, y } = m.exit;
       ctx.fillStyle = '#000';
       ctx.fillRect(x - 20, y - 20, 40, 40);
-      for (let i = 0; i < 5; i++) { ctx.fillStyle = `rgba(90,80,70,${0.8 - i * 0.14})`; ctx.fillRect(x - 20 + i * 2, y - 20 + i * 8, 40 - i * 4, 5); }
+      for (let i = 0; i < 5; i++) { ctx.fillStyle = `rgba(140,125,110,${0.8 - i * 0.14})`; ctx.fillRect(x - 20 + i * 2, y - 20 + i * 8, 40 - i * 4, 5); }
     }
   }
 
@@ -361,6 +380,9 @@ export class Renderer {
     ctx.globalAlpha = 1;
   }
 
+  /* The light map: the act's own dark, lifted by every flame to the flame's own colour within what that flame can see.
+     The world is then multiplied by it, so stone near a flame shows warm and bright and stone far from one sinks to
+     the dark. */
   drawDark(ctx, g, view, left, top, now) {
     const { w, h, scale } = view;
     const q = view.preview ? 0.5 : this.lowPower ? 0.35 : 0.5;
@@ -369,20 +391,25 @@ export class Renderer {
     const d = this.dctx, S = STYLE[g.act];
     const target = g.eclipse ? 1.35 : 1;
     this.amb += (target - this.amb) * 0.05;
-    const [r, gg, b, a] = S.ambient;
+    const dim = Math.max(0.15, 1 - (this.amb - 1) * 2.4);
+    const [r, gg, b] = S.shade;
     d.globalCompositeOperation = 'source-over';
-    d.clearRect(0, 0, dw, dh);
-    d.fillStyle = `rgba(${r},${gg},${b},${Math.min(0.992, a * this.amb)})`;
+    d.fillStyle = `rgb(${Math.round(r * dim)},${Math.round(gg * dim)},${Math.round(b * dim)})`;
     d.fillRect(0, 0, dw, dh);
-    d.globalCompositeOperation = 'destination-out';
+    // Each flame lifts the map to its own colour where it is the brightest thing there. Lifting, not adding, keeps
+    // the colours true where two flames overlap: two orange lights do not make a yellow one.
+    d.globalCompositeOperation = 'lighten';
     const k = scale * q;
     const X = (x) => (x - left) * k, Y = (y) => (y - top) * k;
-    const light = (x, y, R, pts, strength = 1) => {
+    const rgba = (c, a) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`;
+    const light = (x, y, R, pts, strength = 1, col = FLAME) => {
       if (x + R < left || x - R > left + w / scale || y + R < top || y - R > top + h / scale) return;
       const grad = d.createRadialGradient(X(x), Y(y), 0, X(x), Y(y), R * k);
-      grad.addColorStop(0, `rgba(0,0,0,${strength})`);
-      grad.addColorStop(0.5, `rgba(0,0,0,${0.82 * strength})`);
-      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      grad.addColorStop(0, rgba(col[0], strength));
+      grad.addColorStop(0.25, rgba(col[1], strength));
+      grad.addColorStop(0.55, rgba(col[2], strength));
+      grad.addColorStop(0.8, rgba(col[3], strength));
+      grad.addColorStop(1, rgba(col[3], 0));
       d.fillStyle = grad;
       d.beginPath();
       if (pts) { d.moveTo(X(pts[0]), Y(pts[1])); for (let i = 2; i < pts.length; i += 2) d.lineTo(X(pts[i]), Y(pts[i + 1])); d.closePath(); }
@@ -400,24 +427,24 @@ export class Renderer {
       const key = `${g.act}:${br.x},${br.y}`;
       let pts = this.polys.get(key);
       if (!pts) { pts = visibility(g.map, br.x, br.y, R); this.polys.set(key, pts); }
-      light(br.x, br.y, R * (0.96 + Math.sin(now * 7 + br.x) * 0.02), pts);
+      light(br.x, br.y, R * (0.96 + Math.sin(now * 7 + br.x) * 0.02), pts, 1, FIRE);
     }
-    if (g.map.exit) light(g.map.exit.x, g.map.exit.y, 170, null, 0.9);
+    if (g.map.exit) light(g.map.exit.x, g.map.exit.y, 170, null, 0.9, PALE);
     for (const bu of this.bursts) {
       bu.t += view.dt;
       const f = 1 - bu.t / bu.life;
       if (f > 0) light(bu.x, bu.y, bu.r, null, f);
     }
     this.bursts = this.bursts.filter((bu) => bu.t < bu.life);
-    for (const bl of g.bullets) light(bl.x, bl.y, 46, null, 0.55);
-    for (const f of g.fires) light(f.x, f.y, 56, null, 0.6 * Math.min(1, f.t));
-    for (const s of g.map.stones) if (!g.lore.has(s.id)) light(s.x, s.y, 50, null, 0.35 + Math.sin(now * 2.4) * 0.1);
+    for (const bl of g.bullets) light(bl.x, bl.y, 46, null, 0.55, bl.by === 'wraith' ? CYAN : bl.by === 'spiral' ? VIOLET : FLAME);
+    for (const f of g.fires) light(f.x, f.y, 56, null, 0.6 * Math.min(1, f.t), FIRE);
+    for (const s of g.map.stones) if (!g.lore.has(s.id)) light(s.x, s.y, 50, null, 0.35 + Math.sin(now * 2.4) * 0.1, RUNE);
     for (const e of g.enemies) {
       if (e.dead) continue;
-      if (e.kind === 'warden') light(e.x + Math.cos(e.face) * 15 + Math.sin(e.face) * 23, e.y + Math.sin(e.face) * 15 - Math.cos(e.face) * 23, 130, null, 0.7);
-      if (e.kind === 'king') light(e.x, e.y - 14, 90, null, e.exposed > 0 ? 0.9 : 0.55);
-      if (e.kind === 'mask') light(e.x, e.y, 80, null, 0.45);
-      if (e.kind === 'wraith' && e.state === 'cast') light(e.x, e.y, 60, null, 0.5);
+      if (e.kind === 'warden') light(e.x + Math.cos(e.face) * 15 + Math.sin(e.face) * 23, e.y + Math.sin(e.face) * 15 - Math.cos(e.face) * 23, 130, null, 0.7, FIRE);
+      if (e.kind === 'king') light(e.x, e.y - 14, 90, null, e.exposed > 0 ? 0.9 : 0.55, g.boss?.phase >= 2 ? VIOLET : PALE);
+      if (e.kind === 'mask') light(e.x, e.y, 80, null, 0.45, PALE);
+      if (e.kind === 'wraith' && e.state === 'cast') light(e.x, e.y, 60, null, 0.5, CYAN);
     }
     if (g.arena) {
       d.globalCompositeOperation = 'source-over';
@@ -427,22 +454,46 @@ export class Renderer {
       d.arc(X(g.arena.x), Y(g.arena.y), g.arena.r * k, 0, TAU, true);
       d.fill('evenodd');
     }
+    // The edges of the screen sink a little toward the act's own dark. It rides on the light map, so it costs no extra
+    // pass, and flames, eyes and sparks are drawn after, so they keep their colour.
+    if (this.vw !== dw || this.vh !== dh || this.vAct !== g.act) {
+      this.vw = dw; this.vh = dh; this.vAct = g.act;
+      this.vignette = d.createRadialGradient(dw / 2, dh / 2, Math.min(dw, dh) * 0.32, dw / 2, dh / 2, Math.hypot(dw, dh) * 0.56);
+      this.vignette.addColorStop(0, `rgba(${r >> 2},${gg >> 2},${b >> 2},0)`);
+      this.vignette.addColorStop(1, `rgba(${r >> 2},${gg >> 2},${b >> 2},.55)`);
+    }
+    d.globalCompositeOperation = 'source-over';
+    d.fillStyle = this.vignette; d.fillRect(0, 0, dw, dh);
+    ctx.globalCompositeOperation = 'multiply';
     ctx.drawImage(this.dark, 0, 0, w, h);
+    ctx.globalCompositeOperation = 'source-over';
   }
 
+  /* Bloom: what the eye adds around a bright flame — a hot core, and a wide, faint warmth. */
   drawGlow(ctx, g, now) {
     ctx.globalCompositeOperation = 'lighter';
     const glow = (x, y, R, color, a) => {
       const gr = ctx.createRadialGradient(x, y, 0, x, y, R);
       gr.addColorStop(0, `rgba(${color},${a})`);
+      gr.addColorStop(0.35, `rgba(${color},${a * 0.45})`);
       gr.addColorStop(1, `rgba(${color},0)`);
       ctx.fillStyle = gr;
       ctx.fillRect(x - R, y - R, R * 2, R * 2);
     };
     const p = g.player;
-    if (g.mode !== 'dead') glow(p.x, p.y, lightRadius(p.ember) * 0.75, '255,140,60', 0.1);
-    for (const br of g.map.braziers) if (br.lit) glow(br.x, br.y, 190, '255,130,50', 0.09 + Math.sin(now * 9 + br.y) * 0.015);
+    if (g.mode !== 'dead') {
+      const ox = p.x + Math.cos(p.face - 1.9) * 9, oy = p.y + Math.sin(p.face - 1.9) * 9;
+      glow(p.x, p.y, lightRadius(p.ember) * 0.85, '255,140,60', 0.09);
+      glow(ox, oy, 56, '255,170,90', 0.22 + Math.sin(now * 17) * 0.02);
+    }
+    for (const br of g.map.braziers) {
+      if (!br.lit) continue;
+      const f = Math.sin(now * 9 + br.y) * 0.015;
+      glow(br.x, br.y, 210, '255,128,48', 0.08 + f);
+      glow(br.x, br.y - 5, 64, '255,160,80', 0.26 + f * 2);
+    }
     if (g.act === 2) for (const br of g.map.braziers) if (br.lit) glow(br.x, br.y, 120, '120,200,255', 0.02);
+    for (const s of g.map.stones) if (!g.lore.has(s.id)) glow(s.x, s.y - 4, 34, '140,190,255', 0.1 + Math.sin(now * 2.4) * 0.03);
     ctx.globalCompositeOperation = 'source-over';
   }
 

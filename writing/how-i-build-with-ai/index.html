@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>How I build with AI — what Claude does, what I keep, and what catches it, by Mohamed Sucule</title>
+<meta name="description" content="A write-up: how this site is built with Claude, in Claude Code. What I never hand over, the checks that caught it out, and a front page that went from eleven things to thirty to five." />
+<link rel="icon" href="../../favicon.svg" />
+<meta name="theme-color" content="#070c17" />
+<meta property="og:type" content="article" />
+<meta property="og:title" content="How I build with AI" />
+<meta property="og:description" content="What Claude does, what I keep, what the checks caught, and a front page that went from thirty things to five." />
+<meta property="og:url" content="https://mohamed-sucule.github.io/Projects/writing/how-i-build-with-ai/" />
+<meta property="og:image" content="https://mohamed-sucule.github.io/Projects/assets/cards/how-i-build-with-ai.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="How I build with AI: What Claude does, what I keep, what the checks caught, and a front page that went from thirty things to five." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="How I build with AI" />
+<meta name="twitter:description" content="What Claude does, what I keep, what the checks caught, and a front page that went from thirty things to five." />
+<meta name="twitter:image" content="https://mohamed-sucule.github.io/Projects/assets/cards/how-i-build-with-ai.png" />
+<link rel="canonical" href="https://mohamed-sucule.github.io/Projects/writing/how-i-build-with-ai/" />
+<link rel="stylesheet" href="../writing.css" />
+<style>
+  .brief { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 22px; margin: 0 0 32px; padding: 18px 22px; border-radius: 12px; background: var(--wash); font-size: 16px; line-height: 1.5; }
+  .brief dt { font: 400 12.5px/1.9 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  .brief dd { margin: 0; }
+  .moments { width: 100%; margin: 6px 0 24px; border-collapse: collapse; font-size: 15.5px; line-height: 1.5; }
+  .moments th, .moments td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+  .moments th { font-weight: 600; }
+  .moments td:first-child { width: 34%; font-weight: 600; }
+  .moments td:first-child span { display: block; margin-top: 2px; font: 400 12.5px/1.5 var(--mono); letter-spacing: .03em; color: var(--mute); }
+  .then { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 18px; margin: 20px 0 28px; padding: 0; list-style: none; }
+  .then li { margin: 0; }
+  .then figure { margin: 0; }
+  .then a { display: block; border-radius: 6px; }
+  .then img { display: block; width: 100%; height: auto; border-radius: 6px; }
+  .then figcaption { margin-top: 9px; font-size: 15px; }
+  .then figcaption b { display: block; margin-bottom: 2px; font: 500 12.5px/1.6 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink); }
+  @media (max-width: 560px) {
+    .brief { grid-template-columns: 1fr; gap: 2px; } .brief dd { margin-bottom: 10px; }
+    .then { grid-template-columns: 1fr; }
+    .moments td:first-child { width: 38%; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#article">Skip to the article</a>
+<header class="top">
+  <div class="in">
+    <a class="mark" href="../../">Mohamed Sucule</a>
+    <nav aria-label="Main">
+      <a href="../../#flurdle">Work</a>
+      <a href="../../lab/">Lab</a>
+      <a href="../../#first-light">About</a>
+      <a href="../../#contact">Contact</a>
+      <a href="../../cv/">CV</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<article id="article">
+  <p class="label">Write-up · Working with AI</p>
+  <h1>How I build with AI</h1>
+  <p class="standfirst">Claude writes most of the code on this site, in Claude Code. I decide what each thing is for, how it should feel and what gets cut, and nothing goes live until it has passed the checks and I have said yes. This is how that works, and the times it went wrong.</p>
+  <p class="byline">Mohamed Sucule · <a href="https://github.com/Mohamed-Sucule/Projects/commits/main/">Every commit, with why it was made</a> · <a href="../../lab/">Back to the lab</a></p>
+
+  <dl class="brief">
+    <dt>Claude does</dt><dd>Most of the code and the tests, the scripts that film and photograph the work, and the commit messages, which say why each change was made.</dd>
+    <dt>I keep</dt><dd>The brief, the taste, the cuts, anything about real people, and the merge.</dd>
+    <dt>Checked by</dt><dd>The tests, axe on every page in light and dark, and Lighthouse, on every pull request and again before anything is published.</dd>
+  </dl>
+
+  <ul class="numbers">
+    <li><b>30 → 5</b><span>projects on the front page, at its most crowded and now</span></li>
+    <li><b>32</b><span>minutes the wall of thirty live tiles lasted before it was replaced</span></li>
+    <li><b>4 of 24</b><span>stops on a phone where the owl could be seen, with all its tests passing</span></li>
+    <li><b>3</b><span>checks every change has to pass before it is published</span></li>
+  </ul>
+
+  <h2>The loop</h2>
+  <p>Each piece of work starts as a brief in plain words: who it is for, what it should feel like, and what it must not do. Claude works on a branch of its own. It writes the code and the tests, then opens the real thing in a browser, because a page can pass every test and still look wrong.</p>
+  <p>Then it shows me pictures. The repository has scripts that film each project from the running app, photograph its screens on a desktop and on phones, and hold a game still to point at what matters. The recordings, screenshots, close-ups and share cards on this site are all made by them, so when the work changes they are made again, not touched up. I look, I say what is off, and we go round again.</p>
+  <p>When I am happy, I say merge. GitHub Actions runs the tests, axe and Lighthouse once more, and only then publishes.</p>
+
+  <h2>What the checks caught</h2>
+  <p>Code written this fast is wrong in ways nobody thinks to test for, so most of the checks are about the thing as a person meets it: in a browser, on a phone, with a screen reader, on a slow machine. All of these are in the history.</p>
+  <table class="moments">
+    <thead><tr><th scope="col">Found, and by what</th><th scope="col">What changed</th></tr></thead>
+    <tbody>
+      <tr><td>Six pages in quirks mode<span>opening every page</span></td><td>Six tool pages had no doctype, no charset and no viewport, so a phone laid them out 980px wide and shrank them. Nothing threw an error, and nothing failed a test of what the page was about. Each is now a proper document.</td></tr>
+      <tr><td>Faint text and nameless controls<span>axe, on every page</span></td><td>The first scan failed on muted text under 4.5:1, sliders with no label and panels the keyboard could not reach. It has run on every pull request since, and nothing is published without it.</td></tr>
+      <tr><td>A front page scoring 68<span>Lighthouse</span></td><td>Machines without a graphics card were drawing the clouds in software. There, the clouds now give way to a painted sky, the page scores 100, and Lighthouse runs before every deploy.</td></tr>
+      <tr><td>Two bugs in Tally<span>filming it</span></td><td>Approving a letter redrew the whole audit, which reset the filter and moved the page, and the red ring showed part of itself before it was drawn. The script that films the case study found both.</td></tr>
+      <tr><td>Links too small to tap<span>Lighthouse</span></td><td>The CV’s contact links were 17.5px tall, under the 24px WCAG 2.2 asks for a finger.</td></tr>
+      <tr><td>A game that never ended<span>Ember playing itself</span></td><td>On 4 of 40 seeds the last enemy and the player were stuck either side of a pillar, each walking straight at the other. Enemies now find their way round.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>What only a person saw</h2>
+  <p>The checks are good at what can be measured. They are no judge of whether something is any good, and that is the part I keep.</p>
+  <p>The owl on the front page had tests for how it flew, and they passed. I watched it and said it was not flying at all. It only flew once the reader had stopped and the next perch was in full view, so read through on a phone it was on screen at 4 of 24 stops. Now it makes for a perch you can see, swoops in when the page opens and stretches its wings now and then. The same read-through finds it at 7 of 24, and new tests hold the flights in place.</p>
+  <p>The same goes for the page as a whole. A wall of thirty live tiles was polished and it worked, and it looked like a hundred template heroes. It lasted thirty-two minutes.</p>
+
+  <h2>Then and now</h2>
+  <p>AI makes making cheap. It does nothing for choosing. For its first few weeks the front page’s headline counted the work, and the count only went up; since then it has mostly come down. Each picture is the first screen at that commit, unpacked from the history and photographed again by <code>assets/then/shoot.mjs</code>; the number by its date is how many projects the page showed. Each one links to its commit.</p>
+  <ol class="then">
+    <li><figure>
+      <a href="https://github.com/Mohamed-Sucule/Projects/commit/64c7072bfd291f501a76c0c28094b688267b2f26"><img src="../../assets/then/eleven-640.webp" srcset="../../assets/then/eleven-640.webp 640w, ../../assets/then/eleven.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), 340px" width="640" height="400" loading="lazy" decoding="async" alt="The front page on 13 September: “Eleven things I built. All of them run right here.” in rainbow letters on black." /></a>
+      <figcaption><b>13 September · 11</b>The first evening: five toys and six tools, each running in the page.</figcaption>
+    </figure></li>
+    <li><figure>
+      <a href="https://github.com/Mohamed-Sucule/Projects/commit/02d62991b70ded5818ec5c90048608a4a8cfa9e0"><img src="../../assets/then/wall-640.webp" srcset="../../assets/then/wall-640.webp 640w, ../../assets/then/wall.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), 340px" width="640" height="400" loading="lazy" decoding="async" alt="The front page on 25 September: “Thirty things I built.” in front of a tilted wall of live tiles." /></a>
+      <figcaption><b>25 September · 30</b>The page said “all of them run right here” and then showed two, so it opened on a wall of all thirty, live.</figcaption>
+    </figure></li>
+    <li><figure>
+      <a href="https://github.com/Mohamed-Sucule/Projects/commit/a33596af0f3614d79c9fc400999665cc208f361d"><img src="../../assets/then/proof-640.webp" srcset="../../assets/then/proof-640.webp 640w, ../../assets/then/proof.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), 340px" width="640" height="400" loading="lazy" decoding="async" alt="The front page set as a printer’s proof on cream paper, “Twenty-nine” struck out in red pen and “thirty” written above it." /></a>
+      <figcaption><b>32 minutes later · 30</b>The wall “looked like a hundred template heroes”, so the page became a printer’s proof, corrected in red, at 60 frames a second where the wall managed 28.</figcaption>
+    </figure></li>
+    <li><figure>
+      <a href="https://github.com/Mohamed-Sucule/Projects/commit/a5da4d7d0c93b60a33ec5ce0582d0b2263a55bd6"><img src="../../assets/then/hiring-640.webp" srcset="../../assets/then/hiring-640.webp 640w, ../../assets/then/hiring.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), 340px" width="640" height="400" loading="lazy" decoding="async" alt="The front page on 19 October: “I build fast, accessible web apps in React and TypeScript.” beside two map posters." /></a>
+      <figcaption><b>19 October · 8</b>Someone reading it to hire “had to work out the role, the experience and the best work for themselves”, so the role came first, then the CV, then the work.</figcaption>
+    </figure></li>
+    <li><figure>
+      <a href="https://github.com/Mohamed-Sucule/Projects/commit/556fb91936065d9fa46e6ae93a6f195f9a20cac3"><img src="../../assets/then/dusk-640.webp" srcset="../../assets/then/dusk-640.webp 640w, ../../assets/then/dusk.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), 340px" width="640" height="400" loading="lazy" decoding="async" alt="The front page on 26 November: the name in a serif face at 17:30, a low sun and a violet sky." /></a>
+      <figcaption><b>26 November · 14</b>One night of work, from 17:30 to 08:00: the sun sets as you scroll, and each project turns up at its hour.</figcaption>
+    </figure></li>
+    <li><figure>
+      <a href="https://github.com/Mohamed-Sucule/Projects/commits/main/"><img src="../../assets/then/now-640.webp" srcset="../../assets/then/now-640.webp 640w, ../../assets/then/now.webp 1280w" sizes="(max-width: 560px) calc(100vw - 40px), 340px" width="640" height="400" loading="lazy" decoding="async" alt="The front page now: the name in gold capitals at 21:00, a crescent moon, Birmingham’s skyline and an owl on a lamp post." /></a>
+      <figcaption><b>Now · 5</b>Birmingham at nine, a window lit for each project, and the owl.</figcaption>
+    </figure></li>
+  </ol>
+  <p>In between, the count went to twelve and to fourteen, then down to four. On 29 November, 24 experiments that nothing linked to came off the site, along with the starlings, the sound and the doors. Some of it came back 36 minutes later; the starlings never did. Everything that was cut is still in the history.</p>
+
+  <h2>What I don’t hand over</h2>
+  <ul>
+    <li><strong>The brief.</strong> What a thing is for and who it is for comes from me, and so does the call to cut it.</li>
+    <li><strong>Anything about real people.</strong> Claude does not write a quote, a testimonial or a number about users. Those come from me and a real source, or they do not go up.</li>
+    <li><strong>The merge.</strong> Claude works on a branch. The live site changes when I say so, and not before the checks pass.</li>
+  </ul>
+
+  <aside class="next" aria-labelledby="next-title">
+    <h2 id="next-title">More</h2>
+    <ul>
+      <li><a href="../../work/tally/">Tally</a>, an AI that audits invoices, where the model reads and code decides</li>
+      <li><a href="../designing-ember/">Designing Ember</a>, and the autopilot that plays the whole game to prove it fair</li>
+      <li><a href="https://github.com/Mohamed-Sucule/Projects/commits/main/">Every commit</a>, each with why it was made</li>
+      <li><a href="../../lab/">Back to the lab</a></li>
+    </ul>
+  </aside>
+</article>
+</main>
+
+<footer>
+  <div class="in">
+    <p style="margin:0">Mohamed Sucule · Design engineer, Birmingham, UK</p>
+    <p style="margin:0"><a href="mailto:mohamedsucule@gmail.com">mohamedsucule@gmail.com</a> · <a href="../../cv/">CV</a></p>
+  </div>
+</footer>
+<script type="module" src="../../shared/navigator.js"></script>
+</body>
+</html>

@@ -5,6 +5,10 @@ I design product interfaces and build them to production. Five years building we
 
 This repository is my portfolio: five case studies, a lab of smaller experiments, and the write-ups behind them.
 
+Most of its code is written by Claude, in Claude Code, from my briefs, and nothing is published until the tests,
+axe and Lighthouse pass and I have said yes. [How I build with AI](writing/how-i-build-with-ai/) says what I hand over,
+what I keep, and what the checks caught.
+
 **[Portfolio](https://mohamed-sucule.github.io/Projects/)** ·
 **[CV (PDF)](https://mohamed-sucule.github.io/Projects/cv/Mohamed-Sucule-CV.pdf)** ·
 **[LinkedIn](https://www.linkedin.com/in/mohamed-sucule-bb8747439)** ·
@@ -28,9 +32,9 @@ checked against WCAG 2.1 and APCA), [Cells](cells/) (a spreadsheet engine, recal
 [Nightshift](apps/nightshift/) (stories told by scrolling), [The Room](apps/room/) (a locked-room mystery),
 [Mercury](apps/mercury/), [Islandsmith](play/island/) and [Beat Lab](play/beats/).
 
-Write-ups: [Designing Fireline](writing/designing-fireline/) · [From 41.7 seconds to 0.39](writing/fast-map-posters/) ·
-[Designing Ember](writing/designing-ember/) · [Recalculating a spreadsheet](writing/recalculating-a-spreadsheet/) ·
-[Turning the sky](writing/turning-the-sky/).
+Write-ups: [How I build with AI](writing/how-i-build-with-ai/) · [Designing Fireline](writing/designing-fireline/) ·
+[From 41.7 seconds to 0.39](writing/fast-map-posters/) · [Designing Ember](writing/designing-ember/) ·
+[Recalculating a spreadsheet](writing/recalculating-a-spreadsheet/) · [Turning the sky](writing/turning-the-sky/).
 
 ## The site itself
 
@@ -40,8 +44,15 @@ am before first light. [`assets/night.js`](assets/night.js) turns the scroll pos
 the sky's eight keyframes in OKLab; [`assets/clouds.js`](assets/clouds.js) paints real clouds on the graphics
 card, silvered by the moon; the index is a wire of lamps, one per hour.
 
+**It starts in Birmingham.** Along the bottom of the first screen is the city at nine:
+[`assets/skyline/skyline.mjs`](assets/skyline/skyline.mjs) draws the Council House clock at nine, the
+Rotunda, the Library's rings, the Cube, St Martin's, Selfridges and the BT Tower from code, into one small SVG.
+Five windows are still lit, one for each project in the order the night tells them, and each is a link that
+opens a preview: a flat in the Rotunda for Flurdle, the Library's gold drum for Your Place, the restaurant on
+top of the Cube for Covers, a candle in St Martin's tower for Ember, and an office on Colmore Row for Tally.
+
 **An owl works nights.** [`assets/owl.js`](assets/owl.js) is one owl that lives in the scenery: each scene has a
-perch (the clock, a phone, the corner of a print) that it stands on and scrolls away with. It flies in when the
+perch (the top of the BT Tower, a phone, the corner of a print) that it stands on and scrolls away with. It flies in when the
 page opens, and wherever you stop it flies to the perch you can see: a few slow wingbeats, a long glide, and
 wings up to land. While you read, it now and then drops off its perch for a turn over the page, and swoops
 back up onto it. It peers down at the map
@@ -62,6 +73,23 @@ Motion button, and none of it starts for someone who has asked for less motion.
 twelve-column grid. The case studies share one template: what it is, the decisions and what each was chosen
 over, the result, and the way to the live thing.
 
+**Each case study opens in its project's world.** It opens on the colour its door filled the screen with,
+and beside the name the project is at work, drawn live by [`assets/worlds/`](assets/worlds/): Fireline's fire
+spreading turn by turn up to a cut line, a Your Place poster of real Zürich drawing itself in the app's Noir &
+gold, the Covers floor running from 19:42 on a Saturday, Ember's dark lit by the pointer, and Tally's ledger
+ringing real over-charges from its demo books. The lab opens on a bench with one specimen of each experiment.
+They start after the page has loaded, run only while seen, stand still for less motion, and every page stays
+at 100 in Lighthouse.
+
+**Each case study shows two parts of the work up close.** Taken from the real thing by
+[`assets/media/closeups.mjs`](assets/media/closeups.mjs), larger than the recording shows them, with numbered
+pins and a note for each: Fireline's map while a fire burns and once it is out, the foot of a Your Place print
+file and the panel that makes it, a Covers double booking and a Front Desk call, Ember mid-fight and its first
+boss about to strike, and Tally's verdict and one charge opened. Where a pin points at something on a page, the
+script finds it there and writes down where it is, and the tests hold each page to that. Ember has nothing on
+its canvas to find, so the script waits for the moment it wants, holds the game still there, and asks the
+renderer where each thing is.
+
 **Checked on every change.** Nothing reaches the site without passing:
 
 - [`tests/front.test.mjs`](tests/front.test.mjs): the night runs in order with Flurdle first; every hour agrees
@@ -73,6 +101,15 @@ over, the result, and the way to the live thing.
   [`tests/play.test.mjs`](tests/play.test.mjs): the owl's perches and flights, the clouds' hours and pixel
   budget, the takeovers, the notes in the margin, the sound, the log and the doors, and that each is decoration
   that keeps still with motion off.
+- [`tests/skyline.test.mjs`](tests/skyline.test.mjs): the city on disk is the city as drawn, each lit window
+  is a link laid exactly over its window, in the night's order and saying its hour, and the owl stands on the
+  BT Tower.
+- [`tests/worlds.test.mjs`](tests/worlds.test.mjs): each case study opens on its door's colour with words
+  readable on it, the worlds keep still for less motion, Fireline's fire spreads by the game's rules, and every
+  line of Tally's ledger, and its total, is in Tally's own books.
+- [`tests/close.test.mjs`](tests/close.test.mjs): every case study has two close-ups, each pin has its note,
+  in order, where the picture was taken to put it, and each picture is described, offered at two sizes, and
+  light.
 - [`tests/site.test.mjs`](tests/site.test.mjs): every case study is whole and leads to the next, nothing is
   published that the site does not show, and every text colour on the reading pages is at least 4.5:1.
 - [`tests/a11y/scan.mjs`](tests/a11y/scan.mjs): every page in Chromium, in light and dark mode, with no serious
@@ -82,8 +119,15 @@ over, the result, and the way to the live thing.
 Over 300 tests run in CI before anything here is published, on top of each React app's own suites.
 
 **The CV is built from a web page** ([`cv/`](cv/)), so the PDF, the Word file and the page never disagree, and
-its text is real text that screening software can read. The picture a shared link shows is the front page
-itself, photographed by [`assets/build-card.mjs`](assets/build-card.mjs).
+its text is real text that screening software can read. The picture a shared link shows is the page's own:
+the front page's is a photograph of its first screen ([`assets/build-card.mjs`](assets/build-card.mjs)), and
+every other page has a card with a picture of the work, in that project's colours
+([`assets/cards/build.mjs`](assets/cards/build.mjs)).
+
+**A link can say who it is for.** `?for=ai`, `?for=frontend`, `?for=design` or `?for=games` after the front
+page's address changes one line, the short way round under the introduction, to the work that reader should
+see first ([`assets/for.js`](assets/for.js)). Anything else is ignored, nothing is stored, and
+[`tests/for.test.mjs`](tests/for.test.mjs) holds every one of those links to work that exists.
 
 ## How it's built
 
@@ -101,12 +145,17 @@ assets/night.css          its look
 assets/night.js           the sky, the clock and the wire, all following the scroll bar
 assets/clouds.js          the clouds, painted on the graphics card and edged by the moon
 assets/owl.js             the owl who works nights
+assets/skyline/           Birmingham at nine: the drawing, its five lit windows and their previews
 assets/takeover.js        Ember's dark, the streets in gold, the lighthouse beam
 assets/watch.js           the night watch: the log of what you find, and how each thing works
 assets/xray.js            the workshop: the page marked up in red pencil while it runs (fetched when opened)
 assets/sound.js           the night's sound, made as it plays (fetched when turned on)
 assets/doors.js · lights.js · firefly.js   the doors into the projects, the cord, the firefly
 work/<case>/              the five case studies
+assets/worlds.js · worlds/   the world each case study opens in, and the lab's bench
+assets/close/             the close-ups on the case studies, and where their pins go
+assets/then/              the front page as it was, unpacked from the history and photographed again
+writing/                  the write-ups, How I build with AI first
 lab/                      the lab
 assets/site.css           the reading pages' look
 shared/atlas.js           the catalogue: the case studies and the lab, in order

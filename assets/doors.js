@@ -10,7 +10,11 @@
    It never gets in the way: a click with a modifier key, a middle click, or a
    link that opens elsewhere goes as it always would, and with motion off there
    is no door at all. Coming back with the browser's back button, the door is
-   gone. */
+   gone.
+
+   The first door of a visit is the whole ceremony. Someone going through a
+   second and a third has seen it, so after that a door is a blink: the
+   project's colour, its name, and through, in under half the time. */
 
 export const DOORS = {
   flurdle: { bg: '#1b120d', ink: '#ffb27a', motif: 'hexes', line: 'Four puzzles a day.' },
@@ -19,6 +23,13 @@ export const DOORS = {
   ember: { bg: '#070504', ink: '#ffcf8a', motif: 'ember', line: 'Your flame is your light and your life.' },
   tally: { bg: '#121512', ink: '#ecebe3', motif: 'ledger', line: '285 invoices, each checked against its contract.' },
 };
+
+/** How long a door holds before going through: the first of a visit in full, the rest quickly. */
+export const DOOR_MS = { first: 820, again: 380 };
+export const doorWait = (seen) => (seen ? DOOR_MS.again : DOOR_MS.first);
+const SEEN = 'night.door';
+const seenDoor = () => { try { return sessionStorage.getItem(SEEN) === '1'; } catch { return false; } };
+const sawDoor = () => { try { sessionStorage.setItem(SEEN, '1'); } catch { /* a private window: every door is the first */ } };
 
 /** Whether a click on a link should open the door, or go as it always would. */
 export function opensDoor({ button = 0, metaKey, ctrlKey, shiftKey, altKey, defaultPrevented } = {}, link = {}) {
@@ -52,10 +63,13 @@ export function startDoors({ moving, sound }) {
         door.querySelector('.when').textContent = `${scene.dataset.hour} · ${scene.dataset.name}`;
         door.querySelector('.name').textContent = name;
         door.querySelector('.line').textContent = theme.line;
+        const again = seenDoor();
+        door.classList.toggle('quick', again);
         door.classList.remove('open'); void door.offsetWidth; door.classList.add('open');
         sound()?.cue('door');
+        sawDoor();
         /* Long enough to see the door open and read the name; then through it. */
-        setTimeout(() => location.assign(a.href), 820);
+        setTimeout(() => location.assign(a.href), doorWait(again));
       });
     }
   }

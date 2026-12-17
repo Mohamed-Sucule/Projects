@@ -30,6 +30,10 @@ test('each case study is whole: what it is, the decisions, and the way to the li
     assert.ok(/<ol class="decisions">/.test(html), `${id} does not show its decisions`);
     assert.ok((html.match(/<p class="over">/g) ?? []).length >= 3, `${id} shows fewer than three decisions with what they were chosen over`);
     assert.ok(/<ul class="results">/.test(html), `${id} gives no results`);
+    /* A hiring manager reads the end of a case study for judgement: what is missing, and what comes next. */
+    const next = html.match(/<h2 id="c-next">What I would do next<\/h2>\s*<ul>([\s\S]*?)<\/ul>/);
+    assert.ok(next, `${id} does not say what I would do next`);
+    assert.ok((next[1].match(/<li><strong>/g) ?? []).length >= 3, `${id} names fewer than three next steps`);
     const entry = ATLAS.find((e) => e.id === id);
     const live = /^https?:/.test(entry.href) ? entry.href : `../../${entry.href}`;
     assert.ok(html.includes(`href="${live}"`), `${id} does not link to the thing itself (${live})`);
@@ -124,6 +128,18 @@ test('every picture and recording on the portfolio’s pages is there, and none 
       const file = join(dir, m[1]);
       assert.ok(existsSync(file), `${page} shows ${m[1]}, which is missing`);
       assert.ok(statSync(file).size < 1_000_000, `${m[1]} is ${(statSync(file).size / 1e6).toFixed(1)} MB`);
+    }
+    /* A phone is offered the smaller file, so the smaller file has to exist and be smaller. */
+    for (const m of html.matchAll(/srcset="([^"]+)"/g)) {
+      const sizes = m[1].split(',').map((part) => {
+        const [src, w] = part.trim().split(/\s+/);
+        const file = join(dir, src);
+        assert.ok(existsSync(file), `${page} offers ${src}, which is missing`);
+        return [parseInt(w, 10), statSync(file).size, src];
+      }).sort((a, b) => a[0] - b[0]);
+      for (let i = 1; i < sizes.length; i++) {
+        assert.ok(sizes[i - 1][1] < sizes[i][1], `${sizes[i - 1][2]} is no lighter than ${sizes[i][2]}`);
+      }
     }
   }
 });

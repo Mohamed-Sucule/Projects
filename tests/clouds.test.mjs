@@ -12,7 +12,7 @@
 
 import { readFileSync } from 'node:fs';
 import { test, assert } from './harness.mjs';
-import { COVER, AFTERGLOW, at, BUDGET, renderScale, struggling, darkness, daylight, startClouds } from '../assets/clouds.js';
+import { COVER, AFTERGLOW, at, BUDGET, renderScale, struggling, darkness, daylight, startClouds, SOFTWARE, inSoftware } from '../assets/clouds.js';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const source = read('assets/clouds.js');
@@ -117,6 +117,36 @@ test('where there is no graphics card, there are no clouds and the painted sky i
     assert.equal(startClouds({ sky: null, moving: () => true }), null);
   } finally { globalThis.document = was; }
   assert.deep(touched, [], 'the sky was changed with no clouds to show');
+});
+
+test('a graphics card is told from the browser drawing in software, by its name', () => {
+  const soft = [
+    'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+    'Google SwiftShader',
+    'llvmpipe (LLVM 15.0.7, 256 bits)',
+    'Mesa softpipe',
+    'ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0, D3D11)',
+  ];
+  const cards = [
+    'ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)',
+    'Apple GPU',
+    'ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'Adreno (TM) 650',
+    'Mali-G78',
+    'ANGLE (Qualcomm, Adreno (TM) 740, OpenGL ES 3.2)',
+  ];
+  for (const name of soft) assert.ok(SOFTWARE.test(name), `${name} would get the clouds`);
+  for (const name of cards) assert.ok(!SOFTWARE.test(name), `${name} would lose the clouds`);
+  const fake = (name, ext = true) => ({
+    getExtension: (n) => (ext && n === 'WEBGL_debug_renderer_info' ? { UNMASKED_RENDERER_WEBGL: 1 } : null),
+    getParameter: (p) => (p === 1 || p === 'RENDERER' ? name : null),
+    RENDERER: 'RENDERER',
+  });
+  assert.ok(inSoftware(fake('Google SwiftShader')), 'read through the debug extension');
+  assert.ok(inSoftware(fake('llvmpipe', false)), 'read from RENDERER where the extension is gone');
+  assert.ok(!inSoftware(fake('Apple GPU')), 'a real card is refused');
+  assert.ok(/if \(inSoftware\(gl\)\)/.test(source), 'the clouds never ask what they are drawn on');
 });
 
 test('the clouds refuse a software renderer, and survive losing the graphics card', () => {
