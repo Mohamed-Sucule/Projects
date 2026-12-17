@@ -219,6 +219,51 @@ section { scroll-margin-top: 24px; }
 .results b { display: block; font-size: clamp(30px, 3.4vw, 46px); font-weight: 500; font-stretch: 118%; line-height: 1.05; margin-bottom: 8px; }
 .results span { color: var(--text-2); font-size: 15px; }
 @media (max-width: 720px) { .results { grid-template-columns: 1fr; row-gap: 22px; } }
+/* Up close: a part of the real thing, larger than the recording shows it, with numbered notes
+   beside it. The pins are cream squares, so they are never mistaken for the work's own markers
+   (Flurdle numbers its cells in circles), and each is the number of the note it goes with.
+   assets/media/closeups.mjs takes the pictures and works out where the pins go. */
+.closes { grid-column: 1 / -1; display: grid; row-gap: clamp(64px, 8vw, 112px); margin-top: clamp(36px, 4.5vw, 56px); }
+.close { margin: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); align-items: center; }
+.close .pic { position: relative; grid-column: 1 / span 8; grid-row: 1; }
+.close figcaption { grid-column: 9 / -1; grid-row: 1; }
+.close.flip .pic { grid-column: 5 / -1; }
+.close.flip figcaption { grid-column: 1 / span 4; }
+.close.tall .pic { grid-column: 2 / span 4; }
+.close.tall figcaption { grid-column: 7 / span 5; }
+.close.wide .pan { grid-column: 1 / -1; grid-row: 1; min-width: 0; }
+.close.wide figcaption { grid-column: 1 / -1; grid-row: 2; margin-top: 28px; }
+.close .swipe { display: none; }
+.close.wide .notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); }
+.close.wide .notes li:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--line); }
+.close img { width: 100%; border: 1px solid var(--line-strong); background: var(--panel); }
+.close figcaption > .label { margin-bottom: 16px; }
+.pin {
+  position: absolute; left: var(--x); top: var(--y); translate: -50% -50%;
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 3px;
+  background: var(--moon); color: var(--ground); font: 700 12px/1 var(--mono);
+  box-shadow: 0 0 0 2px var(--ground), 0 0 0 3.5px rgba(239, 231, 212, .5), 0 6px 14px rgba(0, 0, 0, .45);
+}
+.notes { list-style: none; margin: 0; padding: 0; counter-reset: note; }
+.notes li { counter-increment: note; position: relative; padding: 14px 0 15px 42px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 16px; line-height: 1.55; }
+.notes li:last-child { border-bottom: 1px solid var(--line); }
+.notes li::before { content: counter(note); position: absolute; left: 0; top: 15px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 3px; background: var(--moon); color: var(--ground); font: 700 12px/1 var(--mono); }
+.notes strong { color: var(--text); font-weight: 600; }
+@media (max-width: 960px) {
+  .close .pic, .close figcaption, .close.flip .pic, .close.flip figcaption, .close.tall .pic, .close.tall figcaption, .close.wide figcaption { grid-column: 1 / -1; grid-row: auto; }
+  .close figcaption, .close.wide figcaption { margin-top: 24px; }
+  .close.tall .pic { width: min(100%, 400px); }
+}
+/* A wide close-up shrunk to a phone's width would be too small to read, so there it keeps a
+   readable size and pans sideways (assets/site.js lets the keyboard reach it while it does). */
+@media (max-width: 720px) {
+  .close.wide .notes { grid-template-columns: 1fr; }
+  .close.wide .notes li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .close.wide .pan { overflow-x: auto; overscroll-behavior-x: contain; margin-inline: calc(var(--gutter) * -1); padding: 4px var(--gutter); scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .close.wide .pan .pic { width: 680px; }
+  .close .swipe { display: inline; }
+}
+@media (max-width: 600px) { .pin { width: 20px; height: 20px; font-size: 10px; box-shadow: 0 0 0 1.5px var(--ground), 0 0 0 3px rgba(239, 231, 212, .5), 0 4px 10px rgba(0, 0, 0, .45); } }
 .next { margin-top: var(--section); border-top: 1px solid var(--line); }
 .next a { display: block; padding: 48px 0; text-decoration: none; }
 .next .name { display: block; margin-top: 12px; font-size: clamp(34px, 5vw, 64px); font-weight: 600; font-stretch: 125%; text-transform: uppercase; }

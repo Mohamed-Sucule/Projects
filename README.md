@@ -77,6 +77,13 @@ ringing real over-charges from its demo books. The lab opens on a bench with one
 They start after the page has loaded, run only while seen, stand still for less motion, and every page stays
 at 100 in Lighthouse.
 
+**Each case study shows two parts of the work up close.** Taken from the real thing by
+[`assets/media/closeups.mjs`](assets/media/closeups.mjs), larger than the recording shows them, with numbered
+pins and a note for each: Fireline's map while a fire burns and once it is out, the foot of a Your Place print
+file and the panel that makes it, a Covers double booking and a Front Desk call, and Tally's verdict and one
+charge opened. Where a pin points at something on a page, the script finds it there and writes down where it
+is, and the tests hold each page to that.
+
 **Checked on every change.** Nothing reaches the site without passing:
 
 - [`tests/front.test.mjs`](tests/front.test.mjs): the night runs in order with Flurdle first; every hour agrees
@@ -94,6 +101,9 @@ at 100 in Lighthouse.
 - [`tests/worlds.test.mjs`](tests/worlds.test.mjs): each case study opens on its door's colour with words
   readable on it, the worlds keep still for less motion, Fireline's fire spreads by the game's rules, and every
   line of Tally's ledger, and its total, is in Tally's own books.
+- [`tests/close.test.mjs`](tests/close.test.mjs): every case study has two close-ups, each pin has its note,
+  in order, where the picture was taken to put it, and each picture is described, offered at two sizes, and
+  light.
 - [`tests/site.test.mjs`](tests/site.test.mjs): every case study is whole and leads to the next, nothing is
   published that the site does not show, and every text colour on the reading pages is at least 4.5:1.
 - [`tests/a11y/scan.mjs`](tests/a11y/scan.mjs): every page in Chromium, in light and dark mode, with no serious
@@ -130,6 +140,7 @@ assets/sound.js           the night's sound, made as it plays (fetched when turn
 assets/doors.js · lights.js · firefly.js   the doors into the projects, the cord, the firefly
 work/<case>/              the five case studies
 assets/worlds.js · worlds/   the world each case study opens in, and the lab's bench
+assets/close/             the close-ups on the case studies, and where their pins go
 lab/                      the lab
 assets/site.css           the reading pages' look
 shared/atlas.js           the catalogue: the case studies and the lab, in order
