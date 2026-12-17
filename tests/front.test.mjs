@@ -149,11 +149,15 @@ test('the line under the name is a title, not a CV', () => {
 
 test('Flurdle’s numbers are the same on the front page and in its case study', () => {
   const study = read('work/flurdle/index.html');
-  for (const [b, what] of [['~3,000', 'the players so far'], ['70', 'the players back every day'], ['£4', 'the price']]) {
+  for (const [b, what] of [['~3,000', 'the visitors so far'], ['~70', 'the visitors a day'], ['£4', 'the price']]) {
     assert.ok(scene('flurdle').html.includes(`<b>${b}</b>`), `the front page does not give ${what}`);
     assert.ok(study.includes(`<b>${b}</b>`), `the case study does not give ${what}`);
   }
-  assert.ok(/nearly 3,000 players/.test(scene('nightfall').html), 'the first screen has lost Flurdle’s number');
+  assert.ok(/nearly 3,000 visitors/.test(scene('nightfall').html), 'the first screen has lost Flurdle’s number');
+  /* Cloudflare counts visits and cannot tell who comes back, so neither page may say players or returning. */
+  for (const [name, html] of [['the front page', home], ['the case study', study], ['the CV', cv]]) {
+    assert.ok(!/3,000 players|back every day|coming back daily|returned to/.test(html), `${name} claims more than Cloudflare counts`);
+  }
 });
 
 test('every picture and recording on the front page is there, and the recordings are light', () => {
