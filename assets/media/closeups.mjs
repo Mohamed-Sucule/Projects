@@ -16,10 +16,11 @@
    at half the width (<name>-half.webp) for screens that need fewer, and the place of each pin, as
    a percentage of the picture's width and height, goes into assets/close/pins.json, which
    tests/close.test.mjs holds the case studies to. Where a pin points at something on the page,
-   it is found by what it points at, so it follows the page if the page moves. A canvas has
-   nothing to find, so Flurdle's and Ember's pins are placed by hand in pins.json and kept when
-   the pictures are taken again: Flurdle's fire is a new one every day, so a new day's pictures
-   need their pins placed again. Your Place is shot from its print file, the PNG its Download
+   it is found by what it points at, so it follows the page if the page moves. Flurdle's canvas has
+   nothing to find, so its pins are placed by hand in pins.json and kept when the pictures are
+   taken again: its fire is a new one every day, so a new day's pictures need their pins placed
+   again. Ember's are worked out from the game: the shot waits for the moment it wants, holds the
+   game still there, and asks the renderer where on the screen each thing is. Your Place is shot from its print file, the PNG its Download
    button makes, not from the screen. Development tools only; the output is committed. */
 
 import { createServer } from 'node:http';
@@ -76,17 +77,81 @@ function union(...bs) {
   return { x, y, width: Math.max(...bs.map((b) => b.x + b.width)) - x, height: Math.max(...bs.map((b) => b.y + b.height)) - y };
 }
 
-/* Ember plays itself: the autopilot its own tests use, with the player unhurt. */
+/* Ember plays itself: the autopilot its own tests use, with the player unhurt. Setting window.__hold
+   stops the game where it is (its flames still flicker), so the picture, where it is cut and where
+   its pins go all come from one moment. */
 const autopilot = (p) => p.evaluate(async () => {
-  const { autopilot } = await import('./engine.js');
+  const { autopilot, TILE, opaque, lightRadius } = await import('./engine.js');
+  window.__engine = { TILE, opaque, lightRadius };
   window.__ember.begin(null);
   const g = window.__ember.game;
   g.cheat.invulnerable = true;
   const mem = {};
   const step = g.step.bind(g);
-  g.step = (dt) => step(dt, autopilot(g, mem));
+  g.step = (dt) => (window.__hold ? undefined : step(dt, autopilot(g, mem)));
 });
 
+/* Frame by frame, wait for the moment `find` (run in the page) says is the one; it holds the game
+   there itself. Then let the camera settle on it. */
+async function hold(p, find) {
+  await p.addStyleTag({ content: '#hint { display: none !important; }' });
+  await autopilot(p);
+  await p.waitForFunction(find, null, { timeout: 240000, polling: 'raf' });
+  await p.waitForTimeout(1500);
+}
+
+/* A 720 x 480 window on the game, centred on some points of the world, kept clear of the bar at the
+   top and the boss's name at the bottom. */
+const frame = (p, which) => p.evaluate((which) => {
+  const r = window.__ember.renderer, pts = window.__moment[which];
+  const cx = pts.reduce((a, q) => a + (q[0] - r.left) * r.scale, 0) / pts.length;
+  const cy = pts.reduce((a, q) => a + (q[1] - r.top) * r.scale, 0) / pts.length;
+  const W = 720, H = 480;
+  window.__clip = { x: Math.min(innerWidth - W, Math.max(0, cx - W / 2)), y: Math.min(innerHeight - H - 100, Math.max(56, cy - H / 2)), width: W, height: H };
+  return window.__clip;
+}, which);
+
+/* Where on the screen the pins go. A pin given as [x, y, dx, dy] marks that point of the world,
+   nudged by dx, dy screen pixels so it sits beside what it marks rather than on it. One given as
+   { around: [x, y], r, seen } goes somewhere on that circle of the world: inside the picture, in
+   sight of the circle's centre if `seen`, and as far from the other pins as it can be. */
+const spots = (p) => p.evaluate(() => {
+  const r = window.__ember.renderer, c = window.__clip, m = window.__ember.game.map, { opaque, TILE } = window.__engine;
+  const scr = (x, y) => ({ x: (x - r.left) * r.scale, y: (y - r.top) * r.scale });
+  const inside = (s) => s.x > c.x + c.width * 0.1 && s.x < c.x + c.width * 0.9 && s.y > c.y + c.height * 0.12 && s.y < c.y + c.height * 0.88;
+  const clear = (x0, y0, x1, y1) => {
+    for (let k = 0; k <= 24; k++) {
+      const t = m.tiles[Math.floor((y0 + ((y1 - y0) * k) / 24) / 32) * m.W + Math.floor((x0 + ((x1 - x0) * k) / 24) / 32)];
+      if (t === undefined || opaque(t) || t === TILE.PILLAR) return false;
+    }
+    return true;
+  };
+  const want = window.__moment.pins;
+  /* a nudged pin that would sit too near the picture's edge goes to the other side, or level, instead */
+  const margin = (s) => Math.min(s.x - c.x, c.x + c.width - s.x, s.y - c.y, c.y + c.height - s.y);
+  const nudge = ([x, y, dx = 0, dy = 0]) => {
+    const at = scr(x, y), d = Math.hypot(dx, dy);
+    const ways = [[dx, dy], [dx, -dy], [-dx, dy], [-dx, -dy], [d, 0], [-d, 0]].map(([u, v]) => ({ x: at.x + u, y: at.y + v }));
+    return margin(ways[0]) >= c.height * 0.1 ? ways[0] : ways.reduce((a, b) => (margin(b) > margin(a) ? b : a));
+  };
+  const placed = want.map((q) => (Array.isArray(q) ? nudge(q) : null));
+  want.forEach((q, i) => {
+    if (placed[i]) return;
+    /* if nowhere on the circle will do, a smaller circle */
+    let best = null;
+    for (let shrink = 1; !best && shrink > 0.45; shrink -= 0.1) {
+      for (let k = 0; k < 72; k++) {
+        const a = (k / 72) * Math.PI * 2, x = q.around[0] + Math.cos(a) * q.r * shrink, y = q.around[1] + Math.sin(a) * q.r * shrink, s = scr(x, y);
+        if (!inside(s) || (q.seen && !clear(q.around[0], q.around[1], x, y))) continue;
+        const room = Math.min(...placed.filter(Boolean).map((o) => Math.hypot(o.x - s.x, o.y - s.y)));
+        if (!best || room > best.room) best = { x: s.x, y: s.y, room };
+      }
+    }
+    if (!best) throw new Error(`no place for pin ${i + 1} in this picture`);
+    placed[i] = best;
+  });
+  return placed;
+});
 /* Flurdle: past the drill and the welcome, then the solver's best line, replayed on today's map. */
 async function bestLine(p) {
   await p.getByText('Skip it').click({ timeout: 15000 });
@@ -195,16 +260,72 @@ const SHOTS = [
   { name: 'your-place-foot', app: 'your-place', href: `${ZURICH}&style=noir`, size: [1440, 900], scale: 1, dark: true,
     print: { x: 0.1, y: 0.655, width: 0.9, height: 0.345, out: 1760 }, pins: 'by hand' },
 
+  /* The first act, held at a moment with a pillar between the flame and the room, and something
+     moving in its shadow. */
   { name: 'ember-room', href: 'play/ember/index.html', size: [1280, 800], scale: 2,
-    setup: async (p) => { await autopilot(p); await p.waitForTimeout(9000); },
-    clip: async () => ({ x: 300, y: 40, width: 720, height: 480 }), pins: 'by hand' },
+    setup: (p) => hold(p, () => {
+      const E = window.__ember, g = E.game;
+      if (!g || E.scene !== 'play' || g.mode !== 'play' || g.t < 5) return false;
+      const { TILE, lightRadius } = window.__engine, pl = g.player, m = g.map;
+      const px = Math.floor(pl.x / 32), py = Math.floor(pl.y / 32);
+      let pillar = null;
+      for (let y = Math.max(0, py - 5); y <= Math.min(m.H - 1, py + 5); y++) {
+        for (let x = Math.max(0, px - 6); x <= Math.min(m.W - 1, px + 6); x++) {
+          if (m.tiles[y * m.W + x] !== TILE.PILLAR) continue;
+          const d = Math.hypot(x * 32 + 16 - pl.x, y * 32 + 16 - pl.y);
+          if (d > 45 && d < 150 && (!pillar || d < pillar.d)) pillar = { x: x * 32 + 16, y: y * 32 + 16, d };
+        }
+      }
+      if (!pillar) return false;
+      /* ...and something out of the flame's sight, behind a pillar or a wall, but near */
+      const { opaque } = window.__engine;
+      const hidden = (e) => {
+        for (let k = 1; k < 24; k++) {
+          const t = m.tiles[Math.floor((pl.y + ((e.y - pl.y) * k) / 24) / 32) * m.W + Math.floor((pl.x + ((e.x - pl.x) * k) / 24) / 32)];
+          if (opaque(t) || t === TILE.PILLAR) return true;
+        }
+        return false;
+      };
+      const foe = g.enemies.find((e) => !e.dead && e.state !== 'spawn' && Math.hypot(e.x - pl.x, e.y - pl.y) < 230 && hidden(e));
+      if (!foe) return false;
+      window.__hold = true; g.shake = 0;
+      const ux = (pillar.x - pl.x) / pillar.d, uy = (pillar.y - pl.y) / pillar.d;
+      const flame = [pl.x + Math.cos(pl.face - 1.9) * 9, pl.y + Math.sin(pl.face - 1.9) * 9];
+      const shadow = [pillar.x + ux * 54, pillar.y + uy * 54];
+      window.__moment = {
+        frame: [[pl.x, pl.y], shadow, [foe.x, foe.y]],
+        /* the last: open floor the light still reaches, nine tenths of the way to its edge */
+        pins: [[...flame, -20, -22], shadow, [foe.x, foe.y, 0, -28], { around: [pl.x, pl.y], r: lightRadius(pl.ember) * 0.9, seen: true }],
+      };
+      return true;
+    }),
+    clip: (p) => frame(p, 'frame'), pins: spots },
+  /* The first boss, held while a slam is drawn on the floor and has not yet landed. */
   { name: 'ember-warden', href: 'play/ember/index.html', size: [1280, 800], scale: 2,
-    setup: async (p) => {
-      await autopilot(p);
-      await p.waitForFunction(() => window.__ember.game?.boss && window.__ember.game.mode === 'play', null, { timeout: 240000, polling: 500 });
-      await p.waitForTimeout(5000);
-    },
-    clip: async () => ({ x: 280, y: 100, width: 720, height: 480 }), pins: 'by hand' },
+    setup: (p) => hold(p, () => {
+      const E = window.__ember, g = E.game;
+      if (!g?.boss || E.scene !== 'play' || g.mode !== 'play') return false;
+      const hz = g.hazards.find((h) => h.by === 'slam' && g.t < h.liveAt && (g.t - h.warnAt) / (h.liveAt - h.warnAt) > 0.55 && (g.t - h.warnAt) / (h.liveAt - h.warnAt) < 0.8);
+      const w = g.enemies.find((e) => e.kind === 'warden' && !e.dead);
+      /* the slam aimed away from the Warden, so the two are not on top of each other */
+      if (!hz || !w || Math.hypot(hz.x - w.x, hz.y - w.y) < 120 || Math.hypot(hz.x - w.x, hz.y - w.y) > 300) return false;
+      window.__hold = true; g.shake = 0;
+      const f = (g.t - hz.warnAt) / (hz.liveAt - hz.warnAt);
+      const c = Math.cos(w.face), s = Math.sin(w.face);
+      const lantern = [w.x + c * 15.5 + s * 23.5, w.y + s * 15.5 - c * 23.5];
+      const lu = Math.atan2(lantern[1] - w.y, lantern[0] - w.x), pl = g.player;
+      window.__moment = {
+        frame: [[w.x, w.y], [hz.x, hz.y]],
+        pins: [
+          [...lantern, Math.cos(lu) * 24, Math.sin(lu) * 24],
+          { around: [hz.x, hz.y], r: hz.r },
+          { around: [hz.x, hz.y], r: hz.r * f * 0.9 },
+          [pl.x + Math.cos(pl.face - 1.9) * 9, pl.y + Math.sin(pl.face - 1.9) * 9, -20, -22],
+        ],
+      };
+      return true;
+    }),
+    clip: (p) => frame(p, 'frame'), pins: spots },
 ];
 
 /* Your Place's map, from the Zürich tiles its tests use, so no map service is called. */

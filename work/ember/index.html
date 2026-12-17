@@ -108,7 +108,7 @@
           <li>
             <h3>Light with real shadows</h3>
             <p class="over">Over: a soft circle of light</p>
-            <p>The light is a visibility polygon: rays go from the flame to every wall corner in reach, and the shape they make is cut out of the dark. Every pillar casts a shadow that swings as you move. The tests check it the way a player would: the floor behind a pillar is dark, the floor in front of it lit.</p>
+            <p>The light is a visibility polygon: rays go from the flame to every wall corner in reach, and the shape they make is lit in the flame’s own colour while everything outside it sinks to the act’s own dark. Every pillar casts a shadow that swings as you move. The tests check it the way a player would: the floor behind a pillar is dark, the floor in front of it lit.</p>
           </li>
           <li>
             <h3>Bosses written as scripts</h3>
@@ -121,6 +121,54 @@
             <p>An autopilot plays from the first room to the ending on many seeds. It found what no hand-written test would have: an enemy and the player pinned against pillars forever on 4 of 40 maps, two masks dying in the same breath and skipping a boss’s last phase, and enemies summoned inside a column. Each one is fixed and now tested.</p>
           </li>
         </ol>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="chapter" aria-labelledby="c-close">
+    <div class="wrap"><div class="grid">
+      <p class="label">Up close</p>
+      <div class="body">
+        <h2 id="c-close">A shadow, and a warning</h2>
+        <p>Ember playing itself, the way its tests play it, held still at two moments: a fight in the first act, and the first boss about to strike.</p>
+      </div>
+      <div class="closes">
+        <figure class="close">
+          <div class="pic">
+            <img src="../../assets/close/ember-room.webp" srcset="../../assets/close/ember-room-half.webp 720w, ../../assets/close/ember-room.webp 1440w" sizes="(max-width: 960px) 94vw, 820px" width="1440" height="960" alt="A room in Ember’s first act, held still mid-fight: the player’s flame lights warm stone by a barred door, a pillar throws a long blue shadow across the floor, and an enemy waits inside it, seen only by its eyes" loading="lazy" decoding="async" />
+            <span class="pin" style="--x: 70%; --y: 26.1%" aria-hidden="true">1</span>
+            <span class="pin" style="--x: 45.5%; --y: 75.4%" aria-hidden="true">2</span>
+            <span class="pin" style="--x: 33.9%; --y: 74.1%" aria-hidden="true">3</span>
+            <span class="pin" style="--x: 21.6%; --y: 17.3%" aria-hidden="true">4</span>
+          </div>
+          <figcaption>
+            <p class="label">Ember · the first act · a room, mid-fight</p>
+            <ol class="notes" role="list">
+              <li><strong>Your flame.</strong> Your health and your light are one number. Full, it lights most of a room; low, you see your own feet.</li>
+              <li><strong>A real shadow.</strong> Light is cast from the flame to every wall and pillar in reach, so a pillar throws a hard shadow, and it swings as you move.</li>
+              <li><strong>Eyes in the dark.</strong> Enemies are dark on dark. In a shadow you see them by their eyes, which are drawn after the dark, so it can never hide them.</li>
+              <li><strong>Where the light runs out.</strong> Near the flame the stone is amber; past its reach it sinks to the blue-black of the act. How far you can see is shown, not stated.</li>
+            </ol>
+          </figcaption>
+        </figure>
+        <figure class="close flip">
+          <div class="pic">
+            <img src="../../assets/close/ember-warden.webp" srcset="../../assets/close/ember-warden-half.webp 720w, ../../assets/close/ember-warden.webp 1440w" sizes="(max-width: 960px) 94vw, 820px" width="1440" height="960" alt="The Warden, the first boss, a hulking jailer with a great key raised and a lantern at its shoulder, while a red circle on the floor fills from the middle to show where its slam will land, with the player at the rim" loading="lazy" decoding="async" />
+            <span class="pin" style="--x: 62.3%; --y: 42.8%" aria-hidden="true">1</span>
+            <span class="pin" style="--x: 26.2%; --y: 86.8%" aria-hidden="true">2</span>
+            <span class="pin" style="--x: 50.4%; --y: 79.4%" aria-hidden="true">3</span>
+            <span class="pin" style="--x: 45.9%; --y: 43.4%" aria-hidden="true">4</span>
+          </div>
+          <figcaption>
+            <p class="label">Ember · the Warden · a slam, before it lands</p>
+            <ol class="notes" role="list">
+              <li><strong>It carries its own light.</strong> A lantern hangs at its shoulder, so in the dark you can always tell where the Warden is.</li>
+              <li><strong>Where it will land.</strong> Before the key comes down, the floor shows exactly where: a circle around the spot you stood on when it raised it.</li>
+              <li><strong>When it will land.</strong> The fill grows from the middle, and the slam lands as it meets the ring: 0.85 seconds after it is drawn, 0.68 once the Warden is down to half its strength.</li>
+              <li><strong>Out, or through.</strong> Step out of the circle, or dash straight through the slam: nothing can touch you mid-dash.</li>
+            </ol>
+          </figcaption>
+        </figure>
       </div>
     </div></div>
   </section>

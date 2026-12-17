@@ -13,7 +13,7 @@ import { test, assert } from './harness.mjs';
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const size = (f) => statSync(new URL(`../${f}`, import.meta.url)).size;
 const PINS = JSON.parse(read('assets/close/pins.json'));
-const CASES = ['flurdle', 'your-place', 'covers', 'tally'];
+const CASES = ['flurdle', 'your-place', 'covers', 'ember', 'tally'];
 
 /* Each close-up on a page: its picture, its pins and its notes. */
 function closeups(id) {

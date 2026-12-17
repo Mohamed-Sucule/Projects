@@ -30,14 +30,18 @@ That one number turns every fight into a decision about how much light you can a
 | File | What it does |
 |---|---|
 | [`engine.js`](engine.js) | The rules, and nothing else. There is no DOM, no canvas and no sound. It covers the map generator, the fighting, four kinds of enemy, three bosses written as scripts that yield how long to wait, boons, checkpoints, and an autopilot. |
-| [`render.js`](render.js) | Draws a game: tiles, pillars, water, fire, monsters and particles. Then the dark, and the lights that push it back. |
+| [`render.js`](render.js) | Draws a game: tiles, pillars, water, fire, monsters and particles. Then the light, as colour, and the dark wherever it does not reach. |
 | [`audio.js`](audio.js) | The score and every noise, synthesised live. The music changes between exploring, a locked room and each boss, and each boss fight gets louder as it goes on. |
 | [`index.html`](index.html) | Input (keyboard, mouse, touch, gamepad), the HUD, and the screens in between. |
 
 **The light** is a visibility polygon. Rays are cast from the flame to every wall corner
-within reach, the nearest hit on each is kept, and the resulting shape is punched out of a
-darkness layer with a radial gradient. Brazier shadows never move, so they are computed once
-and cached. The player's are recomputed every frame.
+within reach, and the nearest hit on each is kept. Each shape is painted, in its flame's own
+colour and with a hot middle, onto a light map that starts as the act's own dark (blue-black,
+deep teal, plum), and the world is multiplied by it: stone near a flame shows warm and bright,
+and stone out of reach sinks to that dark. A flame lifts the map to its colour rather than
+adding to it, so two orange lights overlapping stay orange. Flames, eyes and sparks are drawn
+after, so the dark never dims them. Brazier shadows never move, so they are computed once and
+cached. The player's are recomputed every frame.
 
 **The map** grows a tree of rooms across a 5×4 grid, favouring the deepest branch, so each
 act is a path with side rooms rather than a hub. The boss goes in the deepest dead end and

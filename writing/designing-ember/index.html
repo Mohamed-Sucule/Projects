@@ -81,7 +81,7 @@
   <p>You feel how hurt you are before you read it on the meter, in how far you can see: the room tells you first.</p>
 
   <h2>Light you can feel</h2>
-  <p>The light is a visibility polygon. Rays are cast from the flame to every wall corner within reach, the nearest hit on each is kept, and the shape they make is punched out of a layer of darkness with a radial gradient. So every wall and pillar casts a real shadow, and the shadows swing as you move. The braziers' shadows never move, so they are worked out once and kept; yours are worked out again every frame.</p>
+  <p>The light is a visibility polygon. Rays are cast from the flame to every wall corner within reach, the nearest hit on each is kept, and the shape they make is painted, in the flame’s own colour and hottest at the middle, onto a light map that starts as the act’s own dark; the world is then multiplied by it. So every wall and pillar casts a real shadow, and the shadows swing as you move. The braziers' shadows never move, so they are worked out once and kept; yours are worked out again every frame.</p>
   <p>The tests check the light the way a player would: light stops at walls, and the floor behind a pillar is dark while the floor in front of it is lit.</p>
 
   <h2>Fair by construction</h2>

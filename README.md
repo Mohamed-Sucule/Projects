@@ -80,9 +80,11 @@ at 100 in Lighthouse.
 **Each case study shows two parts of the work up close.** Taken from the real thing by
 [`assets/media/closeups.mjs`](assets/media/closeups.mjs), larger than the recording shows them, with numbered
 pins and a note for each: Fireline's map while a fire burns and once it is out, the foot of a Your Place print
-file and the panel that makes it, a Covers double booking and a Front Desk call, and Tally's verdict and one
-charge opened. Where a pin points at something on a page, the script finds it there and writes down where it
-is, and the tests hold each page to that.
+file and the panel that makes it, a Covers double booking and a Front Desk call, Ember mid-fight and its first
+boss about to strike, and Tally's verdict and one charge opened. Where a pin points at something on a page, the
+script finds it there and writes down where it is, and the tests hold each page to that. Ember has nothing on
+its canvas to find, so the script waits for the moment it wants, holds the game still there, and asks the
+renderer where each thing is.
 
 **Checked on every change.** Nothing reaches the site without passing:
 
