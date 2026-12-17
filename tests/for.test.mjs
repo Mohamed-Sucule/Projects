@@ -66,8 +66,8 @@ test('the page is rewritten for a reader it knows, and left alone otherwise', ()
   assert.equal(tailor(doc, '?for=ai'), 'ai');
   assert.equal(doc.short.dataset.for, 'ai');
   const said = doc.short.children.map((c) => c.text ?? c.textContent).join('');
-  assert.equal(said, 'Here for AI? Start with Tally, where the model reads and code decides, then how I build with AI.');
-  assert.deep(doc.short.children.filter((c) => 'href' in c).map((c) => c.href), ['#tally', 'writing/how-i-build-with-ai/']);
+  assert.equal(said, 'Here for AI? Start with Tally, where the model reads and code decides, then Front Desk.');
+  assert.deep(doc.short.children.filter((c) => 'href' in c).map((c) => c.href), ['#tally', '#covers']);
   for (const search of ['', '?for=nobody']) {
     const untouched = page();
     assert.equal(tailor(untouched, search), null);

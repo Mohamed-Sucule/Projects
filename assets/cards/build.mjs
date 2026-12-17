@@ -62,9 +62,6 @@ export const CARDS = [
   { id: 'turning-the-sky', page: 'writing/turning-the-sky/', ...NIGHT, label: 'Write-up · Your Sky', title: 'Turning the sky',
     line: 'One rotation, 5,044 stars and the clocks of every country: why “21:30 in Paris” is harder than it looks.',
     show: { kind: 'screen', src: 'assets/shots/your-sky-960.webp', focus: '20% 50%' }, small: true },
-  { id: 'how-i-build-with-ai', page: 'writing/how-i-build-with-ai/', ...NIGHT, label: 'Write-up · Working with AI', title: 'How I build with AI',
-    line: 'What Claude does, what I keep, what the checks caught, and a front page that went from thirty things to five.',
-    show: { kind: 'screen', src: 'assets/then/proof.webp', focus: '22% 45%' }, small: true },
 ];
 
 const css = (c) => `

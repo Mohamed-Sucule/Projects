@@ -16,7 +16,7 @@ export const READERS = {
     asks: 'Here for AI?',
     picks: [
       { href: '#tally', name: 'Tally', why: 'where the model reads and code decides' },
-      { href: 'writing/how-i-build-with-ai/', name: 'how I build with AI' },
+      { href: '#covers', name: 'Front Desk' },
     ],
   },
   frontend: {

@@ -32,7 +32,6 @@ export const PAGES = [
   'work/covers/',
   'work/ember/',
   'work/tally/',
-  'writing/how-i-build-with-ai/',
   'lab/',
   'cv/',
 ];
